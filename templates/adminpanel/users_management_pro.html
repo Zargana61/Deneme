@@ -1,0 +1,594 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+
+{% block title %}Kullanıcı Yönetimi - Parazit ERP{% endblock %}
+
+{% block page_icon %}fas fa-users{% endblock %}
+
+{% block page_title %}Kullanıcı Yönetimi{% endblock %}
+
+{% block page_description %}Sistem kullanıcılarını görüntüle, ekle, düzenle ve yönet{% endblock %}
+
+{% block content %}
+<div class="users-container">
+    <!-- Action Bar -->
+    <div class="action-bar">
+        <div class="action-left">
+            <button class="btn btn-primary" onclick="showAddUserModal()">
+                <i class="fas fa-plus"></i> Yeni Kullanıcı
+            </button>
+            <button class="btn btn-secondary" onclick="refreshUsers()">
+                <i class="fas fa-sync"></i> Yenile
+            </button>
+            <button class="btn btn-info" onclick="openBulkAssignModal()">
+                <i class="fas fa-user-tag"></i> Toplu Rol Ata
+            </button>
+        </div>
+        <div class="action-right">
+            <div class="search-box">
+                <input type="text" id="userSearch" placeholder="Kullanıcı ara..." class="form-control">
+                <i class="fas fa-search"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="users-table-container">
+        <table class="admin-table" id="usersTable">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAllUsers" onchange="toggleSelectAll(this)"></th>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>Kullanıcı Adı</th>
+                    <th>E-posta</th>
+                    <th>Yetki</th>
+                    <th>Departman</th>
+                    <th>Durum</th>
+                    <th>Kayıt Tarihi</th>
+                    <th>Son Giriş</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr data-user-id="{{ user.User_Id }}">
+                    <td><input type="checkbox" class="user-select" value="{{ user.User_Id }}"></td>
+                    <td>{{ user.User_Id }}</td>
+                    <td>{{ user.AdSoyad }}</td>
+                    <td>{{ user.KullaniciAdi }}</td>
+                    <td>{{ user['e-mail'] or '-' }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if user.YetkiKodu == 'ADMIN' else 'warning' if user.YetkiKodu == 'USER' else 'info' }}">
+                            {{ user.YetkiKodu or 'SA' }}
+                        </span>
+                    </td>
+                    <td>{{ user.DepartmanAdi or 'Belirtilmemiş' }}</td>
+                    <td>
+                        <span class="status-badge {{ 'active' if user.Aktifmi else 'inactive' }}">
+                            {{ 'Aktif' if user.Aktifmi else 'Pasif' }}
+                        </span>
+                    </td>
+                    <td>{{ user.KayitTarihi.strftime('%d.%m.%Y %H:%M') if user.KayitTarihi else '-' }}</td>
+                    <td>{{ user.SistemeGirisTarihi.strftime('%d.%m.%Y %H:%M') if user.SistemeGirisTarihi else '-' }}</td>
+                    <td class="actions-cell">
+                        <button class="btn btn-sm btn-info" onclick="editUser({{ user.User_Id }})" title="Düzenle">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm {{ 'btn-warning' if user.Aktifmi else 'btn-success' }}" 
+                                onclick="toggleUserStatus({{ user.User_Id }}, {{ user.Aktifmi|int }})" 
+                                title="{{ 'Pasif Yap' if user.Aktifmi else 'Aktif Yap' }}">
+                            <i class="fas fa-{{ 'ban' if user.Aktifmi else 'check' }}"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Toplam {{ users|length }} kullanıcı
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Yeni Kullanıcı Ekle</h3>
+            <button class="modal-close" onclick="closeUserModal()">&times;</button>
+        </div>
+        <form id="userForm" onsubmit="saveUser(event)">
+            <input type="hidden" id="userId" name="userId">
+            
+            <div class="form-group">
+                <label for="adSoyad">Ad Soyad *</label>
+                <input type="text" id="adSoyad" name="adSoyad" required class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="kullaniciAdi">Kullanıcı Adı *</label>
+                <input type="text" id="kullaniciAdi" name="kullaniciAdi" required class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">E-posta</label>
+                <input type="email" id="email" name="email" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="sifre">Şifre *</label>
+                <input type="password" id="sifre" name="sifre" class="form-control">
+                <small class="form-text">Yeni kullanıcı için zorunlu, düzenleme için boş bırakabilirsiniz</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="yetkiKodu">Yetki Kodu *</label>
+                <select id="yetkiKodu" name="yetkiKodu" required class="form-control">
+                    <option value="USER">USER</option>
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="SA">SA</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="departmanID">Departman</label>
+                <select id="departmanID" name="departmanID" class="form-control">
+                    <option value="">Seçiniz</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.DepartmanID }}">{{ dept.DepartmanAdi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="aktifmi" name="aktifmi" checked>
+                    <span>Aktif Kullanıcı</span>
+                </label>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeUserModal()">İptal</button>
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.users-container {
+    padding: 20px;
+}
+
+.action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.action-left {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding-right: 35px;
+}
+
+.search-box i {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+}
+
+.users-table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.admin-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #374151;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.badge-warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-info {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-badge.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.actions-cell {
+    white-space: nowrap;
+}
+
+.btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-info {
+    background: #06b6d4;
+    color: white;
+}
+
+.btn-warning {
+    background: #f59e0b;
+    color: white;
+}
+
+.btn-success {
+    background: #10b981;
+    color: white;
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.modal-actions {
+    padding: 20px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.pagination-container {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.pagination-info {
+    color: #64748b;
+    font-size: 14px;
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showAddUserModal() {
+    document.getElementById('modalTitle').textContent = 'Yeni Kullanıcı Ekle';
+    document.getElementById('userForm').reset();
+    document.getElementById('userId').value = '';
+    document.getElementById('aktifmi').checked = true;
+    document.getElementById('userModal').style.display = 'block';
+}
+
+function closeUserModal() {
+    document.getElementById('userModal').style.display = 'none';
+}
+
+function editUser(userId) {
+    // AJAX ile kullanıcı bilgilerini al
+    fetch(`/admin/api/users/get/${userId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const user = data.user;
+                document.getElementById('modalTitle').textContent = 'Kullanıcı Düzenle';
+                document.getElementById('userId').value = user.User_Id;
+                document.getElementById('adSoyad').value = user.AdSoyad;
+                document.getElementById('kullaniciAdi').value = user.KullaniciAdi;
+                document.getElementById('email').value = user['e-mail'] || '';
+                document.getElementById('yetkiKodu').value = user.YetkiKodu;
+                document.getElementById('departmanID').value = user.DepartmanID || '';
+                document.getElementById('aktifmi').checked = user.Aktifmi == 1;
+                document.getElementById('sifre').value = ''; // Şifre alanını boş bırak
+                document.getElementById('userModal').style.display = 'block';
+            } else {
+                alert('Kullanıcı bilgileri alınamadı: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            alert('Bir hata oluştu');
+        });
+}
+
+function saveUser(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const userId = formData.get('userId');
+    const isEdit = userId && userId.trim() !== '';
+    
+    const url = isEdit ? '/admin/api/users/update' : '/admin/api/users/add';
+    const method = isEdit ? 'POST' : 'POST';
+    
+    // Form verilerini object'e çevir - Backend'in beklediği alan adlarıyla
+    const data = {
+        user_id: formData.get('userId'),
+        adsoyad: formData.get('adSoyad'),
+        kullanici_adi: formData.get('kullaniciAdi'),
+        email: formData.get('email'),
+        sifre: formData.get('sifre'),
+        yetki_kodu: formData.get('yetkiKodu'),
+        departman_id: formData.get('departmanID') || null,
+        aktifmi: formData.get('aktifmi') ? 1 : 0
+    };
+    
+    fetch(url, {
+        method: method,
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            closeUserModal();
+            location.reload(); // Sayfayı yenile
+        } else {
+            alert('Hata: ' + result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Hata:', error);
+        alert('Bir hata oluştu');
+    });
+}
+
+function toggleUserStatus(userId, currentStatus) {
+    if (!confirm(`Kullanıcıyı ${currentStatus ? 'pasif' : 'aktif'} yapmak istediğinizden emin misiniz?`)) {
+        return;
+    }
+    
+    fetch('/admin/api/users/toggle-status', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            user_id: userId,
+            aktifmi: currentStatus ? 0 : 1
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            location.reload(); // Sayfayı yenile
+        } else {
+            alert('Hata: ' + result.message);
+        }
+    })
+    .catch(error => {
+        console.error('Hata:', error);
+        alert('Bir hata oluştu');
+    });
+}
+
+function refreshUsers() {
+    location.reload();
+}
+
+// Modal dışına tıklandığında kapat
+window.onclick = function(event) {
+    const modal = document.getElementById('userModal');
+    if (event.target == modal) {
+        closeUserModal();
+    }
+}
+
+// Arama fonksiyonu
+document.getElementById('userSearch').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#usersTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+</script>
+<!-- Toplu Rol Atama Modal -->
+<div id="bulkAssignModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Toplu Rol Ata</h3>
+            <button class="modal-close" onclick="closeBulkAssignModal()">&times;</button>
+        </div>
+        <div style="padding:20px;">
+            <div class="form-group">
+                <label for="bulkRoleSelect">Rol Seç</label>
+                <select id="bulkRoleSelect" class="form-control">
+                </select>
+            </div>
+            <div style="text-align:right; margin-top:12px;">
+                <button class="btn btn-secondary" onclick="closeBulkAssignModal()">İptal</button>
+                <button class="btn btn-primary" onclick="applyBulkAssign()">Ata</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleSelectAll(el){
+    const checked = el.checked;
+    document.querySelectorAll('.user-select').forEach(cb => cb.checked = checked);
+}
+
+function getSelectedUserIds(){
+    const ids = [];
+    document.querySelectorAll('.user-select:checked').forEach(cb => ids.push(cb.value));
+    return ids;
+}
+
+function openBulkAssignModal(){
+    const ids = getSelectedUserIds();
+    if(ids.length === 0){ alert('Lütfen en az bir kullanıcı seçin'); return; }
+    // load roles
+    fetch('/admin/api/roles/list').then(r=>r.json()).then(j=>{
+        if(j.success){
+            const sel = document.getElementById('bulkRoleSelect'); sel.innerHTML='';
+            j.roles.forEach(rk=>{ const o = document.createElement('option'); o.value = rk; o.textContent = rk; sel.appendChild(o); });
+            document.getElementById('bulkAssignModal').style.display='block';
+        } else { alert('Roller yüklenemedi'); }
+    }).catch(e=>{ console.error(e); alert('Hata'); });
+}
+
+function closeBulkAssignModal(){ document.getElementById('bulkAssignModal').style.display='none'; }
+
+function applyBulkAssign(){
+    const ids = getSelectedUserIds();
+    const role = document.getElementById('bulkRoleSelect').value;
+    if(!role) { alert('Rol seçin'); return; }
+    fetch('/admin/api/roles/assign', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_ids: ids, role_code: role})})
+    .then(r=>r.json()).then(j=>{ if(j.success){ closeBulkAssignModal(); location.reload(); } else { alert('Hata'); } }).catch(e=>{ console.error(e); alert('Hata'); });
+}
+
+// Modal dışına tıklandığında kapat
+window.addEventListener('click', function(e){ const m = document.getElementById('bulkAssignModal'); if(m && e.target == m) m.style.display='none'; });
+</script>
+{% endblock %}
