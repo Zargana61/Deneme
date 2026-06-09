@@ -470,10 +470,22 @@ def admin_roles():
         from adminpanel.services.role_service import role_service
         page = request.args.get('page', 1, type=int)
         result = role_service.get_all_roles(page=page, per_page=10)
-        
+
+        # Normalize service output to the template's expected keys
+        raw_roles = result.get('roles', []) or []
+        roles = []
+        for r in raw_roles:
+            roles.append({
+                'role_code': r.get('RoleCode') or r.get('role_code'),
+                'role_name': r.get('RoleCode') or r.get('role_name') or r.get('RoleCode'),
+                'description': r.get('description') or r.get('Description') or '-',
+                'user_count': r.get('UserCount') or r.get('user_count') or 0,
+                'created_at': r.get('created_at') if isinstance(r.get('created_at'), object) else None
+            })
+
         return render_template(
             "adminpanel/roles_management.html",
-            roles=result.get('roles', []),
+            roles=roles,
             page=result.get('page', 1),
             total_pages=result.get('total_pages', 1),
             total=result.get('total', 0)
