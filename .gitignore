@@ -1,0 +1,45 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+build/
+dist/
+
+# --- Sanal ortamlar ---
+.venv/
+venv/
+env/
+
+# --- Sırlar ve ortam ---
+.env
+.env.*
+!.env.example
+cookies.txt
+*.pem
+*.key
+*.p12
+
+# --- Test / önbellek ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# --- Çalışma zamanı verileri ---
+instance/
+uploads/
+logs/
+*.log
+*.sqlite3
+
+# --- Yedekler / dökümler ---
+*.dump
+*.sql.gz
+
+# --- IDE / işletim sistemi ---
+.vscode/
+.idea/
+.DS_Store
