@@ -30,7 +30,7 @@ jobs:
 
       - name: Doküman/secret kalıntı taraması (uyarı)
         run: |
-          if grep -rIn --exclude-dir=.git --exclude-dir=venv --exclude-dir=__pycache__ \
+          if grep -rIn --exclude-dir=.git --exclude-dir=venv --exclude-dir=__pycache__ --exclude=ci.yml \
                -E "GUPass123|ParazitErpGuGizliAnahtar" . ; then
             echo "::warning::Hardcoded secret/şifre kalıntısı bulundu (yukarıdaki satırlar)."
           else
