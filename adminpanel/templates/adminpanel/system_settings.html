@@ -1,0 +1,256 @@
+{% extends "adminpanel/layout_admin_new.html" %}
+
+{% block title %}Sistem Ayarları | Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Sistem Ayarları</h1>
+    <p>Genel sistem yapılandırması</p>
+</div>
+
+<div class="admin-section">
+    <div class="settings-tabs">
+        <button class="tab-btn active" data-tab="general">Genel</button>
+        <button class="tab-btn" data-tab="security">Güvenlik</button>
+        <button class="tab-btn" data-tab="email">E-mail</button>
+        <button class="tab-btn" data-tab="backup">Yedekleme</button>
+    </div>
+
+    <!-- Genel Ayarlar -->
+    <div class="tab-content active" id="general">
+        <h2>Genel Ayarlar</h2>
+        <form class="settings-form">
+            <div class="form-group">
+                <label>Sistem Adı</label>
+                <input type="text" value="Parazit ERP" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Sistem Versiyonu</label>
+                <input type="text" value="1.0.0" class="form-input" readonly>
+            </div>
+            <div class="form-group">
+                <label>Dil</label>
+                <select class="form-input">
+                    <option>Türkçe</option>
+                    <option>İngilizce</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+        </form>
+    </div>
+
+    <!-- Güvenlik Ayarları -->
+    <div class="tab-content" id="security">
+        <h2>Güvenlik Ayarları</h2>
+        <form class="settings-form">
+            <div class="form-group">
+                <label>Oturum Zaman Aşımı (dakika)</label>
+                <input type="number" value="60" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Başarısız Giriş Denemesi Limiti</label>
+                <input type="number" value="5" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>Kilit Süresi (dakika)</label>
+                <input type="number" value="15" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+        </form>
+    </div>
+
+    <!-- E-mail Ayarları -->
+    <div class="tab-content" id="email">
+        <h2>E-mail Ayarları</h2>
+        <form class="settings-form">
+            <div class="form-group">
+                <label>SMTP Sunucusu</label>
+                <input type="text" placeholder="smtp.example.com" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>SMTP Portu</label>
+                <input type="number" value="587" class="form-input">
+            </div>
+            <div class="form-group">
+                <label>E-mail Adresi</label>
+                <input type="email" placeholder="noreply@example.com" class="form-input">
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+        </form>
+    </div>
+
+    <!-- Yedekleme Ayarları -->
+    <div class="tab-content" id="backup">
+        <h2>Yedekleme Ayarları</h2>
+        <div class="backup-info">
+            <p>Son yedekleme: <strong>14 Şubat 2026 20:30</strong></p>
+            <p>Yedekleme boyutu: <strong>125 MB</strong></p>
+        </div>
+        <div class="backup-actions">
+            <button class="btn btn-primary">
+                <i class="fas fa-download"></i> Şimdi Yedekle
+            </button>
+            <button class="btn btn-secondary">
+                <i class="fas fa-history"></i> Yedekleme Geçmişi
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-section {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #ecf0f1;
+    }
+
+    .tab-btn {
+        padding: 12px 16px;
+        background: none;
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: #7f8c8d;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+        color: #3498db;
+    }
+
+    .tab-btn.active {
+        color: #3498db;
+        border-bottom-color: #3498db;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .tab-content h2 {
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 18px;
+        color: #2c3e50;
+    }
+
+    .settings-form {
+        max-width: 500px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+        color: #2c3e50;
+        font-size: 14px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ecf0f1;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: 'Roboto', sans-serif;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        color: #ffffff;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+    }
+
+    .btn-secondary {
+        background-color: #95a5a6;
+        color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+        background-color: #7f8c8d;
+    }
+
+    .backup-info {
+        background-color: #f8f9fa;
+        border-left: 4px solid #3498db;
+        padding: 16px;
+        margin-bottom: 16px;
+        border-radius: 4px;
+    }
+
+    .backup-info p {
+        margin: 8px 0;
+        color: #2c3e50;
+    }
+
+    .backup-actions {
+        display: flex;
+        gap: 12px;
+    }
+</style>
+
+<script>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabName = this.getAttribute('data-tab');
+            
+            // Tüm tab'ları gizle
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Tüm butonları deaktif et
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+            });
+            
+            // Seçili tab'ı göster
+            document.getElementById(tabName).classList.add('active');
+            this.classList.add('active');
+        });
+    });
+</script>
+
+{% endblock %}

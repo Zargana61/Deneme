@@ -1,0 +1,85 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+{% block title %}Veri Değişiklik Geçmişi | Admin Panel{% endblock %}
+{% block page_icon %}fas fa-clock-rotate-left{% endblock %}
+{% block page_title %}Veri Değişiklik Geçmişi{% endblock %}
+{% block page_description %}Cari, hareket, kullanıcı ve diğer veri değişikliklerinin denetim kayıtları{% endblock %}
+
+{% block content %}
+<div class="audit-page">
+    <div class="audit-notice">
+        <i class="fas fa-shield-halved"></i>
+        <span>Bu ekran salt okunurdur. Kayıtlar <strong>Tbl_900_AuditLog</strong> tablosundan alınır ve silinemez.</span>
+    </div>
+
+    <form class="filter-card audit-filter-card" method="get" action="{{ url_for('admin.data_audit') }}">
+        <div class="card-header"><h3><i class="fas fa-filter"></i> Filtreler</h3></div>
+        <div class="audit-filter-grid">
+            <label><span>Kullanıcı ID</span><input type="number" name="user_id" value="{{ filters.user_id }}" min="1"></label>
+            <label><span>Tablo</span><input type="text" name="table_name" value="{{ filters.table_name }}" maxlength="100" placeholder="Tbl_100_Cari"></label>
+            <label><span>İşlem</span><select name="operation"><option value="">Tümü</option>{% for item in ['INSERT', 'UPDATE', 'DELETE', 'STATUS_CHANGE'] %}<option value="{{ item }}" {% if filters.operation == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+            <label><span>Başlangıç</span><input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+            <label><span>Bitiş</span><input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+            <div class="audit-filter-actions"><button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Filtrele</button><a class="btn btn-light" href="{{ url_for('admin.data_audit') }}"><i class="fas fa-rotate-left"></i> Temizle</a></div>
+        </div>
+    </form>
+
+    <div class="table-container table-container--scroll">
+        <div class="audit-table-heading"><div><h3>Değişiklik Kayıtları</h3><p>{{ total }} kayıt bulundu.</p></div><span class="audit-readonly"><i class="fas fa-lock"></i> Salt okunur</span></div>
+        <table class="admin-table audit-table">
+            <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>Tablo</th><th>Kayıt ID</th><th>İşlem</th><th>Açıklama</th><th>IP</th></tr></thead>
+            <tbody>
+            {% for row in logs %}
+                <tr>
+                    <td class="nowrap">{{ row.KayitTarihi.strftime('%d.%m.%Y %H:%M:%S') if row.KayitTarihi else '-' }}</td>
+                    <td><strong>{{ row.KullaniciAdi or 'Bilinmeyen' }}</strong><small class="subtle-id">ID: {{ row.UserID or '-' }}</small></td>
+                    <td><code>{{ row.TabloAdi }}</code></td>
+                    <td>{{ row.KayitID or '-' }}</td>
+                    <td><span class="audit-operation audit-operation--{{ (row.IslemTipi or 'OTHER')|lower|replace('_', '-') }}">{{ row.IslemTipi or '-' }}</span></td>
+                    <td class="audit-description">{{ row.Aciklama or '-' }}</td>
+                    <td class="nowrap">{{ row.IP or '-' }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><p>Filtreye uygun audit kaydı bulunamadı.</p></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <nav class="pagination" aria-label="Audit sayfaları">
+        {% if page > 1 %}<a href="{{ url_for('admin.data_audit', page=page-1, **filters) }}">Önceki</a>{% endif %}
+        <span>Sayfa {{ page }} / {{ total_pages }}</span>
+        {% if page < total_pages %}<a href="{{ url_for('admin.data_audit', page=page+1, **filters) }}">Sonraki</a>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+<style>
+.audit-notice { display:flex; gap:10px; align-items:center; padding:13px 16px; margin-bottom:18px; border:1px solid #bfdbfe; border-radius:8px; color:#1e40af; background:#eff6ff; }
+.audit-filter-card { overflow:hidden; margin-top:0; }
+.audit-filter-card .card-header { padding:14px 18px; }
+.audit-filter-card .card-header h3 { margin:0; font-size:15px; }
+.audit-filter-grid { display:grid; grid-template-columns:repeat(5,minmax(120px,1fr)) auto; gap:12px; padding:16px 18px; align-items:end; }
+.audit-filter-grid label { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:#475569; }
+.audit-filter-grid input,.audit-filter-grid select { min-height:36px; padding:7px 9px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#1e293b; }
+.audit-filter-actions { display:flex; gap:8px; white-space:nowrap; }
+.audit-table-heading { display:flex; align-items:center; justify-content:space-between; padding:18px 20px 8px; }
+.audit-table-heading h3 { margin:0; color:#1e293b; }
+.audit-table-heading p { margin:4px 0 0; color:#64748b; font-size:13px; }
+.audit-readonly { padding:6px 10px; border-radius:999px; color:#475569; background:#f1f5f9; font-size:12px; white-space:nowrap; }
+.audit-table { min-width:1040px; }
+.audit-table .nowrap { white-space:nowrap; }
+.audit-table td { vertical-align:top; }
+.subtle-id { display:block; color:#94a3b8; font-size:11px; margin-top:3px; }
+.audit-table code { color:#334155; background:#f1f5f9; padding:3px 5px; border-radius:4px; }
+.audit-description { max-width:380px; min-width:220px; white-space:normal; word-break:break-word; }
+.audit-operation { display:inline-block; padding:4px 8px; border-radius:5px; background:#e0f2fe; color:#075985; font-size:11px; font-weight:700; }
+.audit-operation--delete { background:#fee2e2; color:#991b1b; }
+.audit-operation--update { background:#fef3c7; color:#92400e; }
+.audit-operation--insert { background:#dcfce7; color:#166534; }
+.empty-state { text-align:center; padding:38px !important; color:#64748b; }
+.empty-state i { font-size:26px; display:block; margin-bottom:8px; }
+.pagination { display:flex; justify-content:center; align-items:center; gap:16px; margin:18px 0; }
+.pagination a { color:#1d4ed8; text-decoration:none; font-weight:600; }
+@media (max-width:900px) { .audit-filter-grid { grid-template-columns:repeat(2, minmax(150px,1fr)); } .audit-filter-actions { grid-column:1/-1; } }
+</style>
+{% endblock %}

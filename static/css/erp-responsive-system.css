@@ -1,0 +1,430 @@
+/*
+ * Parazit ERP ortak responsive görünüm katmanı.
+ * Veri akışına dokunmaz; yalnız tipografi, ölçü, hizalama ve taşma davranışını
+ * normal ERP ve admin base layout'larında ortaklaştırır.
+ */
+:root {
+    --erp-ui-font: 14px;
+    --erp-ui-small-font: 12px;
+    --erp-ui-label-font: 13px;
+    --erp-ui-control-height: 40px;
+    --erp-ui-radius: 8px;
+    --erp-ui-content-gap: 16px;
+}
+
+/* Normal ERP layout */
+.content {
+    min-width: 0;
+    font-size: var(--erp-ui-font);
+}
+
+.content h1 { font-size: clamp(21px, 1.45vw, 28px); }
+.content h2 { font-size: clamp(19px, 1.25vw, 24px); }
+.content h3 { font-size: clamp(16px, 1.05vw, 20px); }
+.content p,
+.content li { font-size: inherit; }
+
+.content .btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: var(--erp-ui-radius);
+    font-size: 13px;
+}
+
+.content .btn-sm {
+    min-height: 32px;
+    padding: 6px 9px;
+    font-size: 11px;
+}
+
+.content .table-container,
+.content .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.content table {
+    max-width: 100%;
+    font-size: var(--erp-ui-small-font);
+}
+
+.content th {
+    padding: 10px 12px;
+    font-size: 11px;
+}
+
+.content td {
+    padding: 9px 12px;
+    font-size: var(--erp-ui-small-font);
+}
+
+.content label {
+    margin-bottom: 5px;
+    font-size: var(--erp-ui-label-font);
+    line-height: 1.25;
+}
+
+.content .form-control-pro,
+.content input[type='text'],
+.content input[type='email'],
+.content input[type='password'],
+.content input[type='number'],
+.content input[type='search'],
+.content select,
+.content textarea {
+    min-width: 0;
+    min-height: var(--erp-ui-control-height);
+    padding: 8px 11px;
+    border-radius: var(--erp-ui-radius);
+    font-size: var(--erp-ui-font);
+}
+
+.content .form-control-pro,
+.content select,
+.content input[type='text'],
+.content input[type='email'],
+.content input[type='password'],
+.content input[type='number'],
+.content input[type='search'] {
+    height: var(--erp-ui-control-height);
+}
+
+.content textarea { min-height: 76px; }
+
+/* Admin layout */
+.admin-content {
+    min-width: 0;
+    max-width: 100%;
+    padding: 24px;
+    overflow-x: hidden;
+    font-size: var(--erp-ui-font);
+}
+
+.admin-content h1 { font-size: clamp(21px, 1.45vw, 28px); }
+.admin-content h2 { font-size: clamp(19px, 1.25vw, 24px); }
+.admin-content h3 { font-size: clamp(16px, 1.05vw, 20px); }
+.admin-content p,
+.admin-content li { font-size: inherit; }
+
+.admin-content .btn {
+    min-height: 38px;
+    padding: 8px 12px;
+    border-radius: var(--erp-ui-radius);
+    font-size: 13px;
+}
+
+.admin-content .btn-sm {
+    min-height: 32px;
+    padding: 6px 9px;
+    font-size: 11px;
+}
+
+.admin-content .table-container,
+.admin-content .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.admin-content table,
+.admin-content .admin-table {
+    max-width: 100%;
+    font-size: var(--erp-ui-small-font);
+}
+
+.admin-content th {
+    padding: 10px 12px;
+    font-size: 11px;
+}
+
+.admin-content td {
+    padding: 9px 12px;
+    font-size: var(--erp-ui-small-font);
+}
+
+.admin-content label {
+    margin-bottom: 5px;
+    font-size: var(--erp-ui-label-font);
+    line-height: 1.25;
+}
+
+.admin-content .form-control-pro,
+.admin-content input[type='text'],
+.admin-content input[type='email'],
+.admin-content input[type='password'],
+.admin-content input[type='number'],
+.admin-content select,
+.admin-content textarea {
+    min-width: 0;
+    min-height: var(--erp-ui-control-height);
+    padding: 8px 11px;
+    border-radius: var(--erp-ui-radius);
+    font-size: var(--erp-ui-font);
+}
+
+.admin-content .form-control-pro,
+.admin-content input[type='text'],
+.admin-content input[type='email'],
+.admin-content input[type='password'],
+.admin-content input[type='number'],
+.admin-content select {
+    height: var(--erp-ui-control-height);
+}
+
+.admin-content textarea { min-height: 76px; }
+
+/* Bootstrap-benzeri yardımcı sınıflar: Bootstrap yüklenmeyen legacy
+   ekranların da aynı kart/grid/form dilini kullanabilmesi için layout ile sınırlıdır. */
+.content .container-fluid,
+.admin-content .container-fluid {
+    width: 100%;
+    max-width: 1780px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.content .row,
+.admin-content .row {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--erp-ui-content-gap);
+}
+
+.content [class*='col-md-'],
+.content .col-12,
+.admin-content [class*='col-md-'],
+.admin-content .col-12 { min-width: 0; grid-column: span 12; }
+
+.content .col-md-3,
+.admin-content .col-md-3 { grid-column: span 3; }
+.content .col-md-4,
+.admin-content .col-md-4 { grid-column: span 4; }
+.content .col-md-6,
+.admin-content .col-md-6 { grid-column: span 6; }
+.content .col-md-8,
+.admin-content .col-md-8 { grid-column: span 8; }
+
+.content .card,
+.admin-content .card {
+    border: 1px solid #e4e9ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(30, 41, 59, .06);
+}
+
+.content .card-body,
+.admin-content .card-body { padding: 20px; }
+
+.content .table-responsive,
+.admin-content .table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.content .d-flex,
+.admin-content .d-flex { display: flex; }
+.content .flex-wrap,
+.admin-content .flex-wrap { flex-wrap: wrap; }
+.content .justify-content-between,
+.admin-content .justify-content-between { justify-content: space-between; }
+.content .align-items-center,
+.admin-content .align-items-center { align-items: center; }
+.content .text-center,
+.admin-content .text-center { text-align: center; }
+.content .gap-2,
+.admin-content .gap-2 { gap: 8px; }
+.content .mt-2,
+.admin-content .mt-2 { margin-top: 8px; }
+.content .mt-4,
+.admin-content .mt-4 { margin-top: 16px; }
+.content .mb-0,
+.admin-content .mb-0 { margin-bottom: 0; }
+.content .mb-2,
+.admin-content .mb-2 { margin-bottom: 8px; }
+.content .mb-4,
+.admin-content .mb-4 { margin-bottom: 16px; }
+
+.content .form-label,
+.admin-content .form-label { display: block; }
+.content .form-text,
+.admin-content .form-text { display: block; margin-top: 5px; color: #718096; font-size: 12px; line-height: 1.4; }
+.content .alert,
+.admin-content .alert { padding: 10px 12px; border-radius: 8px; line-height: 1.45; }
+.content .alert-light,
+.admin-content .alert-light { color: #526176; background: #f8fafc; }
+.content .alert-info,
+.admin-content .alert-info { color: #24537a; background: #eef7ff; border: 1px solid #cfe7fa; }
+.content .alert-warning,
+.admin-content .alert-warning { color: #805b14; background: #fff9e8; border: 1px solid #f2dfa6; }
+
+.content .btn-outline-primary,
+.admin-content .btn-outline-primary { color: #2980b9; border: 1px solid #8fc2e5; background: #f5fbff; }
+.content .btn-outline-secondary,
+.admin-content .btn-outline-secondary { color: #5f6b73; border: 1px solid #b9c2c8; background: #fafbfb; }
+.content .btn-outline-info,
+.admin-content .btn-outline-info { color: #247f93; border: 1px solid #91d0dc; background: #f1fcfe; }
+.content .btn-outline-warning,
+.admin-content .btn-outline-warning { color: #9a650c; border: 1px solid #e8c36c; background: #fffaf0; }
+.content .btn-light,
+.admin-content .btn-light { color: #526176; border: 1px solid #d8e0e8; background: #f8fafc; }
+.content .btn-info,
+.admin-content .btn-info { color: #fff; background: #2f95b3; }
+.content .bg-success,
+.admin-content .bg-success { color: #fff; background: #27ae60; }
+
+/* Ana dashboard kartları. */
+.content .dashboard-grid {
+    width: 100%;
+    max-width: 1780px;
+    margin-right: auto;
+    margin-left: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--erp-ui-content-gap);
+}
+
+.content .dashboard-card {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e4e9ef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(30, 41, 59, .06);
+}
+
+.content .dashboard-card .card-title {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.content .dashboard-card .card-value {
+    margin-top: 8px;
+    color: #2c3e50;
+    font-size: clamp(22px, 1.8vw, 30px);
+    font-weight: 700;
+}
+
+/* Modül özel, veri yapısına dokunmayan hizalama kuralları. */
+.content .model-page,
+.content .order-page {
+    width: 100%;
+    max-width: 1780px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.content .model-page .toolbar,
+.content .order-page .toolbar {
+    min-width: 0;
+}
+
+.content .model-page .toolbar input {
+    max-width: 100%;
+    font-size: var(--erp-ui-font);
+}
+
+.content .model-page table th:last-child,
+.content .model-page table td:last-child,
+.content .order-page table th:last-child,
+.content .order-page table td:last-child { text-align: right; }
+
+@media (max-width: 1100px) {
+    .content .dashboard-grid,
+    .content .model-page .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+    .content .model-page .toolbar input { min-width: 180px; }
+    .content .order-page .toolbar-links { width: 100%; }
+    .content .order-page .toolbar-links .btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 700px) {
+    .content .dashboard-grid,
+    .content .model-page .summary-grid { grid-template-columns: 1fr; }
+    .content .model-page .toolbar input { min-width: 100%; }
+    .content .model-page .toolbar,
+    .content .order-page .toolbar { align-items: stretch; flex-direction: column; }
+    .content .order-page .toolbar-links { flex-direction: column; }
+}
+
+@media (max-width: 1280px) {
+    :root {
+        --erp-ui-font: 13px;
+        --erp-ui-small-font: 11px;
+        --erp-ui-label-font: 12px;
+        --erp-ui-control-height: 38px;
+    }
+
+    .content,
+    .admin-content { padding: 16px; }
+
+    .content .table-container,
+    .content .table-wrapper,
+    .admin-content .table-container,
+    .admin-content .table-wrapper { margin-top: 14px; }
+}
+
+@media (max-width: 900px) {
+    .content,
+    .admin-content { padding: 12px; }
+
+    .content .row,
+    .admin-content .row { grid-template-columns: 1fr; }
+
+    .content [class*='col-md-'],
+    .content .col-12,
+    .admin-content [class*='col-md-'],
+    .admin-content .col-12 { grid-column: 1 / -1; }
+
+    .content .btn,
+    .admin-content .btn { min-height: 36px; padding: 7px 10px; }
+
+    .content th,
+    .content td,
+    .admin-content th,
+    .admin-content td { padding: 8px 9px; }
+}
+
+@media (max-width: 600px) {
+    .content,
+    .admin-content { padding: 10px; }
+
+    .admin-container,
+    .admin-wrapper,
+    .main-wrapper:has(> .admin-sidebar) { flex-direction: column; }
+    .admin-sidebar {
+        flex-shrink: 0;
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-height: 220px;
+        overflow-y: auto;
+    }
+    .admin-wrapper > .admin-content,
+    .main-wrapper > .page-area,
+    .main-wrapper > .content { width: 100%; }
+    .main-wrapper > .page-area .footer { position: static; width: 100%; }
+    .admin-main {
+        width: 100%;
+        min-width: 0;
+        margin-left: 0;
+    }
+    .admin-topbar {
+        height: auto;
+        min-height: 64px;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+    .admin-topbar .topbar-left,
+    .admin-topbar .topbar-right { width: 100%; }
+    .admin-topbar .topbar-right { justify-content: flex-start; }
+
+    .content .table-container,
+    .content .table-wrapper,
+    .admin-content .table-container,
+    .admin-content .table-wrapper { margin-right: 0; margin-left: 0; }
+}

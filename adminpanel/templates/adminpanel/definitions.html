@@ -1,0 +1,250 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+{% block title %}Tanımlar | Admin Panel{% endblock %}
+{% block page_icon %}fas fa-list-check{% endblock %}
+{% block page_title %}Merkezi Tanımlar{% endblock %}
+{% block page_description %}Cari, stok, fatura ve sistem tanımlarını gerçek tablolar üzerinden yönetin{% endblock %}
+
+{% block content %}
+<div class="definitions-page">
+    <div class="definition-notice"><i class="fas fa-circle-info"></i><span>Bu katalogdaki her tanım ERP formlarındaki seçim alanını besleyen gerçek sistem tablosuna bağlıdır. İlişkili kayıtları olan tanımlar silinemez; Sıra No sistem tarafından otomatik verilir.</span></div>
+    {% if read_only %}<div class="definition-read-only"><i class="fas fa-eye"></i> SA görünümü: Merkezi tanımlar salt-okunurdur.</div>{% endif %}
+    <input type="hidden" id="adminCsrfToken" value="{{ csrf_token() }}">
+    <section class="definition-catalog card" aria-labelledby="definitionCatalogTitle">
+        <div class="definition-catalog-heading"><div><h3 id="definitionCatalogTitle">Tanım kataloğu</h3><p>ERP bölümünü seçin; yalnız o bölümün seçim tabloları açılsın.</p></div><span class="definition-catalog-note"><i class="fas fa-database"></i> Gerçek tablo bağlantılı</span></div>
+        <div id="definitionCategoryGrid" class="definition-category-grid"></div>
+    </section>
+    <section class="definition-selector card">
+        <div class="card-header"><div><h3>Tanım alanı seçin</h3><p id="activeCategoryDescription">Yönetmek istediğiniz gerçek referans tabloyu seçin.</p></div><span id="definitionCount" class="definition-count"></span></div>
+        <div class="definition-selector-body"><div class="definition-select-field"><label for="definitionSelect">Tanım grubu</label><select id="definitionSelect"></select></div><span id="activeCategoryLabel" class="definition-category-label"></span>{% if can_edit %}<button class="btn btn-primary" type="button" id="addDefinitionButton"><i class="fas fa-plus"></i> Yeni Tanım</button>{% else %}<span class="definition-read-only-label">Salt okunur</span>{% endif %}</div>
+    </section>
+    <section class="definition-table-card table-container table-container--scroll">
+        <div class="definition-table-heading"><div><h3 id="definitionTitle">Tanımlar</h3><p id="definitionDescription">Bir tanım grubu seçin.</p></div><span id="definitionStatus" class="definition-status"></span></div>
+        <table class="admin-table" id="definitionTable"><thead></thead><tbody><tr><td class="empty-state" colspan="3">Tanım grubu yükleniyor...</td></tr></tbody></table>
+    </section>
+</div>
+<div class="definition-modal" id="definitionModal" aria-hidden="true"><div class="definition-modal-card"><div class="definition-modal-header"><div><h3 id="modalTitle">Yeni Tanım</h3><p id="modalDescription"></p></div><button type="button" class="modal-close" id="closeDefinitionModal" aria-label="Kapat">&times;</button></div><form id="definitionForm"><div id="definitionFields" class="definition-fields"></div><div class="definition-modal-actions"><button type="button" class="btn btn-light" id="cancelDefinition">İptal</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Kaydet</button></div></form></div></div>
+<style>
+.definitions-page { --erp-blue:#3498db; --erp-ink:#26354b; --erp-muted:#64748b; --erp-border:#dce5ee; max-width:1680px; margin:0 auto; color:var(--erp-ink); font-size:14px; }
+.definition-notice { display:flex; gap:10px; align-items:flex-start; padding:12px 15px; margin-bottom:12px; border:1px solid #bfdbfe; border-radius:8px; color:#1e40af; background:#eff6ff; font-size:13px; line-height:1.45; }
+.definition-read-only { display:inline-flex; gap:8px; align-items:center; padding:8px 11px; margin-bottom:14px; border:1px solid #bfdbfe; border-radius:8px; color:#25476b; background:#eff6ff; font-size:13px; }
+.definition-read-only-label { color:#64748b; font-size:13px; }
+.definition-catalog, .definition-selector, .definition-table-card { border:1px solid var(--erp-border); border-radius:10px; background:#fff; box-shadow:0 5px 18px rgba(39,61,84,.06); }
+.definition-catalog { padding:17px 19px 19px; }
+.definition-catalog-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:13px; }
+.definition-catalog-heading h3, .definition-selector .card-header h3, .definition-table-heading h3 { margin:0; color:var(--erp-ink); font-size:17px; font-weight:700; }
+.definition-catalog-heading p, .definition-selector .card-header p, .definition-table-heading p { margin:4px 0 0; color:var(--erp-muted); font-size:13px; line-height:1.4; }
+.definition-catalog-note { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border-radius:999px; color:#287448; background:#eaf7ef; font-size:12px; font-weight:700; white-space:nowrap; }
+.definition-category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; }
+.definition-category-card { display:flex; align-items:flex-start; gap:10px; min-height:80px; padding:12px; border:1px solid #e3eaf1; border-radius:8px; color:#536275; background:#fbfdff; text-align:left; cursor:pointer; transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease; }
+.definition-category-card:hover { border-color:#9cc8e9; background:#f5faff; transform:translateY(-1px); }
+.definition-category-card.is-active { border-color:var(--erp-blue); background:#eff8ff; box-shadow:0 0 0 2px rgba(52,152,219,.12); }
+.definition-category-icon { display:grid; place-items:center; flex:0 0 34px; width:34px; height:34px; border-radius:8px; color:#fff; background:var(--erp-blue); font-size:16px; }
+.definition-category-card h4 { margin:0 0 3px; color:var(--erp-ink); font-size:14px; }
+.definition-category-card p { margin:0; color:#718096; font-size:11px; line-height:1.35; }
+.definition-category-count { display:block; margin-top:6px; color:#2873a8; font-size:11px; font-weight:700; }
+.definition-selector { margin-top:14px; overflow:hidden; }
+.definition-selector .card-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; }
+.definition-count { padding:5px 9px; border-radius:999px; color:#475569; background:#f1f5f9; font-size:12px; white-space:nowrap; }
+.definition-selector-body { display:flex; align-items:flex-end; gap:12px; padding:13px 18px; border-top:1px solid #f1f5f9; }
+.definition-select-field { display:flex; flex-direction:column; gap:5px; min-width:min(480px,100%); }
+.definition-selector-body label { color:#475569; font-size:13px; font-weight:700; }
+.definition-selector-body select { width:100%; min-height:40px; padding:8px 11px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; color:#1e293b; font:inherit; font-size:14px; }
+.definition-category-label { margin-bottom:10px; padding:5px 8px; border-radius:5px; color:#2873a8; background:#eef7fd; font-size:12px; font-weight:700; white-space:nowrap; }
+.definition-table-card { margin-top:14px; overflow:hidden; }
+.definition-table-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:15px 18px 9px; }
+.definition-status { color:#64748b; font-size:12px; }
+#definitionTable { min-width:900px; }
+#definitionTable th,#definitionTable td { vertical-align:middle; font-size:13px; }
+#definitionTable th:last-child,#definitionTable td:last-child { text-align:right; }
+.definition-row-actions { display:flex; justify-content:flex-end; gap:7px; flex-wrap:nowrap; white-space:nowrap; }
+.definition-row-actions .btn { flex:0 0 auto; min-height:34px; padding:7px 10px; font-size:13px; }
+.definition-value--long { max-width:420px; white-space:normal; word-break:break-word; }
+.definition-modal { display:none; position:fixed; inset:0; z-index:5000; align-items:center; justify-content:center; padding:18px; background:rgba(15,23,42,.55); }
+.definition-modal.is-open { display:flex; }
+.definition-modal-card { width:min(760px,100%); max-height:90vh; overflow:auto; border-radius:10px; background:#fff; box-shadow:0 25px 70px rgba(15,23,42,.3); }
+.definition-modal-header { display:flex; justify-content:space-between; gap:14px; padding:17px 20px; border-bottom:1px solid #e2e8f0; }
+.definition-modal-header h3 { margin:0; color:#1e293b; font-size:17px; }
+.definition-modal-header p { margin:4px 0 0; color:#64748b; font-size:13px; }
+.modal-close { border:0; background:transparent; color:#64748b; font-size:26px; cursor:pointer; line-height:1; }
+.definition-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:17px 20px; }
+.definition-field { display:flex; flex-direction:column; gap:6px; color:#475569; font-size:13px; line-height:1.35; font-weight:700; }
+.definition-field--wide { grid-column:1/-1; }
+.definition-field input,.definition-field select,.definition-field textarea { width:100%; box-sizing:border-box; min-height:40px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; color:#1e293b; background:#fff; font:inherit; font-size:14px; line-height:1.35; font-weight:400; }
+.definition-field textarea { min-height:80px; resize:vertical; }
+.definition-checkbox { min-height:40px; display:flex; align-items:center; gap:8px; font-weight:500; }
+.definition-checkbox input { width:17px; height:17px; }
+.definition-modal-actions { display:flex; justify-content:flex-end; gap:9px; padding:13px 20px; border-top:1px solid #e2e8f0; }
+.empty-state { text-align:center; padding:38px !important; color:#64748b; }
+.empty-state i { display:block; font-size:24px; margin-bottom:8px; }
+@media (max-width:1250px) { .definition-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:760px) { .definition-catalog-heading, .definition-selector-body, .definition-table-heading { align-items:stretch; flex-direction:column; } .definition-catalog-note, .definition-category-label { align-self:flex-start; } .definition-select-field { min-width:0; width:100%; } .definition-selector-body .btn { align-self:flex-start; } .definition-fields { grid-template-columns:1fr; } .definition-field--wide { grid-column:auto; } #definitionTable { min-width:760px; } }
+@media (max-width:500px) { .definition-category-grid { grid-template-columns:1fr; } .definition-notice { font-size:12px; } .definition-catalog, .definition-selector .card-header, .definition-selector-body, .definition-table-heading { padding-left:12px; padding-right:12px; } .definition-modal { padding:8px; } .definition-fields { padding:14px 12px; } .definition-modal-header, .definition-modal-actions { padding-left:12px; padding-right:12px; } }
+</style>
+<script>
+const definitionMeta = {{ definitions|tojson }};
+const definitionsCanEdit = {{ can_edit|tojson }};
+const csrfToken = document.getElementById('adminCsrfToken').value;
+const requestedDefinitionKey = new URLSearchParams(window.location.search).get('key') || '';
+let activeKey = definitionMeta[requestedDefinitionKey] ? requestedDefinitionKey : (Object.keys(definitionMeta)[0] || '');
+let activeRows = [];
+let editingRowId = null;
+
+function jsonHeaders() { return {'Content-Type':'application/json','X-CSRF-Token':csrfToken}; }
+function apiUrl(key) { return '/admin/api/definitions/' + encodeURIComponent(key); }
+function valueText(value, field) {
+    if (field?.key === 'KdvOrani' && value !== null && value !== undefined && value !== '') {
+        return `%${new Intl.NumberFormat('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(Number(String(value).replace(',', '.')))}`;
+    }
+    return value === null || value === undefined || value === '' ? '-' : String(value);
+}
+function fieldType(field) { return field.type === 'boolean' ? 'checkbox' : field.type === 'select' ? 'select' : (field.type === 'number' || field.type === 'decimal') ? 'number' : field.type === 'email' ? 'email' : field.type === 'text' && field.maxlength > 300 ? 'textarea' : 'text'; }
+
+const categoryOrder = ['cari', 'stok', 'fatura', 'sistem'];
+
+function definitionKeysForCategory(categoryKey) {
+    return Object.entries(definitionMeta)
+        .filter(([, meta]) => (meta.categoryKey || 'sistem') === categoryKey)
+        .map(([key]) => key);
+}
+
+function syncCategoryUI() {
+    const meta = definitionMeta[activeKey];
+    const categoryKey = meta?.categoryKey || 'sistem';
+    const category = meta ? {title: meta.categoryTitle, description: meta.categoryDescription} : {title: 'Tanımlar', description: ''};
+    document.querySelectorAll('.definition-category-card').forEach(card => card.classList.toggle('is-active', card.dataset.categoryKey === categoryKey));
+    const description = document.getElementById('activeCategoryDescription');
+    const label = document.getElementById('activeCategoryLabel');
+    if (description) description.textContent = category.description || 'Yönetmek istediğiniz gerçek referans tabloyu seçin.';
+    if (label) label.textContent = category.title || '';
+}
+
+function populateDefinitionSelect(categoryKey) {
+    const select = document.getElementById('definitionSelect');
+    const keys = definitionKeysForCategory(categoryKey);
+    select.replaceChildren();
+    if (!keys.length) return;
+    const group = document.createElement('optgroup');
+    group.label = definitionMeta[keys[0]].categoryTitle;
+    keys.forEach(key => { const option = document.createElement('option'); option.value = key; option.textContent = definitionMeta[key].title; group.appendChild(option); });
+    select.appendChild(group);
+}
+
+function selectDefinitionCategory(categoryKey, preferredKey) {
+    const keys = definitionKeysForCategory(categoryKey);
+    if (!keys.length) return;
+    activeKey = preferredKey && keys.includes(preferredKey) ? preferredKey : (keys.includes(activeKey) ? activeKey : keys[0]);
+    populateDefinitionSelect(categoryKey);
+    const select = document.getElementById('definitionSelect');
+    select.value = activeKey;
+    syncCategoryUI();
+    loadRows();
+}
+
+function buildSelector() {
+    const select = document.getElementById('definitionSelect');
+    const grid = document.getElementById('definitionCategoryGrid');
+    select.replaceChildren();
+    grid.replaceChildren();
+    const categories = new Map();
+    categoryOrder.forEach(categoryKey => {
+        const keys = definitionKeysForCategory(categoryKey);
+        const firstMeta = keys.length ? definitionMeta[keys[0]] : null;
+        if (!firstMeta) return;
+        categories.set(categoryKey, {title: firstMeta.categoryTitle, description: firstMeta.categoryDescription, icon: firstMeta.categoryIcon, keys});
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'definition-category-card';
+        card.dataset.categoryKey = categoryKey;
+        const icon = document.createElement('span'); icon.className = 'definition-category-icon';
+        const iconElement = document.createElement('i'); iconElement.className = firstMeta.categoryIcon || 'fas fa-layer-group'; icon.appendChild(iconElement);
+        const content = document.createElement('span');
+        const title = document.createElement('h4'); title.textContent = firstMeta.categoryTitle; content.appendChild(title);
+        const description = document.createElement('p'); description.textContent = firstMeta.categoryDescription; content.appendChild(description);
+        const count = document.createElement('span'); count.className = 'definition-category-count'; count.textContent = `${keys.length} tanım grubu`; content.appendChild(count);
+        card.append(icon, content);
+        card.addEventListener('click', () => selectDefinitionCategory(categoryKey));
+        grid.appendChild(card);
+    });
+    const currentCategory = definitionMeta[activeKey]?.categoryKey || [...categories.keys()][0];
+    select.addEventListener('change', () => { activeKey = select.value; syncCategoryUI(); loadRows(); });
+    selectDefinitionCategory(currentCategory, activeKey);
+}
+
+function renderTable(meta) {
+    const table = document.getElementById('definitionTable');
+    const thead = table.querySelector('thead'); const tbody = table.querySelector('tbody');
+    thead.replaceChildren(); tbody.replaceChildren();
+    const headRow = document.createElement('tr');
+    meta.columns.forEach(field => { const th = document.createElement('th'); th.textContent = field.label; headRow.appendChild(th); });
+    const actionTh = document.createElement('th'); actionTh.textContent = 'İşlemler'; headRow.appendChild(actionTh); thead.appendChild(headRow);
+    if (!activeRows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = meta.columns.length + 1; td.className='empty-state'; td.innerHTML='<i class="fas fa-inbox"></i>Bu tanım grubunda kayıt bulunamadı.'; tr.appendChild(td); tbody.appendChild(tr); return; }
+    activeRows.forEach((row, index) => {
+        const tr = document.createElement('tr');
+        meta.columns.forEach(field => { const td=document.createElement('td'); const value=field.displayKey && row[field.displayKey] !== undefined ? row[field.displayKey] : row[field.key]; if (field.type === 'boolean') { td.textContent = Number(value) === 1 ? 'Aktif' : 'Pasif'; } else { td.textContent=valueText(value, field); if (String(value || '').length > 80) td.className='definition-value--long'; } tr.appendChild(td); });
+        const actionTd=document.createElement('td'); actionTd.className='actions-cell'; const wrap=document.createElement('div'); wrap.className='definition-row-actions';
+        if (definitionsCanEdit && !meta.readOnly) {
+            const edit=document.createElement('button'); edit.type='button'; edit.className='btn btn-sm btn-primary'; edit.innerHTML='<i class="fas fa-edit"></i> Düzenle'; edit.addEventListener('click',()=>openModal(index));
+            const del=document.createElement('button'); del.type='button'; del.className='btn btn-sm btn-danger'; del.innerHTML='<i class="fas fa-trash"></i> Sil'; del.addEventListener('click',()=>removeRow(index));
+            wrap.append(edit,del);
+        } else {
+            const label=document.createElement('span'); label.className='definition-read-only-label'; label.textContent='Salt okunur'; wrap.appendChild(label);
+        }
+        actionTd.appendChild(wrap); tr.appendChild(actionTd); tbody.appendChild(tr);
+    });
+}
+
+async function loadRows() {
+    const meta=definitionMeta[activeKey]; if (!meta) return;
+    document.getElementById('definitionTitle').textContent=meta.title;
+    document.getElementById('definitionDescription').textContent=meta.readOnly ? 'Bu liste mevcut stok kartlarındaki değerlerden otomatik oluşur.' : 'Bu grup '+meta.title.toLowerCase()+' kayıtlarını yönetir.';
+    document.getElementById('definitionStatus').textContent='Yükleniyor...';
+    const addButton=document.getElementById('addDefinitionButton');
+    if (addButton) addButton.style.display = definitionsCanEdit && !meta.readOnly ? '' : 'none';
+    try { const response=await fetch(apiUrl(activeKey)); const data=await response.json(); if (!response.ok || !data.success) throw new Error(data.error || data.message || 'Tanımlar alınamadı.'); activeRows=data.rows || []; document.getElementById('definitionCount').textContent=activeRows.length+' kayıt'; document.getElementById('definitionStatus').textContent='Güncel'; renderTable(meta); }
+    catch(error) { activeRows=[]; document.getElementById('definitionStatus').textContent=error.message; renderTable(meta); }
+}
+
+function openModal(index) {
+    const meta=definitionMeta[activeKey];
+    if (!definitionsCanEdit || meta.readOnly) return;
+ const row=index === null ? {} : (activeRows[index] || {}); editingRowId=index === null ? null : row[meta.pk];
+    document.getElementById('modalTitle').textContent=index === null ? 'Yeni '+meta.title.replace(/^Cari Hareket /,'') : meta.title+' düzenle';
+    document.getElementById('modalDescription').textContent='Zorunlu alanlar * ile işaretlenmiştir. Sıra No yeni kayıtta otomatik verilir.';
+    const fields=document.getElementById('definitionFields'); fields.replaceChildren();
+    meta.columns.filter(field => !field.system).forEach(field => {
+        const label=document.createElement('label'); label.className='definition-field'; if ((field.type==='text' && field.maxlength>300) || field.type==='select') label.classList.add('definition-field--wide');
+        const caption=document.createElement('span'); caption.textContent=field.label+(field.required?' *':''); label.appendChild(caption);
+        const type=fieldType(field); let input;
+        if (type==='textarea') input=document.createElement('textarea'); else if (type==='select') input=document.createElement('select'); else input=document.createElement('input'); input.name=field.key; if (type!=='select') input.type=type; input.maxLength=field.maxlength || 5000;
+        if (type==='select') { const empty=document.createElement('option'); empty.value=''; empty.textContent='Seçiniz...'; input.appendChild(empty); const optionMeta=definitionMeta[field.optionsKey]; const optionRows=(optionMeta && optionMeta.rows) || []; optionRows.forEach(option=>{ const item=document.createElement('option'); item.value=option[optionMeta.pk]; item.textContent=option[optionMeta.display]; input.appendChild(item); }); }
+        if (type==='number') { input.min='0'; input.step=field.type==='decimal' ? '0.0001' : '1'; input.inputMode='decimal'; }
+        if (type==='checkbox') { input.checked=index === null ? true : Number(row[field.key])===1; input.className='definition-checkbox-input'; const box=document.createElement('span'); box.className='definition-checkbox'; box.append(input, document.createTextNode('Aktif')); label.appendChild(box); fields.appendChild(label); return; }
+        input.value=row[field.key] === null || row[field.key] === undefined ? '' : row[field.key]; if (field.required) input.required=true; label.appendChild(input); fields.appendChild(label);
+    });
+    document.getElementById('definitionModal').classList.add('is-open'); document.getElementById('definitionModal').setAttribute('aria-hidden','false');
+}
+function closeModal() { document.getElementById('definitionModal').classList.remove('is-open'); document.getElementById('definitionModal').setAttribute('aria-hidden','true'); }
+async function saveRow(event) {
+    const meta=definitionMeta[activeKey];
+    if (!definitionsCanEdit || meta.readOnly) return;
+    event.preventDefault(); const data={}; new FormData(event.target).forEach((value,key)=>data[key]=value);
+    meta.columns.filter(field=>field.type==='boolean').forEach(field=>{ const input=event.target.elements[field.key]; data[field.key]=input && input.checked ? 1 : 0; });
+    const endpoint=editingRowId === null ? apiUrl(activeKey) : apiUrl(activeKey)+'/'+encodeURIComponent(editingRowId); const method=editingRowId === null ? 'POST' : 'PUT';
+    try { const response=await fetch(endpoint,{method,headers:jsonHeaders(),body:JSON.stringify(data)}); const result=await response.json(); if(!response.ok || !result.success) throw new Error(result.error || result.message || 'Kayıt kaydedilemedi.'); closeModal(); await loadRows(); }
+    catch(error) { alert(error.message); }
+}
+async function removeRow(index) {
+    const meta=definitionMeta[activeKey];
+    if (!definitionsCanEdit || meta.readOnly) return;
+ const row=activeRows[index]; if(!row || !confirm('Bu tanımı silmek istediğinizden emin misiniz?')) return;
+    try { const response=await fetch(apiUrl(activeKey)+'/'+encodeURIComponent(row[meta.pk]),{method:'DELETE',headers:jsonHeaders()}); const result=await response.json(); if(!response.ok || !result.success) throw new Error(result.error || result.message || 'Tanım silinemedi.'); await loadRows(); }
+    catch(error) { alert(error.message); }
+}
+if (definitionsCanEdit) document.getElementById('addDefinitionButton').addEventListener('click',()=>openModal(null));
+document.getElementById('definitionForm').addEventListener('submit',saveRow);
+document.getElementById('closeDefinitionModal').addEventListener('click',closeModal);
+document.getElementById('cancelDefinition').addEventListener('click',closeModal);
+document.getElementById('definitionModal').addEventListener('click',event=>{if(event.target.id==='definitionModal') closeModal();});
+buildSelector();
+</script>
+{% endblock %}

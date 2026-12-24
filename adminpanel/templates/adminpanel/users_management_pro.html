@@ -1,0 +1,306 @@
+{# users_management_pro.html - Kullanici Yonetimi Sayfasi #}
+{% extends "adminpanel/layout_admin_pro.html" %}
+{% block title %}Kullanıcı Yönetimi | Admin Panel{% endblock %}
+{% block page_icon %}fas fa-users{% endblock %}
+{% block page_title %}Kullanıcı Yönetimi{% endblock %}
+{% block page_description %}Sistem kullanıcılarını yönetin ve düzenleyin{% endblock %}
+
+{% block content %}
+<style>
+    .admin-main .topbar-left .breadcrumb-current i { color: #3498db; background: #ebf5ff; }
+</style>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div style="padding:12px 16px;margin-bottom:16px;border-radius:6px;font-size:14px;
+                background-color:{% if category=='success' %}#d4edda{% elif category=='error' %}#f8d7da{% else %}#d1ecf1{% endif %};
+                color:{% if category=='success' %}#155724{% elif category=='error' %}#721c24{% else %}#0c5460{% endif %};
+                border:1px solid {% if category=='success' %}#c3e6cb{% elif category=='error' %}#f5c6cb{% else %}#bee5eb{% endif %};">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="users-toolbar">
+    {% if is_full_admin_user() %}
+    <button class="btn btn-primary" onclick="openAddUserModal()">
+        <i class="fas fa-plus"></i> Yeni Kullan&#305;c&#305; Ekle
+    </button>
+    <button class="btn account-password-btn" onclick="openPasswordModal()">
+        <i class="fas fa-key"></i> Kendi Parolamı Değiştir
+    </button>
+    {% else %}
+    <div class="read-only-notice"><i class="fas fa-eye"></i> SA görünümü: Kullanıcı yönetimi salt-okunurdur.</div>
+    {% endif %}
+</div>
+
+<div class="table-container table-container--scroll">
+    <table id="usersTable" style="min-width: 1120px;">
+        <thead><tr>
+            <th>ID</th><th>Ad Soyad&#305;</th><th>Kullan&#305;c&#305; Ad&#305;</th>
+            <th>E-mail</th><th>Departman</th><th>Yetki</th>
+            <th>Durum</th><th>Kay&#305;t Tarihi</th><th>&#304;&#351;lemler</th>
+        </tr></thead>
+        <tbody>
+            {% if users %}
+                {% for user in users %}
+                <tr id="user-row-{{ user.User_Id }}"
+                    style="{% if user.Aktifmi == 0 %}opacity:0.55;background-color:#f9f9f9;{% endif %}">
+                    <td>{{ user.User_Id }}</td>
+                    <td>{{ user.AdSoyad }}</td>
+                    <td>{{ user.KullaniciAdi }}</td>
+                    <td>{{ user['e-mail'] or '-' }}</td>
+                    <td>{{ user.DepartmanAdi or '-' }}</td>
+                    <td><span class="badge {% if user.YetkiKodu == 'ADMIN' %}badge-danger{% elif user.YetkiKodu == 'MANAGER' %}badge-warning{% else %}badge-primary{% endif %}">{{ user.YetkiKodu }}</span></td>
+                    <td>{% if user.Aktifmi == 1 %}<span class="badge badge-success">&#10003; Aktif</span>{% else %}<span class="badge badge-danger">&#10007; Pasif</span>{% endif %}</td>
+                    <td>{{ user.KayitTarihi.strftime('%d.%m.%Y') if user.KayitTarihi else '-' }}</td>
+                    <td class="actions-cell">
+                        {% if user.KullaniciAdi|lower in ['sa', 'admin'] %}
+                        <span class="protected-account"><i class="fas fa-shield-halved"></i> Korunan sistem hesabı</span>
+                        {% elif is_full_admin_user() %}
+                        <div class="action-toolbar">
+                            <button class="btn btn-sm btn-primary" onclick="openEditUserModal({{ user.User_Id }})" title="Guncelle"><i class="fas fa-edit"></i> G&#252;ncelle</button>
+                            <a class="btn btn-sm" href="{{ url_for('admin.user_permissions', user_id=user.User_Id) }}" style="background-color:#6f42c1;color:white;text-decoration:none;" title="Modül ve işlem izinleri"><i class="fas fa-shield-alt"></i> İzinler</a>
+                            {% if user.Aktifmi == 1 %}
+                                <button class="btn btn-sm" style="background-color:#e67e22;color:white;" onclick="toggleUserStatus({{ user.User_Id }}, 'pasif')" title="Pasife Al"><i class="fas fa-user-slash"></i> Pasife Al</button>
+                            {% else %}
+                                <button class="btn btn-sm" style="background-color:#27ae60;color:white;" onclick="toggleUserStatus({{ user.User_Id }}, 'aktif')" title="Aktife Al"><i class="fas fa-user-check"></i> Aktife Al</button>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <span class="read-only-label">Salt okunur</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="9" style="text-align:center;padding:40px;"><p style="color:#7f8c8d;">Hen&#252;z kullan&#305;c&#305; kayd&#305; bulunmamaktad&#305;r.</p></td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Yeni Kullan&#305;c&#305; Ekle</h3>
+            <button class="modal-close" onclick="closeUserModal()">&times;</button>
+        </div>
+        <form id="userForm">
+            <div class="form-group"><label for="adsoyad">Ad Soyad&#305; *</label><input type="text" id="adsoyad" name="adsoyad" required></div>
+            <div class="form-group"><label for="kullanici_adi">Kullan&#305;c&#305; Ad&#305; *</label><input type="text" id="kullanici_adi" name="kullanici_adi" required></div>
+            <div class="form-group"><label for="email">E-mail</label><input type="email" id="email" name="email"></div>
+            <div class="form-group"><label for="sifre">&#350;ifre <span id="sifre_note">*</span></label><input type="password" id="sifre" name="sifre" required><small id="sifre_help" style="color:#7f8c8d;margin-top:4px;display:block;">Yeni kullan&#305;c&#305; i&#231;in zorunlu</small></div>
+            <div class="form-group"><label for="departman_id">Departman</label><select id="departman_id" name="departman_id"><option value="">Se&#231;iniz...</option>{% for dept in departments %}<option value="{{ dept.DepartmanID }}">{{ dept.DepartmanAdi }}</option>{% endfor %}</select></div>
+            <div class="form-group"><label for="yetki_kodu">Genel Rol / Fallback</label><select id="yetki_kodu" name="yetki_kodu"><option value="USER">Standart kullanıcı · salt-okuma</option><option value="MANAGER">Genel yönetici · eski uyumluluk</option></select><small style="color:#64748b;margin-top:4px;display:block;">Asıl erişim, kullanıcı kaydedildikten sonra İzinler ekranındaki modül ve işlem seçimlerinden verilir.</small></div>
+            <div class="modal-footer"><button type="button" class="btn" onclick="closeUserModal()" style="background-color:#95a5a6;color:white;">&#304;ptal</button><button type="submit" class="btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> Kaydet</button></div>
+        </form>
+    </div>
+</div>
+
+<div id="passwordModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Kendi Parolamı Değiştir</h3>
+            <button class="modal-close" onclick="closePasswordModal()">&times;</button>
+        </div>
+        <form id="passwordForm">
+            <div class="form-group"><label for="current_password">Mevcut Parola *</label><input type="password" id="current_password" autocomplete="current-password" required></div>
+            <div class="form-group"><label for="new_password">Yeni Parola *</label><input type="password" id="new_password" autocomplete="new-password" minlength="12" required><small class="form-help">En az 12 karakter olmalıdır.</small></div>
+            <div class="form-group"><label for="confirm_password">Yeni Parola (Tekrar) *</label><input type="password" id="confirm_password" autocomplete="new-password" minlength="12" required></div>
+            <div id="passwordStatus" class="password-status" role="status"></div>
+            <div class="modal-footer"><button type="button" class="btn" onclick="closePasswordModal()" style="background-color:#95a5a6;color:white;">İptal</button><button type="submit" class="btn btn-primary" id="passwordSaveBtn"><i class="fas fa-save"></i> Parolayı Değiştir</button></div>
+        </form>
+    </div>
+</div>
+
+<div id="loadingOverlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:white;padding:24px 32px;border-radius:8px;text-align:center;"><i class="fas fa-spinner fa-spin" style="font-size:28px;color:#3498db;margin-bottom:12px;display:block;"></i>&#304;&#351;lem yap&#305;l&#305;yor...</div>
+</div>
+
+<style>
+    #userForm { display: flex; flex-direction: column; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display:block;font-size:13px;font-weight:600;color:#2c3e50;margin-bottom:5px; }
+    .form-group input, .form-group select { width:100%;padding:9px 12px;border:1px solid #dce1e7;border-radius:5px;font-size:14px;color:#2c3e50;box-sizing:border-box; }
+    .form-group input:focus, .form-group select:focus { outline:none;border-color:#3498db; }
+    .btn-sm { padding:6px 10px;font-size:12px; }
+    .users-toolbar { display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+    .account-password-btn { background:#334155; color:#fff; }
+    .account-password-btn:hover { background:#1e293b; }
+    .read-only-notice { display:inline-flex; align-items:center; gap:8px; padding:10px 13px; border:1px solid #bfdbfe; border-radius:8px; background:#eff6ff; color:#25476b; font-size:13px; }
+    .protected-account { display:inline-flex; align-items:center; gap:6px; color:#64748b; font-size:12px; white-space:nowrap; }
+    .read-only-label { color:#64748b; font-size:12px; white-space:nowrap; }
+    .form-help { display:block; margin-top:4px; color:#64748b; font-size:12px; }
+    .password-status { min-height:20px; margin:5px 0 10px; color:#b42318; font-size:13px; }
+    .password-status.success { color:#16803c; }
+</style>
+
+<script>
+const csrfToken = {{ csrf_token()|tojson }};
+// editingUserId: null=yeni kayit modu, sayi=guncelleme modu
+var editingUserId = null;
+// Yukleme overlay goster
+function showLoading() { document.getElementById('loadingOverlay').style.display = 'flex'; }
+// Yukleme overlay gizle
+function hideLoading() { document.getElementById('loadingOverlay').style.display = 'none'; }
+// Yeni kullanici ekleme modalini ac - form sifirlanir, sifre zorunlu yapilir
+function openAddUserModal() {
+    editingUserId = null;
+    document.getElementById('modalTitle').textContent = 'Yeni Kullanıcı Ekle';
+    document.getElementById('userForm').reset();
+    document.getElementById('sifre').required = true;
+    document.getElementById('sifre_note').textContent = '*';
+    document.getElementById('sifre_help').textContent = 'Yeni kullanıcı için zorunlu';
+    document.getElementById('userModal').classList.add('show');
+}
+// Guncelleme modalini ac - API GET ile mevcut veri ceker, forma doldurur
+function openEditUserModal(userId) {
+    editingUserId = userId;
+    document.getElementById('modalTitle').textContent = 'Kullanıcı Düzenle';
+    document.getElementById('sifre').required = false;
+    document.getElementById('sifre_note').textContent = '';
+    document.getElementById('sifre_help').textContent = 'Boş bırakırsanız şifre değişmez';
+    document.getElementById('userForm').reset();
+    document.getElementById('userModal').classList.add('show');
+    showLoading();
+    fetch('/admin/api/users/get/' + userId)
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            hideLoading();
+            if (data.success && data.user) {
+                var u = data.user;
+                document.getElementById('adsoyad').value       = u.AdSoyad     || '';
+                document.getElementById('kullanici_adi').value = u.KullaniciAdi || '';
+                document.getElementById('email').value         = u.email        || '';
+                document.getElementById('departman_id').value  = u.DepartmanID  || '';
+                document.getElementById('yetki_kodu').value    = u.YetkiKodu   || 'USER';
+                document.getElementById('sifre').value         = '';
+            } else {
+                alert('Kullanıcı bilgileri yüklenemedi: ' + (data.message || 'Bilinmeyen hata'));
+                closeUserModal();
+            }
+        })
+        .catch(function(err) { hideLoading(); alert('Hata: ' + err.message); closeUserModal(); });
+}
+// Modali kapat ve formu sifirla
+function openPasswordModal() {
+    document.getElementById('passwordForm').reset();
+    document.getElementById('passwordStatus').textContent = '';
+    document.getElementById('passwordStatus').className = 'password-status';
+    document.getElementById('passwordModal').classList.add('show');
+}
+function closePasswordModal() {
+    document.getElementById('passwordModal').classList.remove('show');
+    document.getElementById('passwordForm').reset();
+}
+function closeUserModal() {
+    document.getElementById('userModal').classList.remove('show');
+    document.getElementById('userForm').reset();
+    editingUserId = null;
+}
+// Aktif/Pasif durumu degistir - pasife alinan kullanici aninda sistemden cikar
+function toggleUserStatus(userId, hedef) {
+    var msg = hedef === 'pasif'
+        ? 'Bu kullanıcıyı pasife almak istiyor musunuz?\nPasife alınan kullanıcı anında sistemden çıkarılacaktır.'
+        : 'Bu kullanıcıyı aktife almak istiyor musunuz?';
+    if (!confirm(msg)) return;
+    showLoading();
+    fetch('/admin/api/users/toggle-status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify({ user_id: userId })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        hideLoading();
+        if (data.success) { window.location.reload(); }
+        else { alert('Hata: ' + (data.message || 'Bilinmeyen hata')); }
+    })
+    .catch(function(err) { hideLoading(); alert('Hata: ' + err.message); });
+}
+document.getElementById('userModal').addEventListener('click', function(e) {
+    if (e.target === this) closeUserModal();
+});
+document.getElementById('passwordModal').addEventListener('click', function(e) {
+    if (e.target === this) closePasswordModal();
+});
+document.getElementById('passwordForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var status = document.getElementById('passwordStatus');
+    var saveButton = document.getElementById('passwordSaveBtn');
+    var payload = {
+        current_password: document.getElementById('current_password').value,
+        new_password: document.getElementById('new_password').value,
+        confirm_password: document.getElementById('confirm_password').value
+    };
+    if (payload.new_password.length < 12) {
+        status.textContent = 'Yeni parola en az 12 karakter olmalıdır.';
+        return;
+    }
+    if (payload.new_password !== payload.confirm_password) {
+        status.textContent = 'Yeni parola doğrulaması eşleşmiyor.';
+        return;
+    }
+    saveButton.disabled = true;
+    status.textContent = 'Parola değiştiriliyor...';
+    fetch('/admin/api/account/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify(payload)
+    }).then(function(response) {
+        return response.json().then(function(data) { return { ok: response.ok, data: data }; });
+    }).then(function(result) {
+        if (!result.ok || !result.data.success) throw new Error(result.data.message || 'Parola değiştirilemedi.');
+        status.textContent = result.data.message;
+        status.className = 'password-status success';
+        document.getElementById('passwordForm').reset();
+        setTimeout(closePasswordModal, 900);
+    }).catch(function(error) {
+        status.textContent = error.message;
+        status.className = 'password-status';
+    }).finally(function() { saveButton.disabled = false; });
+});
+document.getElementById('userForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var formData = {
+        adsoyad      : document.getElementById('adsoyad').value.trim(),
+        kullanici_adi: document.getElementById('kullanici_adi').value.trim(),
+        email        : document.getElementById('email').value.trim(),
+        sifre        : document.getElementById('sifre').value,
+        departman_id : document.getElementById('departman_id').value || null,
+        yetki_kodu   : document.getElementById('yetki_kodu').value
+    };
+    if (!formData.adsoyad || !formData.kullanici_adi) {
+        alert('Ad Soyad ve Kullanıcı Adı zorunludur.'); return;
+    }
+    if (!editingUserId && !formData.sifre) {
+        alert('Yeni kullanıcı için şifre zorunludur.'); return;
+    }
+    var apiUrl = editingUserId ? '/admin/api/users/update' : '/admin/api/users/add';
+    var requestBody = editingUserId ? Object.assign({}, formData, { user_id: editingUserId }) : formData;
+    showLoading();
+    document.getElementById('saveBtn').disabled = true;
+    fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify(requestBody)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        hideLoading();
+        document.getElementById('saveBtn').disabled = false;
+        if (data.success) { closeUserModal(); window.location.reload(); }
+        else { alert('Hata: ' + (data.message || 'Bilinmeyen hata')); }
+    })
+    .catch(function(err) {
+        hideLoading();
+        document.getElementById('saveBtn').disabled = false;
+        alert('Hata: ' + err.message);
+    });
+});
+</script>
+
+{% endblock %}

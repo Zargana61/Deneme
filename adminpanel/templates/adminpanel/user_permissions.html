@@ -1,0 +1,181 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+{% block title %}Kullanıcı İzinleri | Admin Panel{% endblock %}
+{% block page_icon %}fas fa-user-shield{% endblock %}
+{% block page_title %}Kullanıcı İzinleri{% endblock %}
+{% block page_description %}Kullanıcılara modül ve işlem bazında erişim atayın{% endblock %}
+
+{% block content %}
+<div class="permission-page">
+    <div class="permission-intro">
+        <div>
+            <h2>İşlem Yetkisi Atama</h2>
+            <p>Her kullanıcı için hangi modülü görebileceğini ve hangi işlemleri yapabileceğini ayrı ayrı belirleyin. Sistem yöneticileri bu matrise tabi değildir.</p>
+            {% if read_only %}<div class="read-only-notice"><i class="fas fa-eye"></i> SA görünümü: İzin matrisi salt-okunurdur.</div>{% endif %}
+        </div>
+        <a class="back-link" href="{{ url_for('admin.admin_users') }}"><i class="fas fa-arrow-left"></i> Kullanıcılara Dön</a>
+    </div>
+
+    <div class="permission-toolbar">
+        <label for="permissionUser">Kullanıcı</label>
+        <select id="permissionUser">
+            <option value="">Kullanıcı seçin...</option>
+            {% for user in users %}
+            <option value="{{ user.User_Id }}" {% if selected_user_id == user.User_Id %}selected{% endif %}>{{ user.AdSoyad or user.KullaniciAdi }} · {{ user.KullaniciAdi }}{% if user.YetkiKodu %} · {{ user.YetkiKodu }}{% endif %}</option>
+            {% endfor %}
+        </select>
+        <span id="permissionStatus" class="permission-status" role="status"></span>
+    </div>
+
+    <div class="permission-note">
+        <i class="fas fa-circle-info"></i>
+        <span><strong>Nasıl çalışır?</strong> Bir modül için açık bir satır kaydedildiğinde o kullanıcının eski genel rolü yerine bu satırdaki haklar uygulanır. Ekleme, güncelleme, silme, dışa aktarma veya rapor izni seçildiğinde Görüntüle otomatik açılır.</span>
+    </div>
+
+    <div id="permissionEmpty" class="permission-empty" {% if matrix %}hidden{% endif %}>
+        <i class="fas fa-user-check"></i>
+        <h3>Bir kullanıcı seçin</h3>
+        <p>Yetki matrisini görmek ve düzenlemek için yukarıdaki listeden kullanıcı seçin.</p>
+    </div>
+
+    <div id="permissionTableWrap" class="permission-table-wrap" {% if not matrix %}hidden{% endif %}>
+        <table class="permission-table">
+            <thead>
+                <tr>
+                    <th class="module-col">Modül</th>
+                    <th>Görüntüle</th>
+                    <th>Ekle</th>
+                    <th>Güncelle</th>
+                    <th>Sil / Pasife Al</th>
+                    <th>Export</th>
+                    <th>Rapor</th>
+                    <th class="status-col">Kaynak</th>
+                    <th class="action-col">İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="permissionRows">
+                {% for row in matrix %}
+                <tr data-module="{{ row.ModulKodu }}" data-explicit="{{ 1 if row.Explicit else 0 }}">
+                    <td class="module-cell"><strong>{{ row.ModulAdi }}</strong><small>{{ row.ModulKodu }}</small></td>
+                    {% for field in ['Goruntule', 'Ekle', 'Guncelle', 'Sil', 'Export', 'Rapor'] %}
+                    <td><label class="permission-check"><input type="checkbox" data-field="{{ field }}" {% if row[field] == 1 %}checked{% endif %}{% if read_only %} disabled{% endif %}><span></span></label></td>
+                    {% endfor %}
+                    <td class="source-cell">{% if row.Explicit %}<span class="source-explicit">Özel atama</span>{% else %}<span class="source-fallback">Rol varsayılanı</span>{% endif %}</td>
+                    <td>{% if can_edit %}<button type="button" class="save-permission" data-module="{{ row.ModulKodu }}"><i class="fas fa-save"></i> Kaydet</button>{% else %}<span class="read-only-label">Salt okunur</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.permission-page { max-width: 1260px; margin: 0 auto; }
+.permission-intro { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; padding:24px; background:linear-gradient(135deg,#14283f,#1f4564); border-radius:14px; color:#fff; margin-bottom:18px; }
+.permission-intro h2 { margin:0 0 8px; font-size:22px; }
+.permission-intro p { margin:0; max-width:760px; color:#dbeafe; line-height:1.55; }
+.back-link { color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; padding:9px 13px; text-decoration:none; white-space:nowrap; }
+.back-link:hover { background:rgba(255,255,255,.12); }
+.permission-toolbar { display:flex; align-items:center; gap:12px; padding:16px 18px; background:#fff; border:1px solid #e5eaf0; border-radius:12px; box-shadow:0 3px 12px rgba(20,40,63,.05); }
+.permission-toolbar label { font-weight:700; color:#243447; }
+.permission-toolbar select { min-width:360px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; color:#243447; background:#fff; }
+.permission-status { min-height:20px; font-size:13px; }
+.permission-status.success { color:#16803c; }.permission-status.error { color:#b42318; }
+.permission-note { display:flex; gap:10px; margin:16px 0; padding:13px 16px; border:1px solid #bfdbfe; border-radius:10px; background:#eff6ff; color:#25476b; line-height:1.5; }
+.permission-note i { color:#2563eb; margin-top:3px; }
+.permission-empty { text-align:center; padding:70px 20px; color:#64748b; background:#fff; border:1px dashed #cbd5e1; border-radius:12px; }
+.permission-empty i { color:#94a3b8; font-size:34px; }.permission-empty h3 { color:#334155; margin:14px 0 6px; }
+.permission-table-wrap { overflow-x:auto; background:#fff; border:1px solid #e5eaf0; border-radius:12px; box-shadow:0 3px 12px rgba(20,40,63,.05); }
+.permission-table { width:100%; border-collapse:collapse; min-width:940px; }
+.permission-table th { padding:13px 10px; background:#f8fafc; color:#475569; font-size:12px; text-align:center; border-bottom:1px solid #e2e8f0; white-space:nowrap; }
+.permission-table td { padding:13px 10px; text-align:center; border-bottom:1px solid #eef2f6; color:#334155; }
+.permission-table tr:last-child td { border-bottom:0; }.permission-table tr:hover { background:#fbfdff; }
+.module-col,.module-cell { text-align:left !important; }.module-cell strong,.module-cell small { display:block; }.module-cell small { color:#94a3b8; font-size:11px; margin-top:3px; }
+.status-col { width:126px; }.action-col { width:110px; }.permission-check input { position:absolute; opacity:0; }.permission-check { display:inline-flex; cursor:pointer; }.permission-check span { width:22px; height:22px; border:2px solid #cbd5e1; border-radius:6px; display:inline-block; position:relative; background:#fff; }.permission-check input:checked + span { background:#2563eb; border-color:#2563eb; }.permission-check input:checked + span::after { content:'✓'; color:#fff; position:absolute; left:4px; top:-1px; font-weight:700; }.permission-check input:focus-visible + span { outline:3px solid #bfdbfe; }
+.source-cell { font-size:11px; }.source-explicit,.source-fallback { display:inline-block; padding:4px 7px; border-radius:999px; }.source-explicit { background:#ede9fe; color:#6d28d9; }.source-fallback { background:#f1f5f9; color:#64748b; }
+.save-permission { border:0; border-radius:7px; padding:8px 10px; color:#fff; background:#2563eb; cursor:pointer; font-size:12px; }.save-permission:hover { background:#1d4ed8; }.save-permission:disabled { opacity:.65; cursor:wait; }.read-only-notice { margin-top:10px; padding:8px 10px; border:1px solid #bfdbfe; border-radius:8px; background:#eff6ff; color:#25476b; font-size:12px; }.read-only-label { color:#64748b; font-size:12px; white-space:nowrap; }
+@media (max-width:700px) { .permission-intro,.permission-toolbar { flex-direction:column; align-items:stretch; }.permission-toolbar select { min-width:0; width:100%; } }
+</style>
+
+<script>
+const permissionCsrfToken = {{ csrf_token()|tojson }};
+const permissionsCanEdit = {{ can_edit|tojson }};
+const userSelect = document.getElementById('permissionUser');
+const tableWrap = document.getElementById('permissionTableWrap');
+const emptyState = document.getElementById('permissionEmpty');
+const rowsContainer = document.getElementById('permissionRows');
+const statusEl = document.getElementById('permissionStatus');
+
+function setPermissionStatus(message, type = '') {
+    statusEl.textContent = message || '';
+    statusEl.className = 'permission-status' + (type ? ' ' + type : '');
+}
+
+function setTableVisibility(hasRows) {
+    tableWrap.hidden = !hasRows;
+    emptyState.hidden = hasRows;
+}
+
+function renderPermissionRows(matrix) {
+    rowsContainer.replaceChildren();
+    matrix.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.dataset.module = row.ModulKodu;
+        tr.dataset.explicit = row.Explicit ? '1' : '0';
+        const moduleCell = document.createElement('td');
+        moduleCell.className = 'module-cell';
+        const title = document.createElement('strong'); title.textContent = row.ModulAdi;
+        const code = document.createElement('small'); code.textContent = row.ModulKodu;
+        moduleCell.append(title, code); tr.appendChild(moduleCell);
+        ['Goruntule', 'Ekle', 'Guncelle', 'Sil', 'Export', 'Rapor'].forEach(field => {
+            const td = document.createElement('td'); const label = document.createElement('label'); label.className = 'permission-check';
+            const input = document.createElement('input'); input.type = 'checkbox'; input.dataset.field = field; input.checked = Number(row[field]) === 1; input.disabled = !permissionsCanEdit;
+            const mark = document.createElement('span'); label.append(input, mark); td.appendChild(label); tr.appendChild(td);
+        });
+        const source = document.createElement('td'); source.className = 'source-cell';
+        const badge = document.createElement('span'); badge.className = row.Explicit ? 'source-explicit' : 'source-fallback'; badge.textContent = row.Explicit ? 'Özel atama' : 'Rol varsayılanı'; source.appendChild(badge); tr.appendChild(source);
+        const action = document.createElement('td');
+        if (permissionsCanEdit) {
+            const button = document.createElement('button'); button.type = 'button'; button.className = 'save-permission'; button.dataset.module = row.ModulKodu; button.innerHTML = '<i class="fas fa-save"></i> Kaydet'; action.appendChild(button);
+        } else {
+            const label = document.createElement('span'); label.className = 'read-only-label'; label.textContent = 'Salt okunur'; action.appendChild(label);
+        }
+        tr.appendChild(action);
+        rowsContainer.appendChild(tr);
+    });
+}
+
+async function loadPermissions(userId) {
+    if (!userId) { setTableVisibility(false); setPermissionStatus(''); return; }
+    setPermissionStatus('Yetkiler yükleniyor...');
+    try {
+        const response = await fetch('/admin/api/user-permissions/' + encodeURIComponent(userId));
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || data.message || 'Yetkiler yüklenemedi.');
+        renderPermissionRows(data.matrix || []); setTableVisibility((data.matrix || []).length > 0); setPermissionStatus('Yetkiler yüklendi.', 'success');
+    } catch (error) { setTableVisibility(false); setPermissionStatus(error.message, 'error'); }
+}
+
+async function savePermission(button) {
+    if (!permissionsCanEdit) return;
+    const tr = button.closest('tr'); const permissions = {};
+    tr.querySelectorAll('input[data-field]').forEach(input => { permissions[input.dataset.field] = input.checked ? 1 : 0; });
+    const userId = userSelect.value; button.disabled = true; setPermissionStatus('Yetki kaydediliyor...');
+    try {
+        const response = await fetch('/admin/api/user-permissions/update', { method:'POST', headers:{'Content-Type':'application/json','X-CSRF-Token':permissionCsrfToken}, body:JSON.stringify({user_id:Number(userId), module_code:button.dataset.module, permissions}) });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || data.message || 'Yetki kaydedilemedi.');
+        tr.dataset.explicit = '1'; const source = tr.querySelector('.source-cell'); source.replaceChildren(); const badge = document.createElement('span'); badge.className='source-explicit'; badge.textContent='Özel atama'; source.appendChild(badge); setPermissionStatus('Yetki kaydedildi.', 'success');
+    } catch (error) { setPermissionStatus(error.message, 'error'); } finally { button.disabled = false; }
+}
+
+userSelect.addEventListener('change', () => loadPermissions(userSelect.value));
+if (permissionsCanEdit) rowsContainer.addEventListener('click', event => { const button = event.target.closest('.save-permission'); if (button) savePermission(button); });
+rowsContainer.addEventListener('change', event => {
+    if (!permissionsCanEdit) return;
+    if (!event.target.matches('input[data-field]')) return;
+    const tr = event.target.closest('tr');
+    if (event.target.dataset.field !== 'Goruntule' && event.target.checked) tr.querySelector('input[data-field="Goruntule"]').checked = true;
+    if (event.target.dataset.field === 'Goruntule' && !event.target.checked) tr.querySelectorAll('input[data-field]:not([data-field="Goruntule"])').forEach(input => { input.checked = false; });
+});
+</script>
+{% endblock %}

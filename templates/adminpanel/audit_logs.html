@@ -1,0 +1,366 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+
+{% block title %}Denetim Masası - Parazit ERP{% endblock %}
+
+{% block page_icon %}fas fa-file-alt{% endblock %}
+
+{% block page_title %}Denetim Masası{% endblock %}
+
+{% block page_description %}Sistem loglarını görüntüle ve incele{% endblock %}
+
+{% block content %}
+<div class="audit-container">
+    <!-- Filters -->
+    <div class="filters-section">
+        <form method="GET" class="filters-form">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label for="user_id">Kullanıcı:</label>
+                    <select name="user_id" id="user_id" class="form-control">
+                        <option value="">Tümü</option>
+                        {% for user in all_users %}
+                        <option value="{{ user.User_Id }}" {{ 'selected' if request.args.get('user_id') == user.User_Id|string else '' }}>
+                            {{ user.AdSoyad }} ({{ user.KullaniciAdi }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="modul">Modül:</label>
+                    <select name="modul" id="modul" class="form-control">
+                        <option value="">Tümü</option>
+                        {% for modul in modules %}
+                        <option value="{{ modul }}" {{ 'selected' if request.args.get('modul') == modul else '' }}>
+                            {{ modul }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="islem_tipi">İşlem Tipi:</label>
+                    <select name="islem_tipi" id="islem_tipi" class="form-control">
+                        <option value="">Tümü</option>
+                        {% for action in action_types %}
+                        <option value="{{ action }}" {{ 'selected' if request.args.get('islem_tipi') == action else '' }}>
+                            {{ action }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> Filtrele
+                    </button>
+                    <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Temizle
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Logs Table -->
+    <div class="logs-table-container">
+        <table class="admin-table" id="logsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tarih/Saat</th>
+                    <th>Kullanıcı</th>
+                    <th>Modül</th>
+                    <th>İşlem Tipi</th>
+                    <th>Kayıt ID</th>
+                    <th>Açıklama</th>
+                    <th>IP Adresi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.LogID }}</td>
+                    <td>{{ log.KayitTarihi.strftime('%d.%m.%Y %H:%M:%S') if log.KayitTarihi else '-' }}</td>
+                    <td>
+                        {% if log.KullaniciAdi %}
+                        <span class="user-badge">{{ log.KullaniciAdi }}</span>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="module-badge">{{ log.ModulAdi or '-' }}</span>
+                    </td>
+                    <td>
+                        <span class="action-badge action-{{ log.IslemTipi.lower() if log.IslemTipi else 'unknown' }}">
+                            {{ log.IslemTipi or '-' }}
+                        </span>
+                    </td>
+                    <td>{{ log.SessionID or '-' }}</td>
+                    <td class="description-cell" title="{{ log.IP or '' }}">
+                        {{ log.IP or '-' }}
+                    </td>
+                    <td>{{ log.IP or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Sayfa {{ page }} / {{ total_pages }} - Toplam {{ total }} log kaydı
+        </div>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}{{ '&user_id=' + request.args.get('user_id', '') if request.args.get('user_id') else '' }}{{ '&modul=' + request.args.get('modul', '') if request.args.get('modul') else '' }}{{ '&islem_tipi=' + request.args.get('islem_tipi', '') if request.args.get('islem_tipi') else '' }}" class="btn btn-sm btn-secondary">
+                <i class="fas fa-chevron-left"></i> Önceki
+            </a>
+            {% endif %}
+            
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}{{ '&user_id=' + request.args.get('user_id', '') if request.args.get('user_id') else '' }}{{ '&modul=' + request.args.get('modul', '') if request.args.get('modul') else '' }}{{ '&islem_tipi=' + request.args.get('islem_tipi', '') if request.args.get('islem_tipi') else '' }}" class="btn btn-sm btn-secondary">
+                Sonraki <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.audit-container {
+    padding: 20px;
+}
+
+.filters-section {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.filters-form {
+    width: 100%;
+}
+
+.filter-row {
+    display: flex;
+    gap: 20px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.logs-table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.admin-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #374151;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.user-badge {
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.module-badge {
+    background: #f3f4f6;
+    color: #374151;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.action-badge {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.action-giriş {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.action-çıkış {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.action-ekleme {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.action-güncelleme {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.action-silme {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.action-hata {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.action-unknown {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.description-cell {
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pagination-container {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pagination-info {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 10px;
+}
+
+@media (max-width: 768px) {
+    .filter-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .filter-group {
+        min-width: auto;
+    }
+    
+    .admin-table {
+        font-size: 12px;
+    }
+    
+    .admin-table th,
+    .admin-table td {
+        padding: 8px;
+    }
+    
+    .description-cell {
+        max-width: 150px;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tablo satırlarına tıklanınca detay göster
+document.querySelectorAll('#logsTable tbody tr').forEach(row => {
+    row.addEventListener('click', function() {
+        const cells = this.querySelectorAll('td');
+        if (cells.length >= 7) {
+            const description = cells[6].getAttribute('title');
+            if (description && description !== '-') {
+                alert('Açıklama: ' + description);
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

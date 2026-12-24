@@ -1,0 +1,444 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+
+{% block title %}Yetki Matrisi - Parazit ERP{% endblock %}
+
+{% block page_icon %}fas fa-shield-alt{% endblock %}
+
+{% block page_title %}Yetki Matrisi{% endblock %}
+
+{% block page_description %}Departman bazlı yetkileri görüntüle ve düzenle{% endblock %}
+
+{% block content %}
+<div class="permission-matrix-container">
+    <!-- Info Alert -->
+    <div class="info-alert">
+        <i class="fas fa-info-circle"></i>
+        <div>
+            <strong>Yetki Matrisi</strong><br>
+            Departman bazlı olarak kullanıcıların görüntüleme, ekleme, güncelleme, silme ve dışa aktarma yetkilerini yönetebilirsiniz.
+        </div>
+    </div>
+
+    <!-- Permissions Table -->
+    <div class="permissions-table-container">
+        <table class="admin-table" id="permissionsTable">
+            <thead>
+                <tr>
+                    <th>Departman</th>
+                    <th>Görüntüle</th>
+                    <th>Ekle</th>
+                    <th>Güncelle</th>
+                    <th>Sil</th>
+                    <th>Dışa Aktar</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for permission in permissions %}
+                <tr data-permission-id="{{ permission.id }}">
+                    <td>
+                        <strong>{{ permission.departman_adi or 'Tüm Departmanlar' }}</strong>
+                        <br>
+                        <small class="text-muted">ID: {{ permission.departman_id or 'ALL' }}</small>
+                    </td>
+                    <td>
+                        <label class="permission-toggle">
+                            <input type="checkbox" 
+                                   data-permission="goruntule" 
+                                   {{ 'checked' if permission.goruntule else '' }}
+                                   onchange="updatePermission({{ permission.id }}, 'goruntule', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <label class="permission-toggle">
+                            <input type="checkbox" 
+                                   data-permission="ekle" 
+                                   {{ 'checked' if permission.ekle else '' }}
+                                   onchange="updatePermission({{ permission.id }}, 'ekle', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <label class="permission-toggle">
+                            <input type="checkbox" 
+                                   data-permission="guncelle" 
+                                   {{ 'checked' if permission.guncelle else '' }}
+                                   onchange="updatePermission({{ permission.id }}, 'guncelle', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <label class="permission-toggle">
+                            <input type="checkbox" 
+                                   data-permission="sil" 
+                                   {{ 'checked' if permission.sil else '' }}
+                                   onchange="updatePermission({{ permission.id }}, 'sil', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <label class="permission-toggle">
+                            <input type="checkbox" 
+                                   data-permission="disa_aktar" 
+                                   {{ 'checked' if permission.disa_aktar else '' }}
+                                   onchange="updatePermission({{ permission.id }}, 'disa_aktar', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </td>
+                    <td class="actions-cell">
+                        <button class="btn btn-sm btn-info" onclick="resetPermissions({{ permission.id }}, '{{ permission.departman_adi or 'Tüm Departmanlar' }}')" title="Sıfırla">
+                            <i class="fas fa-undo"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container">
+        <div class="pagination-info">
+            Sayfa {{ page }} / {{ total_pages }} - Toplam {{ total }} yetki kaydı
+        </div>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="?page={{ page - 1 }}" class="btn btn-sm btn-secondary">
+                <i class="fas fa-chevron-left"></i> Önceki
+            </a>
+            {% endif %}
+            
+            {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}" class="btn btn-sm btn-secondary">
+                Sonraki <i class="fas fa-chevron-right"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bulk Actions -->
+    <div class="bulk-actions">
+        <h4>Toplu İşlemler</h4>
+        <div class="bulk-buttons">
+            <button class="btn btn-warning" onclick="bulkUpdate('goruntule', true)">
+                <i class="fas fa-eye"></i> Tümüne Görüntüleme Ver
+            </button>
+            <button class="btn btn-danger" onclick="bulkUpdate('goruntule', false)">
+                <i class="fas fa-eye-slash"></i> Tümünden Görüntüleme Kaldır
+            </button>
+            <button class="btn btn-success" onclick="bulkUpdate('all', true)">
+                <i class="fas fa-check-double"></i> Tüm Yetkileri Ver
+            </button>
+            <button class="btn btn-secondary" onclick="bulkUpdate('all', false)">
+                <i class="fas fa-times"></i> Tüm Yetkileri Kaldır
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.permission-matrix-container {
+    padding: 20px;
+}
+
+.info-alert {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: #1e40af;
+}
+
+.info-alert i {
+    font-size: 20px;
+    margin-top: 2px;
+}
+
+.info-alert strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.permissions-table-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.admin-table th {
+    background: #f8fafc;
+    font-weight: 600;
+    color: #374151;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.admin-table th:first-child {
+    text-align: left;
+}
+
+.admin-table td:first-child {
+    text-align: left;
+}
+
+.admin-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.text-muted {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.permission-toggle {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.permission-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ccc;
+    border-radius: 24px;
+    transition: 0.3s;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.permission-toggle input:checked + .toggle-slider {
+    background: #10b981;
+}
+
+.permission-toggle input:checked + .toggle-slider:before {
+    transform: translateX(26px);
+}
+
+.actions-cell {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-warning {
+    background: #f59e0b;
+    color: white;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-success {
+    background: #10b981;
+    color: white;
+}
+
+.btn-info {
+    background: #06b6d4;
+    color: white;
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.pagination-container {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pagination-info {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.bulk-actions {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 20px;
+}
+
+.bulk-actions h4 {
+    margin: 0 0 15px 0;
+    color: #374151;
+}
+
+.bulk-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .admin-table {
+        font-size: 12px;
+    }
+    
+    .admin-table th,
+    .admin-table td {
+        padding: 8px;
+    }
+    
+    .bulk-buttons {
+        flex-direction: column;
+    }
+    
+    .bulk-buttons .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const legacyPermissionMatrixCsrfToken = {{ csrf_token()|tojson }};
+function updatePermission(permissionId, permissionType, isEnabled) {
+    // AJAX ile yetki güncelle
+    fetch('/admin/api/permissions/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': legacyPermissionMatrixCsrfToken
+        },
+        body: JSON.stringify({
+            permission_id: permissionId,
+            permission_type: permissionType,
+            enabled: isEnabled
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (!result.success) {
+            alert('Hata: ' + result.message);
+            // Checkbox'ı geri al
+            event.target.checked = !isEnabled;
+        }
+    })
+    .catch(error => {
+        console.error('Hata:', error);
+        alert('Bir hata oluştu');
+        // Checkbox'ı geri al
+        event.target.checked = !isEnabled;
+    });
+}
+
+function resetPermissions(permissionId, departmanAdi) {
+    if (!confirm(`"${departmanAdi}" departmanı için tüm yetkiler sıfırlansın mı?`)) {
+        return;
+    }
+    
+    // Tüm yetkileri false yap
+    const row = document.querySelector(`tr[data-permission-id="${permissionId}"]`);
+    const checkboxes = row.querySelectorAll('input[type="checkbox"]');
+    
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked) {
+            checkbox.checked = false;
+            const permissionType = checkbox.getAttribute('data-permission');
+            updatePermission(permissionId, permissionType, false);
+        }
+    });
+}
+
+function bulkUpdate(permissionType, enable) {
+    const action = enable ? 'verilsin' : 'kaldırılsın';
+    const permissionName = permissionType === 'all' ? 'tüm yetkiler' : 
+                          permissionType === 'goruntule' ? 'görüntüleme yetkisi' : 
+                          permissionType;
+    
+    if (!confirm(`Tüm departmanlar için ${permissionName} ${action} mı?`)) {
+        return;
+    }
+    
+    // Tüm checkbox'ları güncelle
+    const checkboxes = permissionType === 'all' ? 
+        document.querySelectorAll('input[type="checkbox"]') :
+        document.querySelectorAll(`input[data-permission="${permissionType}"]`);
+    
+    checkboxes.forEach(checkbox => {
+        if (checkbox.checked !== enable) {
+            checkbox.checked = enable;
+            const permissionId = checkbox.closest('tr').getAttribute('data-permission-id');
+            const permType = checkbox.getAttribute('data-permission');
+            updatePermission(permissionId, permType, enable);
+        }
+    });
+}
+</script>
+{% endblock %}

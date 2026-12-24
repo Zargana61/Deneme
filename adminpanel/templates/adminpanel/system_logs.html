@@ -1,0 +1,156 @@
+{% extends "adminpanel/layout_admin_new.html" %}
+
+{% block title %}Sistem Logları | Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Sistem Logları</h1>
+    <p>Sistem işlemlerinin detaylı kaydı</p>
+</div>
+
+<div class="admin-section">
+    <div class="section-header">
+        <h2>Log Kayıtları</h2>
+        <button class="btn btn-primary">
+            <i class="fas fa-download"></i> Dışa Aktar
+        </button>
+    </div>
+
+    <div class="filters">
+        <input type="text" placeholder="Ara..." class="filter-input">
+        <select class="filter-select">
+            <option>Tüm İşlemler</option>
+            <option>Giriş</option>
+            <option>Çıkış</option>
+            <option>Düzenleme</option>
+            <option>Silme</option>
+        </select>
+    </div>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Tarih/Saat</th>
+                    <th>Kullanıcı</th>
+                    <th>İşlem Tipi</th>
+                    <th>Tablo</th>
+                    <th>Açıklama</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="5" class="text-center">Veri yükleniyor...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .admin-section {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #2c3e50;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        color: #ffffff;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+    }
+
+    .filters {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .filter-input,
+    .filter-select {
+        padding: 10px 12px;
+        border: 1px solid #ecf0f1;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: 'Roboto', sans-serif;
+    }
+
+    .filter-input {
+        flex: 1;
+    }
+
+    .filter-select {
+        min-width: 150px;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .admin-table thead {
+        background-color: #f8f9fa;
+    }
+
+    .admin-table th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #2c3e50;
+        border-bottom: 2px solid #ecf0f1;
+    }
+
+    .admin-table td {
+        padding: 12px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .admin-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .text-center {
+        text-align: center;
+        color: #7f8c8d;
+    }
+</style>
+
+{% endblock %}

@@ -16,6 +16,13 @@
             <button class="btn btn-primary" onclick="refreshRoles()">
                 <i class="fas fa-sync"></i> Yenile
             </button>
+            {% if can_edit %}
+            <button class="btn btn-success" onclick="openCreateRoleModal()">
+                <i class="fas fa-plus"></i> Yeni Rol Ekle
+            </button>
+            {% else %}
+            <span class="read-only-notice"><i class="fas fa-eye"></i> SA görünümü: Rol tanımları ve atamaları salt-okunurdur.</span>
+            {% endif %}
         </div>
         <div class="action-right">
             <div class="search-box">
@@ -52,13 +59,17 @@
                     </td>
                     <td>{{ role.created_at.strftime('%d.%m.%Y %H:%M') if role.created_at else '-' }}</td>
                     <td class="actions-cell">
-                        <button class="btn btn-sm btn-info" onclick="editRole('{{ role.role_code }}')" title="Düzenle">
+                        {% if can_edit and role.role_code not in ['SA', 'ADMIN'] %}
+                        <button class="btn btn-sm btn-info" onclick="openEditRoleModal('{{ role.role_code }}', {{ role.user_count or 0 }}, '{{ role.description or '' }}', '{{ role.created_at.strftime('%d.%m.%Y %H:%M') if role.created_at else '-' }}')" title="Düzenle">
                             <i class="fas fa-edit"></i>
                         </button>
                         {% if role.user_count == 0 %}
                         <button class="btn btn-sm btn-danger" onclick="deleteRole('{{ role.role_code }}')" title="Sil">
                             <i class="fas fa-trash"></i>
                         </button>
+                        {% endif %}
+                        {% else %}
+                        <span class="read-only-label">Salt okunur</span>
                         {% endif %}
                     </td>
                 </tr>
@@ -102,8 +113,76 @@
         </div>
     </div>
 </div>
+<!-- Role Edit Modal -->
+<div id="editRoleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="editRoleModalTitle">Rol Düzenle</h3>
+            <button class="modal-close" onclick="closeEditRoleModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="editRoleCodeInput"><strong>Rol Kodu</strong></label>
+                <input type="text" id="editRoleCodeInput" class="form-control" placeholder="Rol kodu" />
+                <small class="form-text">Rolün benzersiz tanımlayıcı kodu</small>
+            </div>
+            <div class="form-group" style="margin-top:12px;">
+                <label for="editRoleDescriptionInput"><strong>Açıklama</strong></label>
+                <textarea id="editRoleDescriptionInput" class="form-control" placeholder="Rol açıklaması" rows="3"></textarea>
+                <small class="form-text">Rolün amacı ve tanımı</small>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+                <div>
+                    <label><strong>Kullanıcı Sayısı</strong></label>
+                    <input type="text" id="editRoleUserCountDisplay" class="form-control" disabled />
+                </div>
+                <div>
+                    <label><strong>Oluşturulma Tarihi</strong></label>
+                    <input type="text" id="editRoleCreatedAtDisplay" class="form-control" disabled />
+                </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+                <button class="btn btn-secondary" onclick="closeEditRoleModal()">İptal</button>
+                <button class="btn btn-primary" onclick="saveEditedRole()">Kaydet</button>
+            </div>
+        </div>
+    </div>
+</div>
 
+<!-- Create Role Modal -->
+<div id="createRoleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Yeni Rol Oluştur</h3>
+            <button class="modal-close" onclick="closeCreateRoleModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="createRoleCodeInput"><strong>Rol Kodu</strong></label>
+                <input type="text" id="createRoleCodeInput" class="form-control" placeholder="Örn: EDITOR, VIEWER" />
+                <small class="form-text">Rolün benzersiz tanımlayıcı kodu (büyük harf)</small>
+            </div>
+            <div class="form-group" style="margin-top:12px;">
+                <label for="createRoleDescriptionInput"><strong>Açıklama</strong></label>
+                <textarea id="createRoleDescriptionInput" class="form-control" placeholder="Rol açıklaması" rows="3"></textarea>
+                <small class="form-text">Rolün amacı ve tanımı</small>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+                <button class="btn btn-secondary" onclick="closeCreateRoleModal()">İptal</button>
+                <button class="btn btn-primary" onclick="createNewRole()">Oluştur</button>
+            </div>
+        </div>
+    </div>
+</div>
 <style>
+.btn-success {
+    background: #22c55e;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #16a34a;
+}
 /* Toast */
 .toast-msg{position:fixed;right:20px;top:20px;background:#333;color:#fff;padding:10px 14px;border-radius:6px;opacity:.95;z-index:1100}
 .toast-success{background:#16a34a}
@@ -111,6 +190,8 @@
 </style>
 
 <script>
+const rolesCanEdit = {{ can_edit|tojson }};
+const liveRolesCsrfToken = {{ csrf_token()|tojson }};
 function closeUsersModal(){ document.getElementById('usersModal').style.display='none'; }
 
 function showUsersInRole(role_code){
@@ -122,10 +203,13 @@ function showUsersInRole(role_code){
         let html = '';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
         html += '<div><strong>Rol: '+role_code+'</strong> — '+users.length+' kullanıcı</div>';
-        html += '<div>'; 
-        html += '<select id="bulkRoleSelectModal" class="form-control" style="display:inline-block;width:170px;margin-right:8px"></select>';
-        html += '<button class="btn btn-primary" onclick="applyBulkAssignFromModal()">Toplu Rol Ata</button>';
-        html += '</div></div>';
+        if (rolesCanEdit) {
+            html += '<div>'; 
+            html += '<select id="bulkRoleSelectModal" class="form-control" style="display:inline-block;width:170px;margin-right:8px"></select>';
+            html += '<button class="btn btn-primary" onclick="applyBulkAssignFromModal()">Toplu Rol Ata</button>';
+            html += '</div>';
+        }
+        html += '</div>';
 
         html += '<table class="admin-table"><thead><tr>'+
                 '<th><input type="checkbox" id="selectAllInModal" onchange="toggleSelectAllInModal(this)"></th>'+
@@ -148,10 +232,10 @@ function showUsersInRole(role_code){
         html += '</tbody></table>';
         list.innerHTML = html;
 
-        // load roles into select
-        fetch('/admin/api/roles/list').then(r=>r.json()).then(rr=>{
+        // load roles into select only for operational ADMIN
+        if (rolesCanEdit) fetch('/admin/api/roles/list').then(r=>r.json()).then(rr=>{
             if(rr.success){
-                const sel = document.getElementById('bulkRoleSelectModal'); sel.innerHTML='';
+                const sel = document.getElementById('bulkRoleSelectModal'); if (!sel) return; sel.innerHTML='';
                 rr.roles.forEach(rk=>{ if(rk){ const o=document.createElement('option'); o.value=rk; o.textContent=rk; sel.appendChild(o); } });
             }
         }).catch(()=>{});
@@ -165,11 +249,12 @@ function toggleSelectAllInModal(el){ const checked = el.checked; document.queryS
 function getSelectedUserIdsFromModal(){ const ids=[]; document.querySelectorAll('.modal-user-select:checked').forEach(cb=>ids.push(cb.value)); return ids; }
 
 function applyBulkAssignFromModal(){
+    if (!rolesCanEdit) return;
     const ids = getSelectedUserIdsFromModal();
     if(ids.length===0){ alert('Lütfen en az bir kullanıcı seçin'); return; }
     const role = document.getElementById('bulkRoleSelectModal').value;
     if(!role){ alert('Lütfen hedef rol seçin'); return; }
-    fetch('/admin/api/roles/assign', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_ids: ids, role_code: role})})
+    fetch('/admin/api/roles/assign', {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRF-Token': liveRolesCsrfToken}, body: JSON.stringify({user_ids: ids, role_code: role})})
     .then(r=>r.json()).then(j=>{
         if(j.success){ createToast('Atama başarılı','success'); closeUsersModal(); setTimeout(()=>location.reload(),600); }
         else { createToast('Atama başarısız','error'); }
@@ -177,6 +262,114 @@ function applyBulkAssignFromModal(){
 }
 
 function createToast(msg,type){ const d=document.createElement('div'); d.className='toast-msg '+(type==='success'?'toast-success':'toast-error'); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>{ d.style.opacity=0; setTimeout(()=>d.remove(),400); },2000); }
+
+// Edit Role Modal
+function openEditRoleModal(roleCode, userCount, description, createdAt) {
+    if (!rolesCanEdit || ['SA', 'ADMIN'].includes(String(roleCode).toUpperCase())) return;
+    document.getElementById('editRoleModalTitle').textContent = `${roleCode} rolünü düzenle`;
+    document.getElementById('editRoleCodeInput').value = roleCode;
+    document.getElementById('editRoleDescriptionInput').value = description || '';
+    document.getElementById('editRoleUserCountDisplay').value = userCount || 0;
+    document.getElementById('editRoleCreatedAtDisplay').value = createdAt || '-';
+    document.getElementById('editRoleModal').dataset.currentRole = roleCode;
+    document.getElementById('editRoleModal').dataset.currentDescription = description || '';
+    document.getElementById('editRoleModal').style.display = 'block';
+}
+
+function closeEditRoleModal() {
+    document.getElementById('editRoleModal').style.display = 'none';
+}
+
+function saveEditedRole() {
+    if (!rolesCanEdit) return;
+    const modal = document.getElementById('editRoleModal');
+    const currentRoleCode = modal.dataset.currentRole;
+    const newRoleCode = document.getElementById('editRoleCodeInput').value.trim();
+    const description = document.getElementById('editRoleDescriptionInput').value.trim();
+    const originalDescription = (modal.dataset.currentDescription || '').trim();
+
+    if (!newRoleCode) {
+        createToast('Rol kodu boş olamaz.', 'error');
+        return;
+    }
+    if (newRoleCode === currentRoleCode && description === originalDescription) {
+        createToast('Değişiklik yapılmamış.', 'error');
+        return;
+    }
+
+    fetch('/admin/api/roles/rename', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': liveRolesCsrfToken},
+        body: JSON.stringify({old: currentRoleCode, new: newRoleCode, description})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            createToast('Rol başarıyla güncellendi.', 'success');
+            closeEditRoleModal();
+            setTimeout(() => location.reload(), 800);
+        } else {
+            createToast('Rol güncellenemedi: ' + (data.message || 'Bilinmeyen hata'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Hata:', error);
+        createToast('Rol güncellenirken sunucu hatası oluştu.', 'error');
+    });
+}
+
+function deleteRole(roleCode) {
+    if (!rolesCanEdit || ['SA', 'ADMIN'].includes(String(roleCode).toUpperCase())) return;
+    if(!confirm('Bu rolü silmek istediğinize emin misiniz? Kullanıcılar USER rolüne taşınacaktır.')) return;
+    fetch('/admin/api/roles/delete', {method:'POST', headers:{'Content-Type':'application/json', 'X-CSRF-Token': liveRolesCsrfToken}, body: JSON.stringify({role_code: roleCode, target_role: 'USER'})})
+    .then(r=>r.json()).then(j=>{
+        if(j.success){ createToast('Rol başarıyla silindi','success'); setTimeout(()=>location.reload(),600); }
+        else { createToast('Rol silinemedi: '+(j.message||''),'error'); }
+    }).catch(e=>{ console.error(e); createToast('Sunucu hatası','error'); });
+}
+
+// Create Role Modal
+function openCreateRoleModal() {
+    if (!rolesCanEdit) return;
+    document.getElementById('createRoleCodeInput').value = '';
+    document.getElementById('createRoleDescriptionInput').value = '';
+    document.getElementById('createRoleModal').style.display = 'block';
+}
+
+function closeCreateRoleModal() {
+    document.getElementById('createRoleModal').style.display = 'none';
+}
+
+function createNewRole() {
+    if (!rolesCanEdit) return;
+    const roleCode = document.getElementById('createRoleCodeInput').value.trim().toUpperCase();
+    const description = document.getElementById('createRoleDescriptionInput').value.trim();
+
+    if (!roleCode) {
+        createToast('Rol kodu boş olamaz.', 'error');
+        return;
+    }
+
+    fetch('/admin/api/roles/create', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': liveRolesCsrfToken},
+        body: JSON.stringify({role_code: roleCode, description})
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            createToast('Rol başarıyla oluşturuldu.', 'success');
+            closeCreateRoleModal();
+            setTimeout(() => location.reload(), 800);
+        } else {
+            createToast('Rol oluşturulamadı: ' + (data.message || 'Bilinmeyen hata'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Hata:', error);
+        createToast('Rol oluşturulurken sunucu hatası oluştu.', 'error');
+    });
+}
 
 // close modal when clicking outside
 window.addEventListener('click', function(e){ const m = document.getElementById('usersModal'); if(m && e.target == m) m.style.display='none'; });
@@ -201,7 +394,10 @@ window.addEventListener('click', function(e){ const m = document.getElementById(
 .action-left {
     display: flex;
     gap: 10px;
+    align-items: center;
 }
+.read-only-notice { display:inline-flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid #bfdbfe; border-radius:8px; background:#eff6ff; color:#25476b; font-size:13px; }
+.read-only-label { color:#64748b; font-size:12px; white-space:nowrap; }
 
 .search-box {
     position: relative;
@@ -377,73 +573,4 @@ window.addEventListener('click', function(e){ const m = document.getElementById(
 }
 </style>
 
-{% endblock %}
-
-{% block extra_js %}
-<script>
-function refreshRoles() {
-    location.reload();
-}
-
-function showUsersInRole(roleCode) {
-    document.getElementById('usersModalTitle').textContent = `${roleCode} Rolündeki Kullanıcılar`;
-    
-    fetch(`/admin/api/roles/users/${roleCode}`)
-        .then(response => response.json())
-        .then(data => {
-            const usersList = document.getElementById('usersList');
-            if (data.success && data.users.length > 0) {
-                usersList.innerHTML = data.users.map(user => `
-                    <div class="user-item">
-                        <strong>${user.AdSoyad}</strong><br>
-                        <span>Kullanıcı Adı: ${user.KullaniciAdi}</span><br>
-                        <span>E-posta: ${user['e-mail'] || '-'}</span>
-                    </div>
-                `).join('');
-            } else {
-                usersList.innerHTML = '<p class="no-users">Bu rolde kullanıcı bulunmuyor.</p>';
-            }
-            document.getElementById('usersModal').style.display = 'block';
-        })
-        .catch(error => {
-            console.error('Hata:', error);
-            alert('Kullanıcı listesi alınamadı');
-        });
-}
-
-function closeUsersModal() {
-    document.getElementById('usersModal').style.display = 'none';
-}
-
-function editRole(roleCode) {
-    alert('Rol düzenleme özelliği henüz implement edilmemiştir.');
-}
-
-function deleteRole(roleCode) {
-    if (!confirm(`"${roleCode}" rolünü silmek istediğinizden emin misiniz?`)) {
-        return;
-    }
-    
-    alert('Rol silme özelliği henüz implement edilmemiştir.');
-}
-
-// Arama fonksiyonu
-document.getElementById('roleSearch').addEventListener('input', function() {
-    const searchTerm = this.value.toLowerCase();
-    const rows = document.querySelectorAll('#rolesTable tbody tr');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(searchTerm) ? '' : 'none';
-    });
-});
-
-// Modal dışına tıklandığında kapat
-window.onclick = function(event) {
-    const usersModal = document.getElementById('usersModal');
-    if (event.target == usersModal) {
-        closeUsersModal();
-    }
-}
-</script>
 {% endblock %}

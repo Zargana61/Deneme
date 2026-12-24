@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/adminpanel.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-responsive-system.css') }}">
+</head>
+<body>
+
+<div class="admin-wrapper">
+
+    <aside class="admin-sidebar">
+        <h3>ADMIN PANEL</h3>
+        <ul>
+            <li><a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></li>
+            <li><a href="#">Kullanıcı Yönetimi</a></li>
+            <li><a href="#">Rol Yönetimi</a></li>
+            <li><a href="#">Loglar</a></li>
+            <li><a href="{{ url_for('admin.admin_users.locked_users') }}">Kilitli Hesaplar</a></li>
+            <li style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px;">
+                <a href="{{ url_for('auth.logout') }}" style="color: red; font-weight: bold;">Çıkış Yap</a>
+            </li>
+        </ul>
+    </aside>
+
+    <main class="admin-content">
+        {% block content %}{% endblock %}
+    </main>
+
+</div>
+
+</body>
+</html>

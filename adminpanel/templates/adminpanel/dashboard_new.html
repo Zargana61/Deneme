@@ -1,0 +1,480 @@
+{% extends "adminpanel/layout_admin_new.html" %}
+
+{% block title %}Admin Dashboard | Parazit ERP{% endblock %}
+
+{% block content %}
+
+<!-- ================================================= -->
+<!-- SAYFA BAŞLIĞI -->
+<!-- ================================================= -->
+<div class="page-header">
+    <h1>Admin Dashboard</h1>
+    <p>Sistem yönetimi ve izleme paneli</p>
+</div>
+
+<!-- ================================================= -->
+<!-- İSTATİSTİK KARTLARI -->
+<!-- ================================================= -->
+<div class="dashboard-grid">
+    
+    <!-- Toplam Kullanıcı -->
+    <div class="dashboard-card">
+        <div class="card-title">Toplam Kullanıcı</div>
+        <div class="card-value">0</div>
+        <div class="card-footer">Sistem kullanıcıları</div>
+    </div>
+
+    <!-- Aktif Kullanıcı -->
+    <div class="dashboard-card">
+        <div class="card-title">Aktif Kullanıcı</div>
+        <div class="card-value">0</div>
+        <div class="card-footer">Şu anda giriş yapan</div>
+    </div>
+
+    <!-- Kilitli Hesaplar -->
+    <div class="dashboard-card">
+        <div class="card-title">Kilitli Hesaplar</div>
+        <div class="card-value">0</div>
+        <div class="card-footer">Güvenlik nedeniyle</div>
+    </div>
+
+    <!-- Sistem Logları -->
+    <div class="dashboard-card">
+        <div class="card-title">Günlük İşlem</div>
+        <div class="card-value">0</div>
+        <div class="card-footer">Sistem logları</div>
+    </div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- HIZLI İŞLEMLER -->
+<!-- ================================================= -->
+<div class="quick-actions">
+    <h2>Hızlı İşlemler</h2>
+    <div class="action-buttons">
+        <button onclick="openNewUserFormModal()" class="action-btn">
+            <i class="fas fa-plus-circle"></i>
+            Yeni Kullanıcı Ekle
+        </button>
+        <a href="{{ url_for('admin.admin_locked_users') }}" class="action-btn">
+            <i class="fas fa-lock"></i>
+            Kilitli Hesapları Görüntüle
+        </a>
+        <a href="{{ url_for('admin.admin_logs') }}" class="action-btn">
+            <i class="fas fa-file-alt"></i>
+            Sistem Loglarını Görüntüle
+        </a>
+        <a href="{{ url_for('admin.admin_settings') }}" class="action-btn">
+            <i class="fas fa-cog"></i>
+            Sistem Ayarları
+        </a>
+    </div>
+</div>
+
+<!-- ================================================= -->
+<!-- SİSTEM BİLGİSİ -->
+<!-- ================================================= -->
+<div class="system-info">
+    <h2>Sistem Bilgisi</h2>
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">Veritabanı Adı:</span>
+            <span class="info-value">parazit_erp</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Sistem Versiyonu:</span>
+            <span class="info-value">1.0.0</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Son Güncelleme:</span>
+            <span class="info-value">14 Şubat 2026</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Yönetici:</span>
+            <span class="info-value">{{ session.adsoyad }}</span>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================= -->
+<!-- YENİ KULLANICI POPUP MODAL -->
+<!-- ================================================= -->
+<div id="newUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Yeni Kullanıcı Ekle</h2>
+            <button class="modal-close" onclick="closeNewUserFormModal()">&times;</button>
+        </div>
+
+        <form id="newUserForm" onsubmit="saveNewUser(event)">
+            <div class="form-group">
+                <label>Ad Soyadı *</label>
+                <input type="text" id="new_adsoyad" name="adsoyad" required class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>Kullanıcı Adı *</label>
+                <input type="text" id="new_kullanici_adi" name="kullanici_adi" required class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="new_email" name="email" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>Şifre *</label>
+                <input type="password" id="new_sifre" name="sifre" required class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>Departman</label>
+                <select id="new_departman_id" name="departman_id" class="form-input">
+                    <option value="">Seçiniz...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Yetki Kodu</label>
+                <select id="new_yetki_kodu" name="yetki_kodu" class="form-input">
+                    <option value="USER">Kullanıcı</option>
+                    <option value="MANAGER">Yönetici</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Kaydet
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeNewUserFormModal()">
+                    <i class="fas fa-times"></i> İptal
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ================================================= -->
+<!-- STYLE -->
+<!-- ================================================= -->
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        margin: 0 0 5px 0;
+        font-size: 28px;
+        color: #2c3e50;
+    }
+
+    .page-header p {
+        margin: 0;
+        color: #7f8c8d;
+        font-size: 14px;
+    }
+
+    .quick-actions {
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+
+    .quick-actions h2 {
+        font-size: 18px;
+        color: #2c3e50;
+        margin-bottom: 15px;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .action-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        background-color: #3498db;
+        color: #ffffff;
+        text-decoration: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .action-btn:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+    }
+
+    .action-btn i {
+        font-size: 16px;
+    }
+
+    .system-info {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .system-info h2 {
+        font-size: 18px;
+        color: #2c3e50;
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #7f8c8d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-value {
+        font-size: 16px;
+        color: #2c3e50;
+        font-weight: 500;
+    }
+
+    /* MODAL STYLES */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        width: 90%;
+        max-width: 500px;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #2c3e50;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #7f8c8d;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #e74c3c;
+    }
+
+    #newUserForm {
+        padding: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+        color: #2c3e50;
+        font-size: 14px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ecf0f1;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: 'Roboto', sans-serif;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #ecf0f1;
+    }
+
+    .form-actions button {
+        flex: 1;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        color: #ffffff;
+        width: 100%;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+    }
+
+    .btn-secondary {
+        background-color: #95a5a6;
+        color: #ffffff;
+        width: 100%;
+    }
+
+    .btn-secondary:hover {
+        background-color: #7f8c8d;
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 24px;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<script>
+    const newUserModal = document.getElementById('newUserModal');
+
+    function openNewUserFormModal() {
+        newUserModal.classList.add('show');
+    }
+
+    function closeNewUserFormModal() {
+        newUserModal.classList.remove('show');
+        document.getElementById('newUserForm').reset();
+    }
+
+    function saveNewUser(event) {
+        event.preventDefault();
+
+        const data = {
+            adsoyad: document.getElementById('new_adsoyad').value,
+            kullanici_adi: document.getElementById('new_kullanici_adi').value,
+            email: document.getElementById('new_email').value,
+            sifre: document.getElementById('new_sifre').value,
+            departman_id: document.getElementById('new_departman_id').value,
+            yetki_kodu: document.getElementById('new_yetki_kodu').value
+        };
+
+        fetch('/admin/api/users/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert(result.message);
+                closeNewUserFormModal();
+                location.reload();
+            } else {
+                alert('Hata: ' + result.message);
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            alert('Bir hata oluştu');
+        });
+    }
+
+    window.onclick = function(event) {
+        if (event.target === newUserModal) {
+            closeNewUserFormModal();
+        }
+    }
+</script>
+
+{% endblock %}

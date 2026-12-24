@@ -1,0 +1,123 @@
+{% extends "adminpanel/layout_admin_new.html" %}
+
+{% block title %}Kullanıcı Yönetimi | Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Kullanıcı Yönetimi</h1>
+    <p>Sistem kullanıcılarını yönetin ve düzenleyin</p>
+</div>
+
+<div class="admin-section">
+    <div class="section-header">
+        <h2>Kullanıcı Listesi</h2>
+        <button class="btn btn-primary">
+            <i class="fas fa-plus"></i> Yeni Kullanıcı Ekle
+        </button>
+    </div>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Kullanıcı Adı</th>
+                    <th>Ad Soyadı</th>
+                    <th>E-mail</th>
+                    <th>Yetki</th>
+                    <th>Durum</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td colspan="6" class="text-center">Veri yükleniyor...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .admin-section {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .section-header h2 {
+        margin: 0;
+        font-size: 18px;
+        color: #2c3e50;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        color: #ffffff;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .admin-table thead {
+        background-color: #f8f9fa;
+    }
+
+    .admin-table th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #2c3e50;
+        border-bottom: 2px solid #ecf0f1;
+    }
+
+    .admin-table td {
+        padding: 12px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .admin-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .text-center {
+        text-align: center;
+        color: #7f8c8d;
+    }
+</style>
+
+{% endblock %}

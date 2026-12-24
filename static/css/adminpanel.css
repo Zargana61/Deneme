@@ -1,0 +1,286 @@
+/* adminpanel.css
+ *-------------------------------------------------- */
+
+:root {
+    /* Responsive Font Sizes - Desktop (>1200px) */
+    --font-base: 16px;
+    --font-h1: 28px;
+    --font-h2: 24px;
+    --font-h3: 20px;
+    --font-large: 18px;
+    --font-normal: 16px;
+    --font-small: 14px;
+    --font-xsmall: 12px;
+}
+
+.adminpanel-container {
+    padding: 20px;
+    font-size: var(--font-base);
+}
+
+/* Üst menü kartları */
+.admin-menu-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.admin-card {
+    background: #1f2d3d;
+    color: #ffd54f;
+    padding: 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.admin-card.passive {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-card .icon {
+    font-size: 22px;
+}
+
+.admin-card .title {
+    font-weight: 500;
+}
+
+/* İstatistik kartları */
+.admin-stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 18px;
+    border-left: 6px solid #3f51b5;
+}
+
+.stat-card .label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 6px;
+}
+
+.stat-card .value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #333;
+}
+
+.stat-card.critical {
+    border-left-color: #e53935;
+}
+
+/* ================================================= */
+/* RESPONSIVE FONT ADJUSTMENTS */
+/* ================================================= */
+
+/* Tablet & Medium Devices (768px - 1023px) */
+@media (max-width: 1024px) {
+    :root {
+        --font-base: 15px;
+        --font-h1: 26px;
+        --font-h2: 22px;
+        --font-h3: 18px;
+        --font-large: 16px;
+        --font-normal: 15px;
+        --font-small: 13px;
+        --font-xsmall: 11px;
+    }
+    
+    .admin-menu-cards {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+    
+    .admin-card .title {
+        font-size: 14px;
+    }
+    
+    .admin-stats-cards {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    
+    .stat-card .value {
+        font-size: 24px;
+    }
+}
+
+/* Mobile Devices (480px - 767px) */
+@media (max-width: 768px) {
+    :root {
+        --font-base: 14px;
+        --font-h1: 24px;
+        --font-h2: 20px;
+        --font-h3: 16px;
+        --font-large: 15px;
+        --font-normal: 14px;
+        --font-small: 12px;
+        --font-xsmall: 10px;
+    }
+    
+    .adminpanel-container {
+        padding: 15px;
+    }
+    
+    .admin-menu-cards {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .admin-card {
+        padding: 15px;
+        gap: 8px;
+    }
+    
+    .admin-card .icon {
+        font-size: 18px;
+    }
+    
+    .admin-card .title {
+        font-size: 12px;
+    }
+    
+    .admin-stats-cards {
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+    }
+    
+    .stat-card {
+        padding: 12px;
+    }
+    
+    .stat-card .label {
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+    
+    .stat-card .value {
+        font-size: 20px;
+    }
+}
+
+/* Extra Small Mobile Devices (<480px) */
+@media (max-width: 480px) {
+    :root {
+        --font-base: 13px;
+        --font-h1: 20px;
+        --font-h2: 18px;
+        --font-h3: 14px;
+        --font-large: 13px;
+        --font-normal: 13px;
+        --font-small: 11px;
+        --font-xsmall: 9px;
+    }
+    
+    .adminpanel-container {
+        padding: 10px;
+    }
+    
+    .admin-menu-cards {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+    
+    .admin-card {
+        padding: 12px;
+        gap: 6px;
+    }
+    
+    .admin-card .icon {
+        font-size: 16px;
+    }
+    
+    .admin-card .title {
+        font-size: 11px;
+    }
+    
+    .admin-stats-cards {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+    
+    .stat-card {
+        padding: 10px;
+    }
+    
+    .stat-card .label {
+        font-size: 10px;
+    }
+    
+    .stat-card .value {
+        font-size: 18px;
+    }
+}
+
+/* Ultra Small Devices (<360px) */
+@media (max-width: 360px) {
+    :root {
+        --font-base: 12px;
+        --font-h1: 18px;
+        --font-h2: 16px;
+        --font-h3: 13px;
+        --font-large: 12px;
+        --font-normal: 12px;
+        --font-small: 10px;
+        --font-xsmall: 8px;
+    }
+    
+    .adminpanel-container {
+        padding: 8px;
+    }
+    
+    .admin-menu-cards {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    
+    .admin-card {
+        padding: 10px;
+        gap: 5px;
+    }
+    
+    .admin-card .icon {
+        font-size: 14px;
+    }
+    
+    .admin-card .title {
+        font-size: 10px;
+    }
+    
+    .admin-stats-cards {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+    
+    .stat-card {
+        padding: 8px;
+    }
+    
+    .stat-card .label {
+        font-size: 9px;
+        margin-bottom: 2px;
+    }
+    
+    .stat-card .value {
+        font-size: 16px;
+    }
+}

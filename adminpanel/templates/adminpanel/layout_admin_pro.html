@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel - Parazit ERP{% endblock %}</title>
+    
+    <!-- Google Fonts - Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Admin Panel CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-panel-pro.css') }}">
+    <style>
+        .breadcrumb-container { display: flex; align-items: center; gap: 15px; }
+        .breadcrumb-prefix { color: #64748b; font-weight: 500; font-size: 14px; }
+        .breadcrumb-separator { color: #cbd5e1; font-size: 12px; }
+        .breadcrumb-current { display: flex; align-items: center; gap: 12px; }
+        .breadcrumb-current i { font-size: 24px; color: #3498db; background: #ebf5ff; padding: 10px; border-radius: 8px; }
+        .title-desc { display: flex; flex-direction: column; }
+        .page-title { margin: 0; font-size: 18px; font-weight: 700; color: #1e293b; line-height: 1.2; }
+        .page-description { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+        .admin-topbar { height: 80px; padding: 0 30px; border-bottom: 1px solid #f1f5f9; background: white; display: flex; align-items: center; justify-content: space-between; sticky: top; z-index: 100; }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-responsive-system.css') }}">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <!-- Logo -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="{{ url_for('static', filename='img/parazit_logo.png') }}" alt="Parazit ERP">
+                    <span class="logo-text">Parazit</span>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.admin_users') }}" class="nav-link">
+                            <i class="fas fa-users"></i>
+                            <span>Kullanıcı Yönetimi</span>
+                        </a>
+                    </li>
+
+                    {% if is_sa_user() %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('sa.dashboard') }}" class="nav-link">
+                            <i class="fas fa-shield-halved"></i>
+                            <span>SA Paneli</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <li class="nav-item nav-item--erp-link">
+                        <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link">
+                            <i class="fas fa-th-large"></i>
+                            <span>ERP Panel</span>
+                        </a>
+                    </li>
+                    
+                    {% if is_full_admin_user() or is_sa_user() %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.admin_roles') }}" class="nav-link">
+                            <i class="fas fa-user-tag"></i>
+                            <span>Rol Yönetimi</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.audit_logs') }}" class="nav-link">
+                            <i class="fas fa-file-alt"></i>
+                            <span>Denetim Masası</span>
+                        </a>
+                    </li>
+                    
+                    {% if is_sa_user() %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.critical_events') }}" class="nav-link">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Kritik Olaylar</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if is_full_admin_user() or is_sa_user() %}
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.user_permissions') }}" class="nav-link">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Kullanıcı İzinleri</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.admin_locked_users') }}" class="nav-link">
+                            <i class="fas fa-lock"></i>
+                            <span>Kilitli Hesaplar</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.system_config') }}" class="nav-link">
+                            <i class="fas fa-cog"></i>
+                            <span>Sistem Ayarları</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.admin_definitions') }}" class="nav-link">
+                            <i class="fas fa-list-check"></i>
+                            <span>Merkezi Tanımlar</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="{{ url_for('admin.data_audit') }}" class="nav-link">
+                            <i class="fas fa-clock-rotate-left"></i>
+                            <span>Veri Denetimi</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Logout -->
+            <div class="sidebar-footer">
+                <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Çıkış Yap</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-main">
+            <!-- TOP BAR -->
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <div class="breadcrumb-container">
+                        <span class="breadcrumb-prefix">Admin Panel</span>
+                        <span class="breadcrumb-separator"><i class="fas fa-chevron-right"></i></span>
+                        <div class="breadcrumb-current">
+                            <i class="{% block page_icon %}fas fa-tachometer-alt{% endblock %}"></i>
+                            <div class="title-desc">
+                                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                                <p class="page-description">{% block page_description %}Sistem genel bakış ve istatistikler{% endblock %}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="topbar-right">
+                    <div class="user-info">
+                        <span class="user-name">{{ session.get('kullanici_adi', 'Admin') }}</span>
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <section class="admin-content">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+
+    <!-- Admin Panel JS -->
+    <script src="{{ url_for('static', filename='js/admin-panel-pro.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

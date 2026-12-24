@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel | Parazit ERP{% endblock %}</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome (MENÜ İKONLARI) -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Admin Panel CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin-panel.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/erp-responsive-system.css') }}">
+</head>
+
+<body>
+
+<!-- ================================================= -->
+<!-- ÜST BAR (GLOBAL) -->
+<!-- ================================================= -->
+<header class="topbar">
+
+    <div class="topbar-left">
+        <div class="logo-box">
+            <!-- Logo -->
+            <img src="{{ url_for('static', filename='img/parazit_logo_ustmenu.png') }}"
+                 alt="Parazit ERP Logo">
+        </div>
+
+        <!-- Sistem adı -->
+        <span class="system-name">PARAZİT ERP - ADMIN PANEL</span>
+    </div>
+
+    <div class="topbar-right">
+        <!-- Kullanıcı Bilgisi -->
+        <span class="user-info">
+            <i class="fas fa-user-circle"></i>
+            {{ session.adsoyad }}
+        </span>
+
+        <!-- Çıkış -->
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Çıkış
+        </a>
+
+    </div>
+
+</header>
+
+<!-- ================================================= -->
+<!-- SIDEBAR + SAYFA ALANI -->
+<!-- ================================================= -->
+<div class="main-wrapper">
+
+    <!-- ================================================= -->
+    <!-- SOL SIDEBAR (MANUEL MENU) -->
+    <!-- ================================================= -->
+    <aside class="admin-sidebar">
+        <div class="sidebar-header">
+            <h3>ADMIN MENU</h3>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.admin_dashboard') }}" class="nav-link">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- Kullanıcı Yönetimi -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.admin_users') }}" class="nav-link">
+                        <i class="fas fa-users"></i>
+                        <span>Kullanıcı Yönetimi</span>
+                    </a>
+                </li>
+
+                <!-- Rol Yönetimi -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.admin_roles') }}" class="nav-link">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Rol Yönetimi</span>
+                    </a>
+                </li>
+
+                <!-- Sistem Logları -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.admin_logs') }}" class="nav-link">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Sistem Logları</span>
+                    </a>
+                </li>
+
+                <!-- Kilitli Hesaplar -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.admin_locked_users') }}" class="nav-link">
+                        <i class="fas fa-lock"></i>
+                        <span>Kilitli Hesaplar</span>
+                    </a>
+                </li>
+
+                <!-- Ayarlar -->
+                <li class="nav-item">
+                    <a href="{{ url_for('admin.admin_settings') }}" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Sistem Ayarları</span>
+                    </a>
+                </li>
+
+                <!-- Separator -->
+                <li class="nav-separator"></li>
+
+                <!-- Çıkış -->
+                <li class="nav-item">
+                    <a href="{{ url_for('auth.logout') }}" class="nav-link logout-link">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Çıkış Yap</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- ================================================= -->
+    <!-- SAĞ SAYFA ALANI -->
+    <!-- ================================================= -->
+    <div class="page-area">
+
+        <!-- ================================================= -->
+        <!-- ANA İÇERİK -->
+        <!-- ================================================= -->
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- ================================================= -->
+        <!-- FOOTER (GLOBAL) -->
+        <!-- ================================================= -->
+        <footer class="footer">
+            <div class="footer-left">
+                <div class="footer-item">
+                    <i class="fas fa-user-circle"></i>
+                    Yönetici: <strong>{{ session.adsoyad }}</strong>
+                </div>
+
+                <span class="footer-divider">|</span>
+
+                <div class="footer-item">
+                    <i class="fas fa-database"></i>
+                    Veritabanı: <strong>parazit_erp</strong>
+                </div>
+            </div>
+
+            <div class="footer-right">
+                <i class="fas fa-clock"></i>
+                Giriş: <strong>{{ session.get('login_time', 'N/A') }}</strong>
+            </div>
+        </footer>
+
+    </div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- JavaScript -->
+<!-- ================================================= -->
+<script src="{{ url_for('static', filename='js/admin-panel.js') }}"></script>
+
+</body>
+</html>

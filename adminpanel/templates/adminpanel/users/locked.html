@@ -1,0 +1,64 @@
+{% extends "adminpanel/layout_admin.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h3>Kilitli Hesaplar</h3>
+    <p class="text-muted">
+        5 basarisiz giris denemesi sonrasi kilitlenen hesaplar
+    </p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        {% if users %}
+
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>Kullanici Adi</th>
+                    <th>Yetki</th>
+                    <th>Basarisiz Deneme</th>
+                    <th>Kilit Bitis</th>
+                    <th>Islem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.User_Id }}</td>
+                    <td>{{ user.AdSoyad }}</td>
+                    <td>{{ user.KullaniciAdi }}</td>
+                    <td>{{ user.YetkiKodu }}</td>
+                    <td>
+                        <span class="badge bg-danger">
+                            {{ user.BasarisizGirisSayisi }}
+                        </span>
+                    </td>
+                    <td>{{ user.KilitBitisTarihi }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_users.unlock_user', user_id=user.User_Id) }}"
+                           class="btn btn-sm btn-warning">
+                           Kilidi Ac
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="alert alert-success">
+            Kilitli hesap bulunmamaktadir.
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

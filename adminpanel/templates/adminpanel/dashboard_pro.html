@@ -1,0 +1,197 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+
+{% block title %}Dashboard | Admin Panel{% endblock %}
+{% block page_icon %}fas fa-tachometer-alt{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_description %}Sistem genel bakış, istatistikler ve hızlı erişim paneli{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h2>Hoş Geldiniz, {{ session.get('kullanici_adi', 'Admin') }}!</h2>
+    <p>Sistem yönetim panelinde bulunmaktasınız</p>
+</div>
+
+<!-- Stats Cards -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <!-- Total Users Card -->
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: rgba(52, 152, 219, 0.1);">
+            <i class="fas fa-users" style="color: #3498db;"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Toplam Kullanıcı</h3>
+            <p class="stat-value">{{ users|length if users else 0 }}</p>
+        </div>
+    </div>
+
+    <!-- Active Users Card -->
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: rgba(39, 174, 96, 0.1);">
+            <i class="fas fa-user-check" style="color: #27ae60;"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Aktif Kullanıcılar</h3>
+            <p class="stat-value">
+                {% set active_users = users|selectattr('Aktifmi', 'equalto', 1)|list %}
+                {{ active_users|length if users else 0 }}
+            </p>
+        </div>
+    </div>
+
+    <!-- Admin Users Card -->
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: rgba(231, 76, 60, 0.1);">
+            <i class="fas fa-shield-alt" style="color: #e74c3c;"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Admin Kullanıcılar</h3>
+            <p class="stat-value">
+                {% set admin_users = users|selectattr('YetkiKodu', 'equalto', 'ADMIN')|list %}
+                {{ admin_users|length if users else 0 }}
+            </p>
+        </div>
+    </div>
+
+    <!-- System Status Card -->
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: rgba(243, 156, 18, 0.1);">
+            <i class="fas fa-heartbeat" style="color: #f39c12;"></i>
+        </div>
+        <div class="stat-content">
+            <h3>Sistem Durumu</h3>
+            <p class="stat-value">Aktif</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); margin-bottom: 30px;">
+    <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: 700;">Hızlı İşlemler</h3>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+        <a href="{{ url_for('admin.admin_users') }}" class="quick-action-btn">
+            <i class="fas fa-user-plus"></i>
+            <span>Yeni Kullanıcı Ekle</span>
+        </a>
+        <a href="{{ url_for('admin.audit_logs') }}" class="quick-action-btn">
+            <i class="fas fa-file-alt"></i>
+            <span>Sistem Loglarını Görüntüle</span>
+        </a>
+        <a href="{{ url_for('admin.admin_locked_users') }}" class="quick-action-btn">
+            <i class="fas fa-lock"></i>
+            <span>Kilitli Hesapları Aç</span>
+        </a>
+        <a href="{{ url_for('admin.system_config') }}" class="quick-action-btn">
+            <i class="fas fa-cog"></i>
+            <span>Sistem Ayarları</span>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Users -->
+<div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+    <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: 700;">Son Eklenen Kullanıcılar</h3>
+    
+    {% if users %}
+        <div class="table-container" style="box-shadow: none; margin-top: 0;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ad Soyadı</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>E-mail</th>
+                        <th>Yetki</th>
+                        <th>Kayıt Tarihi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users[:5] %}
+                    <tr>
+                        <td>{{ user.AdSoyad }}</td>
+                        <td>{{ user.KullaniciAdi }}</td>
+                        <td>{{ user['e-mail'] or '-' }}</td>
+                        <td>
+                            <span class="badge {% if user.YetkiKodu == 'ADMIN' %}badge-danger{% elif user.YetkiKodu == 'MANAGER' %}badge-warning{% else %}badge-primary{% endif %}">
+                                {{ user.YetkiKodu }}
+                            </span>
+                        </td>
+                        <td>{{ user.KayitTarihi.strftime('%d.%m.%Y %H:%M') if user.KayitTarihi else '-' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: #7f8c8d; text-align: center; padding: 40px;">Henüz kullanıcı kaydı bulunmamaktadır.</p>
+    {% endif %}
+</div>
+
+<style>
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+    }
+
+    .stat-content h3 {
+        font-size: 14px;
+        font-weight: 500;
+        color: #7f8c8d;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0;
+    }
+
+    .quick-action-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px 20px;
+        background-color: #f5f6fa;
+        border: 2px solid #ecf0f1;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: #2c3e50;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .quick-action-btn:hover {
+        background-color: #3498db;
+        border-color: #3498db;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .quick-action-btn i {
+        font-size: 18px;
+    }
+</style>
+{% endblock %}

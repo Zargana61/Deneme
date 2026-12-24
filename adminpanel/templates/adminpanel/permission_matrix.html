@@ -1,0 +1,188 @@
+{% extends "adminpanel/layout_admin_pro.html" %}
+
+{% block title %}Yetki Matrisi | Admin Panel{% endblock %}
+{% block page_icon %}fas fa-shield-alt{% endblock %}
+{% block page_title %}Yetki Matrisi{% endblock %}
+{% block page_description %}Departman bazlı sayfa erişim ve işlem yetkilerini profesyonelce yönetin{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+
+    <!-- TABLO -->
+    <div class="table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Permission ID</th>
+                    <th>Departman ID</th>
+                    <th>Modül</th>
+                    <th>Görüntüle</th>
+                    <th>Ekle</th>
+                    <th>Güncelle</th>
+                    <th>Sil</th>
+                    <th>Export</th>
+                    <th>Rapor</th>
+                    <th>Son Güncelleme</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if permissions %}
+                    {% for perm in permissions %}
+                    <tr id="perm-{{ perm.PermissionID }}">
+                        <td>{{ perm.PermissionID }}</td>
+                        <td>{{ perm.DepartmanID }}</td>
+                        <td>{{ perm.ModulAdi }}</td>
+                        <td><input type="checkbox" class="perm-check" data-perm-id="{{ perm.PermissionID }}" data-field="goruntule" {% if perm.Goruntule == 1 %}checked{% endif %}></td>
+                        <td><input type="checkbox" class="perm-check" data-perm-id="{{ perm.PermissionID }}" data-field="ekle" {% if perm.Ekle == 1 %}checked{% endif %}></td>
+                        <td><input type="checkbox" class="perm-check" data-perm-id="{{ perm.PermissionID }}" data-field="guncelle" {% if perm.Guncelle == 1 %}checked{% endif %}></td>
+                        <td><input type="checkbox" class="perm-check" data-perm-id="{{ perm.PermissionID }}" data-field="sil" {% if perm.Sil == 1 %}checked{% endif %}></td>
+                        <td><input type="checkbox" class="perm-check" data-perm-id="{{ perm.PermissionID }}" data-field="export" {% if perm.Export == 1 %}checked{% endif %}></td>
+                        <td><input type="checkbox" class="perm-check" data-perm-id="{{ perm.PermissionID }}" data-field="rapor" {% if perm.Rapor == 1 %}checked{% endif %}></td>
+                        <td>{{ perm.GuncellemeTarihi }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="savePermission({{ perm.PermissionID }})">
+                                Kaydet
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="11" class="text-center">Kayıt bulunamadı</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- SAYFALAMA -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if page > 1 %}
+            <a href="?page=1" class="page-link">« İlk</a>
+            <a href="?page={{ page - 1 }}" class="page-link">‹ Önceki</a>
+        {% endif %}
+        
+        {% for p in range(max(1, page - 2), min(total_pages + 1, page + 3)) %}
+            {% if p == page %}
+                <span class="page-link active">{{ p }}</span>
+            {% else %}
+                <a href="?page={{ p }}" class="page-link">{{ p }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page < total_pages %}
+            <a href="?page={{ page + 1 }}" class="page-link">Sonraki ›</a>
+            <a href="?page={{ total_pages }}" class="page-link">Son »</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="info-box">
+        <p>Toplam Kayıt: <strong>{{ total }}</strong> | Sayfa: <strong>{{ page }}/{{ total_pages }}</strong></p>
+    </div>
+</div>
+
+<style>
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.admin-table input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 20px;
+}
+
+.page-link {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #007bff;
+    cursor: pointer;
+}
+
+.page-link:hover {
+    background-color: #f5f5f5;
+}
+
+.page-link.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.info-box {
+    background-color: #f8f9fa;
+    padding: 12px;
+    border-radius: 4px;
+    margin-top: 20px;
+    text-align: center;
+}
+</style>
+
+<script>
+const permissionMatrixCsrfToken = {{ csrf_token()|tojson }};
+function savePermission(permId) {
+    const row = document.getElementById('perm-' + permId);
+    const checks = row.querySelectorAll('.perm-check');
+    
+    const data = {
+        permission_id: permId,
+        goruntule: checks[0].checked ? 1 : 0,
+        ekle: checks[1].checked ? 1 : 0,
+        guncelle: checks[2].checked ? 1 : 0,
+        sil: checks[3].checked ? 1 : 0,
+        export: checks[4].checked ? 1 : 0,
+        rapor: checks[5].checked ? 1 : 0
+    };
+    
+    fetch('/admin/api/permissions/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': permissionMatrixCsrfToken
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Yetki güncellendi');
+        } else {
+            alert('Hata: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Bir hata oluştu');
+    });
+}
+</script>
+{% endblock %}

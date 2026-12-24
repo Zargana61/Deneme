@@ -1,0 +1,573 @@
+{% extends "adminpanel/layout_admin.html" %}
+
+{% block title %}Kullanıcı Yönetimi | Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Kullanıcı Yönetimi</h1>
+    <p>Sistem kullanıcılarını yönetin ve düzenleyin</p>
+</div>
+
+<!-- HIZLI İŞLEMLER -->
+<div class="quick-actions">
+    <button class="btn btn-primary" onclick="openNewUserModal()">
+        <i class="fas fa-user-plus"></i> Yeni Kullanıcı Ekle
+    </button>
+</div>
+
+<!-- KULLANICI TABLOSU -->
+<div class="admin-section">
+    <table class="users-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ad Soyadı</th>
+                <th>Kullanıcı Adı</th>
+                <th>E-mail</th>
+                <th>Departman</th>
+                <th>Yetki</th>
+                <th>Durum</th>
+                <th>Kayıt Tarihi</th>
+                <th>İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.User_Id }}</td>
+                <td>{{ user.AdSoyad }}</td>
+                <td>{{ user.KullaniciAdi }}</td>
+                <td>{{ user['e-mail'] or '-' }}</td>
+                <td>{{ user.DepartmanAdi or '-' }}</td>
+                <td><span class="badge badge-info">{{ user.YetkiKodu or 'USER' }}</span></td>
+                <td>
+                    {% if user.Aktifmi == 1 %}
+                        <span class="status-active">✓ Aktif</span>
+                    {% else %}
+                        <span class="status-inactive">✗ Pasif</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.KayitTarihi.strftime('%d.%m.%Y') if user.KayitTarihi else '-' }}</td>
+                <td class="actions-cell">
+                    <button class="btn-action btn-toggle" title="Aktif/Pasif" onclick="toggleUserStatus({{ user.User_Id }}, this)">
+                        {% if user.Aktifmi == 1 %}
+                            <i class="fas fa-toggle-on"></i>
+                        {% else %}
+                            <i class="fas fa-toggle-off"></i>
+                        {% endif %}
+                    </button>
+                    <button class="btn-action btn-edit" title="Düzenle" onclick="openEditUserModal({{ user.User_Id }}, '{{ user.AdSoyad }}', '{{ user.KullaniciAdi }}', '{{ user['e-mail'] or '' }}', {{ user.DepartmanID or 'null' }}, '{{ user.YetkiKodu or 'USER' }}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn-action btn-delete" title="Sil" onclick="deleteUser({{ user.User_Id }})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- POPUP MODAL - YENİ KULLANICI -->
+<div id="userModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Yeni Kullanıcı Ekle</h2>
+            <button class="modal-close" onclick="closeUserModal()">&times;</button>
+        </div>
+
+        <form id="userForm" onsubmit="saveUser(event)">
+            <div class="form-group">
+                <label>Ad Soyadı *</label>
+                <input type="text" id="adsoyad" name="adsoyad" required class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>Kullanıcı Adı *</label>
+                <input type="text" id="kullanici_adi" name="kullanici_adi" required class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="email" name="email" class="form-input">
+            </div>
+
+            <div class="form-group">
+                <label>Şifre <span id="passwordLabel">*</span></label>
+                <input type="password" id="sifre" name="sifre" class="form-input" placeholder="Güncelleme için boş bırakın">
+            </div>
+
+            <div class="form-group">
+                <label>Departman</label>
+                <select id="departman_id" name="departman_id" class="form-input">
+                    <option value="">Seçiniz...</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.DepartmanID }}">{{ dept.DepartmanAdi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Yetki Kodu</label>
+                <select id="yetki_kodu" name="yetki_kodu" class="form-input">
+                    <option value="USER">Kullanıcı</option>
+                    <option value="MANAGER">Yönetici</option>
+                    <option value="ADMIN">Admin</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Kaydet
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="closeUserModal()">
+                    <i class="fas fa-times"></i> İptal
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- STYLES -->
+<style>
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        margin: 0 0 5px 0;
+        font-size: 28px;
+        color: #2c3e50;
+    }
+
+    .page-header p {
+        margin: 0;
+        color: #7f8c8d;
+        font-size: 14px;
+    }
+
+    .quick-actions {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        color: #ffffff;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-secondary {
+        background-color: #95a5a6;
+        color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+        background-color: #7f8c8d;
+    }
+
+    .admin-section {
+        background-color: #ffffff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        overflow-x: auto;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .users-table th {
+        background-color: #f8f9fa;
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        border-bottom: 2px solid #ecf0f1;
+        color: #2c3e50;
+    }
+
+    .users-table td {
+        padding: 12px;
+        border-bottom: 1px solid #ecf0f1;
+        color: #34495e;
+    }
+
+    .users-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .badge-info {
+        background-color: #d6eaf8;
+        color: #1f5a96;
+    }
+
+    .status-active {
+        color: #27ae60;
+        font-weight: 600;
+    }
+
+    .status-inactive {
+        color: #e74c3c;
+        font-weight: 600;
+    }
+
+    .actions-cell {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .btn-action {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-toggle {
+        background-color: #3498db;
+        color: #ffffff;
+    }
+
+    .btn-toggle:hover {
+        background-color: #2980b9;
+        transform: scale(1.1);
+    }
+
+    .btn-edit {
+        background-color: #f39c12;
+        color: #ffffff;
+    }
+
+    .btn-edit:hover {
+        background-color: #e67e22;
+        transform: scale(1.1);
+    }
+
+    .btn-delete {
+        background-color: #e74c3c;
+        color: #ffffff;
+    }
+
+    .btn-delete:hover {
+        background-color: #c0392b;
+        transform: scale(1.1);
+    }
+
+    /* MODAL STYLES */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        width: 90%;
+        max-width: 500px;
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateY(-50px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        font-size: 20px;
+        color: #2c3e50;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #7f8c8d;
+        transition: color 0.3s ease;
+    }
+
+    .modal-close:hover {
+        color: #e74c3c;
+    }
+
+    #userForm {
+        padding: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+        color: #2c3e50;
+        font-size: 14px;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ecf0f1;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: 'Roboto', sans-serif;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #ecf0f1;
+    }
+
+    .form-actions button {
+        flex: 1;
+    }
+
+    @media (max-width: 768px) {
+        .modal-content {
+            width: 95%;
+        }
+
+        .users-table {
+            font-size: 12px;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 8px;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<!-- JAVASCRIPT -->
+<script>
+    const userModal = document.getElementById('userModal');
+    let currentUserId = null;
+
+    function openNewUserModal() {
+        currentUserId = null;
+        document.getElementById('modalTitle').textContent = 'Yeni Kullanıcı Ekle';
+        document.getElementById('userForm').reset();
+        document.getElementById('passwordLabel').textContent = '*';
+        document.getElementById('sifre').required = true;
+        userModal.classList.add('show');
+    }
+
+    function openEditUserModal(userId, adSoyad, kullaniciAdi, email, departmanId, yetkiKodu) {
+        currentUserId = userId;
+        document.getElementById('modalTitle').textContent = 'Kullanıcı Düzenle';
+        document.getElementById('adsoyad').value = adSoyad;
+        document.getElementById('kullanici_adi').value = kullaniciAdi;
+        document.getElementById('email').value = email;
+        document.getElementById('departman_id').value = departmanId || '';
+        document.getElementById('yetki_kodu').value = yetkiKodu;
+        document.getElementById('passwordLabel').textContent = '(İsteğe bağlı)';
+        document.getElementById('sifre').required = false;
+        document.getElementById('sifre').value = '';
+        userModal.classList.add('show');
+    }
+
+    function closeUserModal() {
+        userModal.classList.remove('show');
+        currentUserId = null;
+    }
+
+    function saveUser(event) {
+        event.preventDefault();
+
+        const data = {
+            adsoyad: document.getElementById('adsoyad').value,
+            kullanici_adi: document.getElementById('kullanici_adi').value,
+            email: document.getElementById('email').value,
+            sifre: document.getElementById('sifre').value,
+            departman_id: document.getElementById('departman_id').value,
+            yetki_kodu: document.getElementById('yetki_kodu').value
+        };
+
+        const url = currentUserId 
+            ? '/admin/api/users/update' 
+            : '/admin/api/users/add';
+
+        if (currentUserId) {
+            data.user_id = currentUserId;
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                alert(result.message);
+                closeUserModal();
+                location.reload();
+            } else {
+                alert('Hata: ' + result.message);
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            alert('Bir hata oluştu');
+        });
+    }
+
+    function toggleUserStatus(userId, button) {
+        fetch('/admin/api/users/toggle-status', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ user_id: userId })
+        })
+        .then(response => response.json())
+        .then(result => {
+            if (result.success) {
+                const icon = button.querySelector('i');
+                if (result.new_status === 1) {
+                    icon.className = 'fas fa-toggle-on';
+                    button.closest('tr').querySelector('.status-active, .status-inactive').textContent = '✓ Aktif';
+                    button.closest('tr').querySelector('.status-active, .status-inactive').className = 'status-active';
+                } else {
+                    icon.className = 'fas fa-toggle-off';
+                    button.closest('tr').querySelector('.status-active, .status-inactive').textContent = '✗ Pasif';
+                    button.closest('tr').querySelector('.status-active, .status-inactive').className = 'status-inactive';
+                }
+            } else {
+                alert('Hata: ' + result.message);
+            }
+        })
+        .catch(error => {
+            console.error('Hata:', error);
+            alert('Bir hata oluştu');
+        });
+    }
+
+    function deleteUser(userId) {
+        if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
+            fetch('/admin/api/users/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ user_id: userId })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    location.reload();
+                } else {
+                    alert('Hata: ' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('Hata:', error);
+                alert('Bir hata oluştu');
+            });
+        }
+    }
+
+    // Modal dışında tıklandığında kapat
+    window.onclick = function(event) {
+        if (event.target === userModal) {
+            closeUserModal();
+        }
+    }
+</script>
+
+{% endblock %}
