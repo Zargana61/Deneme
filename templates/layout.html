@@ -118,6 +118,11 @@
 <!-- =================================================
      Sidebar aç/kapa JS
      ================================================= -->
+<button id="erpStartButton" type="button" class="erp-start-button" aria-controls="erpStartMenu" aria-expanded="false" title="Menu">
+    <span class="erp-start-button__grid" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    <span class="erp-start-button__label">Menu</span>
+</button>
+
 <div id="contextHelpPanel" class="context-help-panel" role="dialog" aria-modal="false" aria-labelledby="contextHelpTitle" hidden>
     <div class="context-help-panel__header">
         <div><span class="context-help-panel__eyebrow">Alan yardımı</span><h2 id="contextHelpTitle">Yardım</h2></div>
@@ -136,5 +141,32 @@
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 <script src="{{ url_for('static', filename='js/helpcenter.js') }}"></script>
 
+<script>
+(function () {
+    var btn = document.getElementById('erpStartButton');
+    var menu = document.getElementById('erpStartMenu');
+    if (!btn || !menu) { return; }
+    function setOpen(open) {
+        menu.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.body.classList.toggle('erp-start-open', open);
+    }
+    btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(!menu.classList.contains('is-open'));
+    });
+    document.addEventListener('click', function (e) {
+        if (!menu.classList.contains('is-open')) { return; }
+        if (menu.contains(e.target) || btn.contains(e.target)) { return; }
+        setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { setOpen(false); }
+    });
+    var closer = menu.querySelector('[data-erp-start-close]');
+    if (closer) { closer.addEventListener('click', function () { setOpen(false); }); }
+})();
+</script>
 </body>
 </html>
