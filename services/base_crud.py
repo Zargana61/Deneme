@@ -23,12 +23,19 @@ from services.audit_service import log_audit
 
 
 _IDENTIFIER_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_ORDER_BY_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(\s+(ASC|DESC))?$", re.IGNORECASE)
 
 
 def _validate_identifier(value, label="SQL identifier"):
     if not isinstance(value, str) or not _IDENTIFIER_RE.fullmatch(value):
         raise ValueError(f"Geçersiz {label}.")
     return value
+
+
+def _validate_order_by(value):
+    if not isinstance(value, str) or not _ORDER_BY_RE.fullmatch(value.strip()):
+        raise ValueError("Geçersiz sıralama ifadesi.")
+    return value.strip()
 
 
 class BaseCRUD:
@@ -200,53 +207,83 @@ class BaseCRUD:
 
 
 
-        # --------------------------------------------------
-        # RESTORE
-        # --------------------------------------------------
-        def restore(self, record_id, silme_tarihi_field=None):
-            """
-            Pasif kaydı tekrar aktif yapar.
-            """
+    # --------------------------------------------------
+    # LİSTELEME
+    # --------------------------------------------------
+    def get_all(self, order_by=None):
+        """
+        Aktif kayıtları listeler (Aktifmi = 1).
+        """
+        return self._list_by_active(1, order_by)
 
-            conn = get_db_connection()
-            cursor = conn.cursor()
+    def get_passive(self, order_by=None):
+        """
+        Pasif kayıtları listeler (Aktifmi = 0).
+        """
+        return self._list_by_active(0, order_by)
 
-            try:
-                if silme_tarihi_field:
-                    silme_tarihi_field = _validate_identifier(silme_tarihi_field, "silme tarihi alanı")
-                    query = f"""
-                        UPDATE {self.table_name}
-                        SET Aktifmi = 1,
-                            {silme_tarihi_field} = NULL
-                        WHERE {self.id_field} = %s
-                    """
-                else:
-                    query = f"""
-                        UPDATE {self.table_name}
-                        SET Aktifmi = 1
-                        WHERE {self.id_field} = %s
-                    """
+    def _list_by_active(self, active_value, order_by=None):
+        conn = get_db_connection()
+        if not conn:
+            return []
+        cursor = conn.cursor(dictionary=True)
+        try:
+            query = f"SELECT * FROM {self.table_name} WHERE Aktifmi = %s"
+            if order_by:
+                query += f" ORDER BY {_validate_order_by(order_by)}"
+            cursor.execute(query, (active_value,))
+            return cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
 
-                cursor.execute(query, (record_id,))
-                conn.commit()
+    # --------------------------------------------------
+    # RESTORE
+    # --------------------------------------------------
+    def restore(self, record_id, silme_tarihi_field=None):
+        """
+        Pasif kaydı tekrar aktif yapar.
+        """
 
-                # ----------------------------
-                # AUDIT LOG
-                # ----------------------------
-                log_audit(
-                    tablo_adi=self.table_name,
-                    islem_tipi="RESTORE",
-                    kayit_id=record_id,
-                    aciklama="Kayıt tekrar aktif edildi."
-                )
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
-            except Exception as e:
-                conn.rollback()
-                raise e
+        try:
+            if silme_tarihi_field:
+                silme_tarihi_field = _validate_identifier(silme_tarihi_field, "silme tarihi alanı")
+                query = f"""
+                    UPDATE {self.table_name}
+                    SET Aktifmi = 1,
+                        {silme_tarihi_field} = NULL
+                    WHERE {self.id_field} = %s
+                """
+            else:
+                query = f"""
+                    UPDATE {self.table_name}
+                    SET Aktifmi = 1
+                    WHERE {self.id_field} = %s
+                """
 
-            finally:
-                cursor.close()
-                conn.close()
+            cursor.execute(query, (record_id,))
+            conn.commit()
+
+            # ----------------------------
+            # AUDIT LOG
+            # ----------------------------
+            log_audit(
+                tablo_adi=self.table_name,
+                islem_tipi="RESTORE",
+                kayit_id=record_id,
+                aciklama="Kayıt tekrar aktif edildi."
+            )
+
+        except Exception as e:
+            conn.rollback()
+            raise e
+
+        finally:
+            cursor.close()
+            conn.close()
 
     # --------------------------------------------------
     # KULLANICI KILIT ACMA

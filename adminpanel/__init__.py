@@ -17,7 +17,8 @@ from shared.helpers import is_admin_user
 admin_bp = Blueprint(
     "admin",
     __name__,
-    url_prefix="/admin"
+    url_prefix="/admin",
+    template_folder="templates",
 )
 
 # --------------------------------------------------

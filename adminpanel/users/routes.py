@@ -19,6 +19,8 @@ from services.base_crud import BaseCRUD
 from adminpanel.services.admin_log_service import log_admin_action
 from database import get_db_connection
 
+user_crud = BaseCRUD("Tbl_900_Kullanicilar", "User_Id")
+
 
 
 # ==================================================
