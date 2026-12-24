@@ -1,0 +1,135 @@
+{% extends 'layout.html' %}
+{% block title %}Cari Ekstresi | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-file-invoice-dollar{% endblock %}
+{% block page_title %}Cari Ekstresi{% endblock %}
+{% block page_description %}Standart borç, alacak ve bakiye hareket dökümü{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20260820-p2') }}">
+{% endblock %}
+
+{% macro tr_money(value) -%}{{ "{:,.2f}".format(value|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}{%- endmacro %}
+{% block content %}
+<div class="container-fluid mt-4 cari-statement-page">
+    <section class="cari-statement-header">
+        <div>
+            <span class="cari-detail-kicker">Standart cari hesap ekstresi</span>
+            <h2>{{ report.cari.cariAdi }}</h2>
+            <p>{{ report.cari.cariKod }} · {{ report.cari.cariTipAdi or 'Cari' }} · {{ report.cari.dovizCinsi or 'TRY' }}</p>
+        </div>
+        <div class="cari-statement-actions no-print">
+            <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Yazdır</button>
+            <a class="btn btn-light" href="{{ url_for('cari.detay', cari_id=report.cari.cariID) }}#bakiye"><i class="fas fa-arrow-left"></i> Detaya Dön</a>
+        </div>
+    </section>
+
+    <section class="cari-statement-toolbar no-print">
+        <form method="get" class="cari-statement-filter-form">
+            <label><span>Başlangıç</span><input type="date" name="baslangic" value="{{ report.startDate }}"></label>
+            <label><span>Bitiş</span><input type="date" name="bitis" value="{{ report.endDate }}"></label>
+            <button class="btn btn-secondary" type="submit"><i class="fas fa-filter"></i> Dönemi Uygula</button>
+        </form>
+        <div class="cari-export-actions">
+            <span class="cari-export-label">Dışa aktar</span>
+            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='xlsx', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-excel"></i> Excel</a>
+            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='csv', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-csv"></i> CSV</a>
+            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='txt', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-lines"></i> TXT</a>
+            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='doc', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-word"></i> Word</a>
+        </div>
+    </section>
+
+    <section class="cari-statement-summary-grid">
+        <div class="cari-statement-summary-card"><span>Açılış Borç</span><strong>{{ tr_money(report.summary.acilisBorc) }}</strong><small>Dönem öncesi</small></div>
+        <div class="cari-statement-summary-card"><span>Açılış Alacak</span><strong>{{ tr_money(report.summary.acilisAlacak) }}</strong><small>Dönem öncesi</small></div>
+        <div class="cari-statement-summary-card cari-statement-summary-card--debit"><span>Borç Bakiyesi</span><strong>{{ tr_money(report.summary.borcBakiyesi) }}</strong><small>Firma bize borçlu</small></div>
+        <div class="cari-statement-summary-card cari-statement-summary-card--credit"><span>Alacak Bakiyesi</span><strong>{{ tr_money(report.summary.alacakBakiyesi) }}</strong><small>Biz firmaya borçluyuz</small></div>
+        <div class="cari-statement-summary-card"><span>İşlem Sayısı</span><strong>{{ report.summary.islemSayisi }}</strong><small>{{ report.startDate }} – {{ report.endDate }}</small></div>
+    </section>
+
+    <section class="cari-statement-panel">
+        <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Aylık icmal</span><h3>Aylara Göre Hareket Özeti</h3></div><span class="cari-statement-note">TL karşılığı</span></div>
+        <div class="cari-statement-table-wrap">
+            <table class="cari-statement-table cari-statement-monthly-table">
+                <thead><tr><th>Ay</th><th>İşlem</th><th>Fatura</th><th>Tahsilat</th><th>Tediye</th><th>Çek / Senet</th><th>Kredi</th><th>Diğer</th><th>Net</th></tr></thead>
+                <tbody>
+                {% for month in report.monthly %}
+                <tr><td><strong>{{ month.etiket }}</strong></td><td>{{ month.islemSayisi }}</td><td>{{ tr_money(month.fatura) }}</td><td>{{ tr_money(month.tahsilat) }}</td><td>{{ tr_money(month.tediye) }}</td><td>{{ tr_money((month.cek|float) + (month.senet|float)) }}</td><td>{{ tr_money(month.kredi) }}</td><td>{{ tr_money(month.diger) }}</td><td class="{{ 'is-debit' if month.net > 0 else 'is-credit' if month.net < 0 else '' }}">{{ tr_money(month.net) }}</td></tr>
+                {% else %}<tr><td colspan="9" class="cari-detail-empty">Bu dönem için işlem bulunmuyor.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-statement-panel">
+        <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Belge aileleri</span><h3>İşlem Türü İcmali</h3></div></div>
+        <div class="cari-statement-table-wrap">
+            <table class="cari-statement-table">
+                <thead><tr><th>Belge Türü</th><th>İşlem Sayısı</th><th>Borç</th><th>Alacak</th><th>Toplam Tutar</th></tr></thead>
+                <tbody>{% for item in report.typeTotals %}<tr><td><strong>{{ item.belgeAdi }}</strong></td><td>{{ item.islemSayisi }}</td><td>{{ tr_money(item.borc) }}</td><td>{{ tr_money(item.alacak) }}</td><td>{{ tr_money(item.tutar) }}</td></tr>{% else %}<tr><td colspan="5" class="cari-detail-empty">Bu dönem için belge türü bulunmuyor.</td></tr>{% endfor %}</tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-statement-panel" id="hareketler">
+        <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Standart ekstre</span><h3>Borç / Alacak Hareketleri</h3></div><span class="cari-statement-note">Açılış bakiyesi dahil yürüyen bakiye</span></div>
+        <div class="cari-statement-table-wrap">
+            {% set balance = namespace(value=(report.summary.acilisBorc|float - report.summary.acilisAlacak|float)) %}
+            <table class="cari-statement-table cari-statement-ledger-table">
+                <thead><tr><th>Tarih</th><th>Belge</th><th>Belge No</th><th>Açıklama</th><th>Borç</th><th>Alacak</th><th>Yürüyen Bakiye</th><th>Durum</th></tr></thead>
+                <tbody>
+                {% for row in report.rows %}
+                    {% if row.raporYonu == 'B' %}{% set balance.value = balance.value + (row.raporTutari|float) %}{% else %}{% set balance.value = balance.value - (row.raporTutari|float) %}{% endif %}
+                    <tr>
+                        <td>{{ row.hareketTarihi or '-' }}</td>
+                        <td><strong>{{ row.belgeEtiketi or row.belgeAilesiAdi }}</strong><small>{{ row.belgeAilesiAdi }}</small></td>
+                        <td>{{ row.belgeNo or '-' }}</td>
+                        <td class="cari-statement-description">{{ row.aciklama or '-' }}</td>
+                        <td class="amount-debit">{{ tr_money(row.raporTutari) if row.raporYonu == 'B' else '-' }}</td>
+                        <td class="amount-credit">{{ tr_money(row.raporTutari) if row.raporYonu == 'A' else '-' }}</td>
+                        <td class="amount-balance {{ 'is-debit' if balance.value > 0 else 'is-credit' if balance.value < 0 else '' }}">{{ tr_money(balance.value|abs) }} {{ 'Borç' if balance.value > 0 else 'Alacak' if balance.value < 0 else '' }}</td>
+                        <td><span class="cari-status-pill">{{ row.durum or '-' }}</span></td>
+                    </tr>
+                {% else %}<tr><td colspan="8" class="cari-detail-empty">Bu dönem için hareket bulunmuyor.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-statement-email-panel no-print">
+        <div><span class="cari-detail-panel-kicker">E-posta</span><h3>Ekstreyi firmaya veya yetkiliye gönder</h3><p>SMTP ayarları yapılandırılmışsa seçilen format ek olarak gönderilir.</p></div>
+        {% if can_write %}
+        <form id="cariStatementEmailForm" class="cari-statement-email-form" data-url="{{ url_for('cari.ekstre_email', cari_id=report.cari.cariID) }}" data-csrf="{{ csrf_token() }}">
+            <input type="email" name="email" placeholder="alici@firma.com" required aria-label="Alıcı e-posta adresi">
+            <select name="format" aria-label="E-posta eki formatı"><option value="xlsx">Excel</option><option value="csv">CSV</option><option value="doc">Word</option><option value="txt">TXT</option></select>
+            <button class="btn btn-primary" type="submit"><i class="fas fa-paper-plane"></i> E-posta Gönder</button>
+            <span id="cariStatementEmailStatus" role="status"></span>
+        </form>
+        {% else %}<span class="cari-statement-readonly">E-posta göndermek için yazma yetkisi gerekir.</span>{% endif %}
+    </section>
+</div>
+<script>
+(() => {
+    const form = document.getElementById('cariStatementEmailForm');
+    const status = document.getElementById('cariStatementEmailStatus');
+    form?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button');
+        const data = Object.fromEntries(new FormData(form).entries());
+        data.baslangic = {{ (report.startDate|string)|tojson }};
+        data.bitis = {{ (report.endDate|string)|tojson }};
+        button.disabled = true;
+        status.textContent = 'E-posta hazırlanıyor...';
+        try {
+            const response = await fetch(form.dataset.url, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-Token': form.dataset.csrf || ''}, body: JSON.stringify(data)});
+            const result = await response.json();
+            if (!response.ok || result.success === false) throw new Error(result.error || 'E-posta gönderilemedi.');
+            status.textContent = result.message || 'Ekstre gönderildi.';
+            status.className = 'is-success';
+        } catch (error) {
+            status.textContent = error.message;
+            status.className = 'is-error';
+        } finally { button.disabled = false; }
+    });
+})();
+</script>
+{% endblock %}

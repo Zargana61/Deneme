@@ -1,0 +1,101 @@
+{% extends 'layout.html' %}
+
+{% block title %}Cari Hareketler | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-arrows-rotate{% endblock %}
+{% block page_title %}Cari Hareketler{% endblock %}
+{% block page_description %}Fatura, tahsilat, çek, senet ve diğer cari hareketlerini yönetin{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20260825-2') }}">
+{% endblock %}
+
+{% block content %}
+<div class="cari-hareket-page movement-workspace" data-cari-hareket data-csrf="{{ csrf_token() }}"
+     data-detail-base="{{ url_for('cari.hareketler_detail', hareket_id=0) }}">
+
+    <section class="movement-workspace-header" aria-labelledby="movement-page-title">
+        <div class="movement-title-block">
+            <span class="movement-eyebrow">Cari finans ve belge yönetimi</span>
+            <h2 id="movement-page-title">Cari hareketler</h2>
+            <p>Fatura, tahsilat, ödeme ve finansal belgeleri tek bir ekrandan izleyin.</p>
+        </div>
+        {% if can_add %}
+        <div class="movement-header-actions">
+            <a class="btn btn-primary" href="{{ url_for('cari.hareketler_tekli') }}"><i class="fas fa-file-circle-plus"></i> Tekli Giriş</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('cari.hareketler_toplu') }}"><i class="fas fa-layer-group"></i> Belge Bazlı Giriş</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="movement-entry-toolbar" aria-label="Cari hareket hızlı işlemleri">
+        <div class="movement-toolbar-title"><i class="fas fa-bolt"></i><span>Hızlı giriş</span></div>
+        {% if can_add %}
+        <a class="movement-entry-link movement-entry-link--primary" href="{{ url_for('cari.hareketler_tekli') }}">
+            <i class="fas fa-file-pen"></i><span><strong>Tekli Giriş</strong><small>Ayrıntılı belge formu</small></span><i class="fas fa-arrow-right"></i>
+        </a>
+        <a class="movement-entry-link" href="{{ url_for('cari.hareketler_toplu') }}">
+            <i class="fas fa-table-list"></i><span><strong>Belge Bazlı Giriş</strong><small>Cari ve belge seçimi sonrası evrak formu</small></span><i class="fas fa-arrow-right"></i>
+        </a>
+        {% endif %}
+        <a class="movement-help-link" href="{{ url_for('helpcenter.article', slug='cari-hareketler') }}"><i class="fas fa-circle-question"></i> Kullanım rehberi</a>
+    </section>
+
+    <section class="hareket-summary-grid movement-summary-grid" aria-label="Cari hareket özetleri">
+        <div class="hareket-summary-card summary-card--records"><span class="summary-card-icon"><i class="fas fa-list-check"></i></span><span class="summary-label">Listelenen hareket</span><strong>{{ stats.total }}</strong><small>Son 1.000 kayıt</small></div>
+        <div class="hareket-summary-card hareket-summary-card--danger"><span class="summary-card-icon"><i class="fas fa-arrow-down"></i></span><span class="summary-label">Borç</span><strong>{{ "{:,.2f}".format(stats.borc|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong><small>TRY karşılığı</small></div>
+        <div class="hareket-summary-card hareket-summary-card--success"><span class="summary-card-icon"><i class="fas fa-arrow-up"></i></span><span class="summary-label">Alacak</span><strong>{{ "{:,.2f}".format(stats.alacak|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong><small>TRY karşılığı</small></div>
+        <div class="hareket-summary-card hareket-summary-card--accent"><span class="summary-card-icon"><i class="fas fa-scale-balanced"></i></span><span class="summary-label">Net bakiye</span><strong>{{ "{:,.2f}".format(stats.bakiye|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}</strong><small>Borç − alacak</small></div>
+        <div class="hareket-summary-card summary-card--invoice"><span class="summary-card-icon"><i class="fas fa-file-invoice"></i></span><span class="summary-label">Fatura</span><strong>{{ stats.fatura }}</strong><small>Fatura hareketi</small></div>
+    </section>
+
+    <section class="movement-filter-panel" aria-labelledby="movement-filter-title">
+        <div class="movement-section-heading">
+            <div><span class="movement-section-kicker">Hareket fihristi</span><h3 id="movement-filter-title">Filtrele ve incele</h3></div>
+            <span class="movement-count">{{ rows|length }} kayıt</span>
+        </div>
+        <form class="hareket-filter-bar movement-filter-bar" method="get">
+            <label class="filter-field filter-field--wide"><span>Arama</span><div class="filter-input-wrap"><i class="fas fa-magnifying-glass"></i><input type="search" name="q" value="{{ selected_filters.get('q', '') }}" placeholder="Cari, belge no veya açıklama"></div></label>
+            <label class="filter-field"><span>Cari</span><select name="cariID"><option value="">Tüm cariler</option>{% for cari in form_data.cariler %}<option value="{{ cari.cariID }}" {% if selected_filters.get('cariID')|string == cari.cariID|string %}selected{% endif %}>{{ cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim or cari.cariKod }} · {{ cari.cariKod }}</option>{% endfor %}</select></label>
+            <label class="filter-field"><span>Belge tipi</span><select name="belgeTipi"><option value="">Tümü</option>{% for item in form_data.belge_tipleri %}<option value="{{ item.code }}" {% if selected_filters.get('belgeTipi') == item.code %}selected{% endif %}>{{ item.label }}</option>{% endfor %}</select></label>
+            <label class="filter-field"><span>Durum</span><select name="durum"><option value="">Tümü</option>{% for key, label in form_data.durumlar.items() %}<option value="{{ key }}" {% if selected_filters.get('durum') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <div class="movement-filter-actions"><button class="btn btn-secondary" type="submit"><i class="fas fa-filter"></i> Filtrele</button><a class="btn btn-light" href="{{ url_for('cari.hareketler_index') }}">Temizle</a></div>
+        </form>
+    </section>
+
+    <section class="hareket-panel movement-list-panel" aria-labelledby="movement-list-title">
+        <div class="movement-list-heading"><div><span class="movement-section-kicker">Kayıtlar</span><h3 id="movement-list-title">Cari hareket listesi</h3></div><span class="movement-list-note"><i class="fas fa-circle-info"></i> Detay için satırı açın</span></div>
+        <div class="hareket-table-wrap">
+            <table class="hareket-table movement-table">
+                <thead><tr><th>Tarih</th><th>Cari</th><th>Belge</th><th>Belge no</th><th>Borç / alacak</th><th>Tutar</th><th>Durum</th><th>Belge özeti</th><th class="movement-action-column"><span class="sr-only">İşlem</span></th></tr></thead>
+                <tbody>
+                {% for row in rows %}
+                {% set label = (form_data.belge_tipleri|selectattr('code', 'equalto', row.belgeTipi)|list|first).label if (form_data.belge_tipleri|selectattr('code', 'equalto', row.belgeTipi)|list) else row.belgeTipi %}
+                <tr>
+                    <td class="movement-date-cell"><strong>{{ row.hareketTarihi or '-' }}</strong></td>
+                    <td class="movement-cari-cell"><strong>{{ row.cariUnvan or row.cariKod }}</strong><small>{{ row.cariKod }}</small></td>
+                    <td><span class="movement-type movement-type--{{ row.belgeTipi|lower }}">{{ label }}</span>{% if row.belgeAltTipiAdi %}<small class="movement-subtype">{{ row.belgeAltTipiAdi }}</small>{% elif row.belgeAltTipi %}<small class="movement-subtype">{{ row.belgeAltTipi }}</small>{% endif %}</td>
+                    <td class="movement-document-cell">{{ row.belgeNo or '-' }}</td>
+                    <td><span class="direction-badge direction-badge--{{ 'debit' if row.borcAlacak == 'B' else 'credit' }}">{{ 'Borç' if row.borcAlacak == 'B' else 'Alacak' }}</span></td>
+                    <td class="amount-cell"><strong>{{ "{:,.2f}".format(row.tutar|float).replace(',', 'X').replace('.', ',').replace('X', '.') }} {{ row.dovizCinsi }}</strong>{% if row.dovizCinsi != 'TRY' %}<small>{{ "{:,.2f}".format((row.tutarTL or row.yerelTutar or 0)|float).replace(',', 'X').replace('.', ',').replace('X', '.') }} TRY <span>· {{ row.kur or 1 }} kur</span></small>{% endif %}</td>
+                    <td><span class="status-badge status-badge--{{ row.durum|lower }}">{{ form_data.durumlar.get(row.durum, row.durum) }}</span></td>
+                    <td class="invoice-summary-cell">{% if row.belgeTipi == 'FATURA' %}<span><i class="fas fa-file-invoice"></i> {{ row.faturaOzetMetin or 'Fatura özeti mevcut' }}</span>{% else %}<span class="muted-cell">{{ row.aciklama or '—' }}</span>{% endif %}</td>
+                    <td class="movement-action-cell"><button type="button" class="btn btn-sm btn-secondary movement-detail-button" data-detail-id="{{ row.hareketID }}"><i class="fas fa-eye"></i><span>Detay</span></button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9"><div class="movement-empty"><i class="fas fa-receipt"></i><strong>Filtreye uyan cari hareket bulunamadı.</strong><span>Yeni bir tekli veya belge bazlı giriş başlatabilirsiniz.</span></div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="modal movement-detail-modal" id="movementDetailModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="movementDetailTitle">
+    <div class="modal-content movement-detail-content">
+        <div class="modal-header"><div><span class="movement-section-kicker">Belge ve hareket özeti</span><h3 id="movementDetailTitle">Cari hareket detayı</h3></div><button type="button" class="modal-close" data-close-movement-detail>&times;</button></div>
+        <div class="movement-detail-body" id="movementDetailBody"><div class="movement-detail-loading"><i class="fas fa-spinner fa-spin"></i> Detay yükleniyor...</div></div>
+        <div class="modal-footer"><div class="movement-modal-actions">{% if can_update %}<a class="btn btn-light" id="movementEditLink" href="#"><i class="fas fa-pen"></i> Düzenle</a>{% endif %}{% if can_delete %}<button class="btn btn-outline-danger" id="movementDeleteButton" type="button"><i class="fas fa-ban"></i> Evrakı İptal Et</button>{% endif %}</div><button class="btn btn-secondary" type="button" data-close-movement-detail>Kapat</button></div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20260825-2') }}"></script>{% endblock %}

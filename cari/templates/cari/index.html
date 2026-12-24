@@ -1,0 +1,1610 @@
+{% extends "layout.html" %}
+{% block title %}Cari Yönetimi | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-address-book{% endblock %}
+{% block page_title %}Cari Yönetimi{% endblock %}
+{% block page_description %}Müşteri, tedarikçi ve diğer cari kartlarını yönetin{% endblock %}
+
+{% block extra_css %}
+<!-- Cari ana listeye ait tablo/fihrist stilleri ayrı dosyada tutulur. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20260821-7') }}">
+<!-- Aynı sayfadaki Cari Kartı Düzenle modalının stilleri. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariduzenle.css', v='20260821-4') }}">
+{% endblock %}
+
+{% block content %}
+<!--
+     Cari ana ekranı: özet kartları, filtre araçları, fihrist ve cari tablosu.
+     Sayfa-özel görünüm kuralları static/css/cariindex.css içindedir.
+     -->
+<div class="cari-page">
+    <!-- API POST istekleri için sayfa oturumuna bağlı CSRF token. -->
+    <input type="hidden" id="cariCsrfToken" value="{{ csrf_token() }}">
+    <!-- Özet kartları tek satırda label + değer olarak alan tasarrufu sağlar. -->
+    <div class="summary-grid">
+        <div class="summary-card"><span class="label">Toplam Cari</span><span class="value">{{ stats.total }}</span></div>
+        <div class="summary-card success"><span class="label">Aktif Cari</span><span class="value">{{ stats.active }}</span></div>
+        <div class="summary-card danger"><span class="label">Pasif Cari</span><span class="value">{{ stats.passive }}</span></div>
+        <div class="summary-card warning"><span class="label">e-Fatura Müşterisi</span><span class="value">{{ stats.e_invoice }}</span></div>
+    </div>
+
+    <!-- Metin, durum ve cari tipi filtreleri aynı araç çubuğunda çalışır. -->
+    <div class="page-toolbar">
+        <div class="filter-toolbar">
+            <input type="search" id="cariSearch" placeholder="Cari kodu, firma veya kişi ara..." aria-label="Cari ara">
+            <select id="cariStatusFilter" aria-label="Cari durum filtresi"><option value="all">Tüm durumlar</option><option value="active">Aktif</option><option value="passive">Pasif</option></select>
+            <select id="cariTypeFilter" aria-label="Cari tipi filtresi"><option value="all">Tüm tipler</option>{% for tip in helpers.cari_tipleri %}<option value="{{ tip.cariTipAdi|lower }}">{{ tip.cariTipAdi }}</option>{% endfor %}</select>
+        </div>
+        <div class="toolbar-actions"><a class="btn btn-success" href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate"></i> Cari Hareketler</a>{% if can_add %}<button class="btn btn-primary" type="button" onclick="openAddCariModal()"><i class="fas fa-plus"></i> Yeni Cari Kart</button>{% endif %}</div>
+    </div>
+
+    <!-- Fihrist doğrudan tek sütun nav olarak tabloya yakın konumlanır. -->
+    <div class="cari-content-layout">
+        <nav class="cari-index-grid" role="toolbar" aria-label="Cari fihrist filtresi">
+                <button type="button" class="cari-index-button is-selected" data-index="all" aria-label="Tüm cariler">Tümü</button>
+                <button type="button" class="cari-index-button" data-index="A" aria-label="A ile başlayan cariler">Aa</button>
+                <button type="button" class="cari-index-button" data-index="B" aria-label="B ile başlayan cariler">Bb</button>
+                <button type="button" class="cari-index-button" data-index="C" aria-label="C ile başlayan cariler">Cc</button>
+                <button type="button" class="cari-index-button" data-index="Ç" aria-label="Ç ile başlayan cariler">Çç</button>
+                <button type="button" class="cari-index-button" data-index="D" aria-label="D ile başlayan cariler">Dd</button>
+                <button type="button" class="cari-index-button" data-index="E" aria-label="E ile başlayan cariler">Ee</button>
+                <button type="button" class="cari-index-button" data-index="F" aria-label="F ile başlayan cariler">Ff</button>
+                <button type="button" class="cari-index-button" data-index="G" aria-label="G ile başlayan cariler">Gg</button>
+                <button type="button" class="cari-index-button" data-index="Ğ" aria-label="Ğ ile başlayan cariler">Ğğ</button>
+                <button type="button" class="cari-index-button" data-index="H" aria-label="H ile başlayan cariler">Hh</button>
+                <button type="button" class="cari-index-button" data-index="I" aria-label="I ile başlayan cariler">Iı</button>
+                <button type="button" class="cari-index-button" data-index="İ" aria-label="İ ile başlayan cariler">İi</button>
+                <button type="button" class="cari-index-button" data-index="J" aria-label="J ile başlayan cariler">Jj</button>
+                <button type="button" class="cari-index-button" data-index="K" aria-label="K ile başlayan cariler">Kk</button>
+                <button type="button" class="cari-index-button" data-index="L" aria-label="L ile başlayan cariler">Ll</button>
+                <button type="button" class="cari-index-button" data-index="M" aria-label="M ile başlayan cariler">Mm</button>
+                <button type="button" class="cari-index-button" data-index="N" aria-label="N ile başlayan cariler">Nn</button>
+                <button type="button" class="cari-index-button" data-index="O" aria-label="O ile başlayan cariler">Oo</button>
+                <button type="button" class="cari-index-button" data-index="Ö" aria-label="Ö ile başlayan cariler">Öö</button>
+                <button type="button" class="cari-index-button" data-index="P" aria-label="P ile başlayan cariler">Pp</button>
+                <button type="button" class="cari-index-button" data-index="Q" aria-label="Q ile başlayan cariler">Qq</button>
+                <button type="button" class="cari-index-button" data-index="R" aria-label="R ile başlayan cariler">Rr</button>
+                <button type="button" class="cari-index-button" data-index="S" aria-label="S ile başlayan cariler">Ss</button>
+                <button type="button" class="cari-index-button" data-index="Ş" aria-label="Ş ile başlayan cariler">Şş</button>
+                <button type="button" class="cari-index-button" data-index="T" aria-label="T ile başlayan cariler">Tt</button>
+                <button type="button" class="cari-index-button" data-index="U" aria-label="U ile başlayan cariler">Uu</button>
+                <button type="button" class="cari-index-button" data-index="Ü" aria-label="Ü ile başlayan cariler">Üü</button>
+                <button type="button" class="cari-index-button" data-index="V" aria-label="V ile başlayan cariler">Vv</button>
+                <button type="button" class="cari-index-button" data-index="W" aria-label="W ile başlayan cariler">Ww</button>
+                <button type="button" class="cari-index-button" data-index="Y" aria-label="Y ile başlayan cariler">Yy</button>
+                <button type="button" class="cari-index-button" data-index="Z" aria-label="Z ile başlayan cariler">Zz</button>
+                <button type="button" class="cari-index-button" data-index="digits" aria-label="0-9 ile başlayan cariler">[0-9]</button>
+        </nav>
+
+        <div class="table-container cari-table-container">
+            <table id="cariTable">
+                <thead><tr><th>Cari Kod</th><th>Firma / Kişi</th><th>Tip</th><th>V.D</th><th>V.No</th><th>Adres</th><th>İl</th><th>İlçe</th><th>Durum</th><th>İşlemler</th></tr></thead>
+                <tbody>
+            {% for cari in cariler %}
+                {% set active = (cari.durum|int == 1) %}
+                {% set name = cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim %}
+                {% set index_source = (name or cari.cariKod or '')|trim %}
+                <tr class="cari-row{% if not active %} cari-row--inactive{% endif %}" data-index="{{ index_source[:1] }}" data-search="{{ (cari.cariKod ~ ' ' ~ name ~ ' ' ~ (cari.vergiDairesi or '') ~ ' ' ~ (cari.vergiNo or '') ~ ' ' ~ (cari.adres or '') ~ ' ' ~ (cari.il or '') ~ ' ' ~ (cari.ilce or ''))|lower }}" data-type="{{ (cari.cariTipAdi or '')|lower }}" data-status="{{ 'active' if active else 'passive' }}">
+                    <td class="cari-code" title="{{ cari.cariKod }}"><strong>{{ cari.cariKod }}</strong></td>
+                    <td class="cari-name">{{ name or '-' }}</td>
+                    <td><span class="badge badge-primary">{{ cari.cariTipAdi or '-' }}</span></td>
+                    <td>{{ cari.vergiDairesi or '-' }}</td>
+                    <td class="cari-vno">{{ cari.vergiNo or '-' }}</td>
+                    <td class="cari-address" title="{{ cari.adres or '' }}">{{ cari.adres or '-' }}</td>
+                    <td>{{ cari.il or '-' }}</td>
+                    <td>{{ cari.ilce or '-' }}</td>
+                    <td>{% if active %}<span class="badge badge-success">✓ Aktif</span>{% else %}<span class="badge badge-danger">✕ Pasif</span>{% endif %}</td>
+                    {% set cari_display_name = (cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))).strip() or cari.cariKod or ('Cari #' ~ cari.cariID) %}
+                    <td><div class="action-cell cari-actions">
+                        {% if can_update %}<button class="btn btn-sm btn-primary" type="button" onclick="openEditCariModal({{ cari.cariID }})" title="Düzenle" aria-label="Düzenle"><i class="fas fa-edit" aria-hidden="true"></i></button>{% endif %}
+                        <button class="btn btn-sm btn-info" type="button" onclick='openCommunicationModal({{ cari.cariID }}, {{ cari_display_name|tojson }})' title="İletişim" aria-label="İletişim"><i class="fas fa-address-book" aria-hidden="true"></i></button>
+                        <a class="btn btn-sm btn-movement" href="{{ url_for('cari.hareketler_index', cariID=cari.cariID) }}" title="Cari Hareketler" aria-label="Cari Hareketler"><i class="fas fa-arrows-rotate" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-warning" href="{{ url_for('cari.ekstre', cari_id=cari.cariID) }}" title="Ekstre" aria-label="Ekstre"><i class="fas fa-file-invoice" aria-hidden="true"></i></a>
+                        <a class="btn btn-sm btn-success" href="{{ url_for('cari.detay', cari_id=cari.cariID) }}#bakiye" title="Bakiye" aria-label="Bakiye"><i class="fas fa-wallet" aria-hidden="true"></i></a>
+                        <button class="btn btn-sm btn-dark" type="button" onclick='openCariHistoryModal({{ cari.cariID }}, {{ cari_display_name|tojson }})' title="Değişiklik geçmişi" aria-label="Değişiklik geçmişi"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></button>
+                        {% if can_delete %}<button class="btn btn-sm {% if active %}btn-danger{% else %}btn-success{% endif %}" type="button" onclick="toggleCariStatus({{ cari.cariID }}, {{ 'true' if active else 'false' }})" title="{{ 'Pasife Al' if active else 'Aktife Al' }}" aria-label="{{ 'Pasife Al' if active else 'Aktife Al' }}"><i class="fas {% if active %}fa-user-slash{% else %}fa-user-check{% endif %}" aria-hidden="true"></i></button>{% endif %}
+                    </div></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="10"><div class="empty-state"><i class="fas fa-address-book empty-state-icon"></i><p>Henüz cari kart kaydı bulunmamaktadır.</p></div></td></tr>
+            {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="cariModal" class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="cariModalTitle" aria-describedby="cariModalSubtitle" aria-hidden="true">
+    <div class="modal-content">
+        <form id="cariForm">
+            <div class="cari-editor">
+                <aside class="cari-editor-nav" aria-label="Cari kart bölümleri">
+                    <div class="cari-editor-nav-title">Kart Bölümleri</div>
+                    <button type="button" class="cari-editor-nav-item active" data-section="identity"><i class="fas fa-id-card"></i><span>Kimlik Bilgileri</span></button>
+                    <button type="button" class="cari-editor-nav-item" data-section="address"><i class="fas fa-location-dot"></i><span>Adres Bilgileri</span></button>
+                    <button type="button" class="cari-editor-nav-item" data-section="tax"><i class="fas fa-file-invoice-dollar"></i><span>Vergi ve e-Fatura</span></button>
+                    <button type="button" class="cari-editor-nav-item" data-section="trade"><i class="fas fa-chart-line"></i><span>Ticari Bilgiler</span></button>
+                    <button type="button" class="cari-editor-nav-item" data-section="description"><i class="fas fa-note-sticky"></i><span>Açıklama</span></button>
+                </aside>
+
+                <main class="cari-editor-main">
+                    <div class="modal-header">
+                        <div><h3 id="cariModalTitle">Yeni Cari Kart Ekle</h3><p id="cariModalSubtitle">Cari kart bilgilerini bölümler halinde girin.</p></div>
+                        <button class="modal-close" type="button" onclick="closeCariModal()" aria-label="Pencereyi kapat">&times;</button>
+                    </div>
+
+                    <div class="cari-form-body">
+                        <section class="cari-section" data-section="identity">
+                            <div class="cari-section-title"><i class="fas fa-id-card"></i> Kimlik Bilgileri</div>
+                            <div class="form-grid">
+                                <div class="form-group"><label for="cariTipID">Cari Tipi <span class="required-mark">*</span><button type="button" class="help-inline-button" data-help-key="cari.cariTipID" title="Cari Tipi hakkında yardım" aria-label="Cari Tipi hakkında yardım">?</button></label><div class="lookup-control"><select class="form-control-pro" id="cariTipID" required><option value="">Seçiniz...</option>{% for tip in helpers.cari_tipleri %}<option value="{{ tip.cariTipID }}">{{ tip.cariTipAdi }}</option>{% endfor %}</select><button class="lookup-open-button" type="button" data-lookup="cari_tipi" onclick="openLookupModal('cari_tipi')" title="Cari tiplerini yönet" aria-label="Cari tiplerini yönet">...</button></div></div>
+                                <div class="form-group"><label for="cariKod">Cari Kod <span class="required-mark">*</span><button type="button" class="help-inline-button" data-help-key="cari.cariKod" title="Cari Kod hakkında yardım" aria-label="Cari Kod hakkında yardım">?</button></label><input class="form-control-pro" id="cariKod" required maxlength="100" autocomplete="off"><span class="field-help">Cari kartı benzersiz olarak tanımlayan kod.</span></div>
+                                <div class="form-group"><label for="sahisMi">Kayıt Türü <span class="required-mark">*</span></label><select class="form-control-pro" id="sahisMi" required><option value="">Seçiniz...</option><option value="0">Firma</option><option value="1">Şahıs</option></select></div>
+                                <div class="form-group conditional-field company-field company-name-field"><label for="firmaAdi">Firma Adı <span class="required-mark">*</span></label><input class="form-control-pro" id="firmaAdi" maxlength="255" autocomplete="organization"></div>
+                                <div class="form-group conditional-field person-field"><label for="ad">Ad <span class="required-mark">*</span></label><input class="form-control-pro" id="ad" autocomplete="given-name"></div>
+                                <div class="form-group conditional-field person-field"><label for="soyad">Soyad <span class="required-mark">*</span></label><input class="form-control-pro" id="soyad" autocomplete="family-name"></div>
+                                <div class="form-group"><label for="durum">Durum</label><select class="form-control-pro status-compact" id="durum" data-maxlength="6" title="Durum (en fazla 6 karakter)"><option value="1">Aktif</option><option value="0">Pasif</option></select></div>
+                            </div>
+                        </section>
+
+                        <section class="cari-section" data-section="address">
+                            <div class="cari-section-title cari-section-title--with-action"><span class="cari-section-title__label"><i class="fas fa-location-dot"></i> Adres Bilgileri</span><button class="address-map-button" type="button" onclick="openAddressMap()" title="Genel adresi haritada aç" aria-label="Genel adresi haritada aç"><i class="fas fa-map-location-dot" aria-hidden="true"></i></button></div>
+                            <div class="form-grid address-location-grid">
+                                <div class="form-group full"><div class="cari-address-label-row"><label for="adres">Genel Adres <button type="button" class="help-inline-button" data-help-key="cari.genelAdresFaturaMi" title="Adresin fatura kullanımı hakkında yardım" aria-label="Adresin fatura kullanımı hakkında yardım">?</button></label><label class="cari-billing-check" for="genelAdresFaturaMi"><input type="checkbox" id="genelAdresFaturaMi"><span>Fatura Adresi olarak kullan</span></label></div><textarea class="form-control-pro" id="adres" maxlength="255" rows="2" autocomplete="street-address"></textarea><small class="cari-billing-hint" id="genelAdresFaturaHint">İşaretlenirse bu adres, Adres Tiplerine Göre Adresler bölümünde Fatura Adresi olarak kaydedilir.</small></div>
+                                <div class="form-group"><label for="il">İl</label><input class="form-control-pro" id="il" maxlength="60" autocomplete="address-level1"></div>
+                                <div class="form-group"><label for="ilce">İlçe</label><input class="form-control-pro" id="ilce" maxlength="60" autocomplete="address-level2"></div>
+                                <div class="form-group"><label for="pk">PK</label><input class="form-control-pro" id="pk" maxlength="8" inputmode="numeric" autocomplete="postal-code"></div>
+                                <div class="form-group"><label for="ulkeID">Ülke</label><div class="lookup-control"><select class="form-control-pro" id="ulkeID"><option value="">Seçiniz...</option>{% for ulke in helpers.ulkeler %}<option value="{{ ulke.ulkeID }}">{{ ulke.ulkeAdi }}</option>{% endfor %}</select><button class="lookup-open-button" type="button" data-lookup="ulkeler" onclick="openLookupModal('ulkeler')" title="Ülkeleri yönet" aria-label="Ülkeleri yönet">...</button></div></div>
+                            </div>
+                            <div class="cari-address-editor">
+                                <div class="cari-address-editor-header"><div><strong>Adres Tiplerine Göre Adresler</strong><span>Fatura, sevkiyat, depo/fabrika ve şube adreslerini ayrı ayrı kaydedin.</span></div><div class="cari-address-header-actions"><button class="lookup-open-button" type="button" onclick="openLookupModal('adres_tipleri')" title="Adres tiplerini yönet" aria-label="Adres tiplerini yönet">...</button>{% if can_add %}<button class="btn btn-primary lookup-add-button" type="button" onclick="addAddressRow()" title="Yeni adres ekle" aria-label="Yeni adres ekle"><i class="fas fa-plus" aria-hidden="true"></i><span class="sr-only">Yeni adres ekle</span></button>{% endif %}</div></div>
+                                <div class="cari-address-table-wrap">
+                                    <table class="cari-address-table" id="cariAddressTable">
+                                        <thead><tr><th>Adres Tipi</th><th>Başlık</th><th>Adres</th><th>Konum</th><th>Varsayılan</th><th>İşlemler</th></tr></thead>
+                                        <tbody id="cariAddressBody"></tbody>
+                                    </table>
+                                    <div class="cari-address-empty" id="cariAddressEmpty">Henüz adres eklenmedi. Yeni adres eklemek için + düğmesini kullanın.</div>
+                                </div>
+                                <span class="cari-address-status" id="cariAddressStatus" role="status"></span>
+                            </div>
+                        </section>
+
+                        <section class="cari-section" data-section="tax">
+                            <div class="cari-section-title"><i class="fas fa-file-invoice-dollar"></i> Vergi ve e-Fatura</div>
+                            <div class="form-grid">
+                                <div class="form-group conditional-field company-field"><label for="vergiDairesi">Vergi Dairesi</label><input class="form-control-pro" id="vergiDairesi" autocomplete="off"></div>
+                                <div class="form-group conditional-field company-field"><label for="vergiNo">Vergi No</label><input class="form-control-pro" id="vergiNo" inputmode="numeric"></div>
+                                <div class="form-group conditional-field company-field"><label for="taxNumberFormatted">Tax Number</label><input class="form-control-pro" id="taxNumberFormatted" autocomplete="off"></div>
+                                <div class="form-group conditional-field person-field"><label for="tckn">T.C. Kimlik No</label><input class="form-control-pro" id="tckn" maxlength="11" inputmode="numeric" autocomplete="off"><span class="field-help">Şahıs kaydı için isteğe bağlıdır.</span></div>
+                                <div class="form-group conditional-field company-field"><label for="eFaturaMusterisiMi">e-Fatura Müşterisi</label><select class="form-control-pro" id="eFaturaMusterisiMi"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
+                                <div class="form-group conditional-field company-field"><label for="eFaturaEtiketi">e-Fatura Etiketi</label><input class="form-control-pro" id="eFaturaEtiketi"></div>
+                                <div class="form-group"><label for="vergiMukellefiMi">Vergi Mükellefi</label><select class="form-control-pro" id="vergiMukellefiMi"><option value="1">Evet</option><option value="0">Hayır</option></select></div>
+                                <div class="form-group"><label for="vergiStatusu">Vergi Statüsü <button type="button" class="help-inline-button" data-help-key="cari.vergiStatusu" title="Vergi Statüsü hakkında yardım" aria-label="Vergi Statüsü hakkında yardım">?</button></label><select class="form-control-pro" id="vergiStatusu"><option value="Normal">Normal</option><option value="Muaf">Muaf</option><option value="İstisna">İstisna</option><option value="Özel Statü">Özel Statü</option></select></div>
+                                <div class="form-group"><label for="kdvIstisnaMi">KDV İstisnası</label><select class="form-control-pro" id="kdvIstisnaMi"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
+                                <div class="form-group"><label for="kdvIstisnaKodu">KDV İstisna Kodu</label><input class="form-control-pro" id="kdvIstisnaKodu" maxlength="30" placeholder="Varsa istisna kodu"></div>
+                                <div class="form-group"><label for="tevkifatMi">Tevkifat</label><select class="form-control-pro" id="tevkifatMi"><option value="0">Hayır</option><option value="1">Evet</option></select></div>
+                                <div class="form-group"><label for="tevkifatKodu">Tevkifat Kodu</label><input class="form-control-pro" id="tevkifatKodu" maxlength="30" placeholder="Varsa tevkifat kodu"></div>
+                                <div class="form-group full"><label for="sonDegisiklikNedeni">Değişiklik Nedeni <button type="button" class="help-inline-button" data-help-key="cari.sonDegisiklikNedeni" title="Değişiklik Nedeni hakkında yardım" aria-label="Değişiklik Nedeni hakkında yardım">?</button></label><input class="form-control-pro" id="sonDegisiklikNedeni" maxlength="500" placeholder="Örn. vergi numarası resmi belgeye göre güncellendi"></div>
+                            </div>
+                        </section>
+
+                        <section class="cari-section" data-section="trade">
+                            <div class="cari-section-title"><i class="fas fa-chart-line"></i> Ticari Bilgiler</div>
+                            <div class="form-grid">
+                                <div class="form-group"><label for="riskLimiti">Risk Limiti</label><input class="form-control-pro risk-limit-input" type="text" id="riskLimiti" inputmode="decimal" autocomplete="off" placeholder="100.000,00" value="0,00"></div>
+                                <div class="form-group"><label for="vadeGunu">Vade Günü</label><input class="form-control-pro" type="number" min="0" step="1" id="vadeGunu" value="0"></div>
+                                <div class="form-group"><label for="dovizCinsi">Döviz</label><div class="lookup-control"><select class="form-control-pro" id="dovizCinsi"><option value="TRY">TRY</option>{% for doviz in helpers.dovizler %}<option value="{{ doviz.dovizKodu }}">{{ doviz.dovizAdi }} ({{ doviz.dovizKodu }})</option>{% endfor %}</select><button class="lookup-open-button" type="button" data-lookup="dovizler" onclick="openLookupModal('dovizler')" title="Döviz tanımlarını yönet" aria-label="Döviz tanımlarını yönet">...</button></div></div>
+                                <div class="form-group"><label for="odemeTipID">Ödeme Tipi</label><div class="lookup-control"><select class="form-control-pro" id="odemeTipID"><option value="">Seçiniz...</option>{% for item in helpers.odeme_tipleri %}<option value="{{ item.odemeTipID }}">{{ item.odemeTipAdi }}</option>{% endfor %}</select><button class="lookup-open-button" type="button" data-lookup="odeme_tipleri" onclick="openLookupModal('odeme_tipleri')" title="Ödeme tiplerini yönet" aria-label="Ödeme tiplerini yönet">...</button></div></div>
+                                <div class="form-group"><label for="odemeSekliID">Ödeme Şekli</label><div class="lookup-control"><select class="form-control-pro" id="odemeSekliID"><option value="">Seçiniz...</option>{% for item in helpers.odeme_sekilleri %}<option value="{{ item.odemeSekliID }}">{{ item.odemeSekliAdi }}</option>{% endfor %}</select><button class="lookup-open-button" type="button" data-lookup="odeme_sekilleri" onclick="openLookupModal('odeme_sekilleri')" title="Ödeme şekillerini yönet" aria-label="Ödeme şekillerini yönet">...</button></div></div>
+                                <div class="form-group"><label for="plasiyerID">Plasiyer</label><div class="lookup-control"><select class="form-control-pro" id="plasiyerID"><option value="">Seçiniz...</option>{% for item in helpers.personeller %}<option value="{{ item.personelID }}">{{ item.adsoyad }}</option>{% endfor %}</select><button class="lookup-open-button" type="button" data-lookup="personeller" onclick="openLookupModal('personeller')" title="Plasiyer/personelleri yönet" aria-label="Plasiyer/personelleri yönet">...</button></div></div>
+                            </div>
+                        </section>
+
+                        <section class="cari-section" data-section="description">
+                            <div class="cari-section-title"><i class="fas fa-note-sticky"></i> Açıklama</div>
+                            <div class="form-group"><label for="aciklama">Açıklama</label><textarea class="form-control-pro" id="aciklama" rows="3"></textarea></div>
+                        </section>
+                    </div>
+
+                    <div class="modal-footer"><button class="btn cari-cancel-button" type="button" onclick="closeCariModal()">İptal</button><button class="btn btn-primary" id="cariSaveButton" type="submit"><i class="fas fa-save"></i> Kaydet</button></div>
+                </main>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="lookupModal" class="modal lookup-modal" role="dialog" aria-modal="true" aria-labelledby="lookupModalTitle" aria-hidden="true">
+    <div class="modal-content lookup-modal-content">
+        <div class="modal-header lookup-modal-header">
+            <div><h3 id="lookupModalTitle">Tanım</h3></div>
+            <button class="modal-close" type="button" onclick="closeLookupModal()" aria-label="Tanım penceresini kapat">&times;</button>
+        </div>
+        <div class="lookup-toolbar">
+            <input class="form-control-pro" type="search" id="lookupSearch" placeholder="Tanım ara..." aria-label="Tanım ara">
+            {% if can_add %}<button class="btn btn-primary lookup-add-button" type="button" id="lookupAddRowButton" onclick="addLookupRow()" title="Yeni satır ekle" aria-label="Yeni satır ekle"><i class="fas fa-plus" aria-hidden="true"></i><span class="sr-only">Yeni satır ekle</span></button>{% endif %}
+        </div>
+        <div class="lookup-table-wrap">
+            <table class="lookup-table" id="lookupTable">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+            <div class="lookup-empty" id="lookupEmpty" hidden>Gösterilecek tanım bulunamadı.</div>
+        </div>
+        <div class="modal-footer lookup-modal-footer"><span class="lookup-status" id="lookupStatus" role="status"></span><button class="btn btn-secondary" type="button" onclick="closeLookupModal()">Kapat</button></div>
+    </div>
+</div>
+
+<div id="cariHistoryModal" class="modal lookup-modal cari-history-modal" role="dialog" aria-modal="true" aria-labelledby="cariHistoryTitle" aria-hidden="true">
+    <div class="modal-content lookup-modal-content cari-history-content">
+        <div class="modal-header lookup-modal-header">
+            <div><h3 id="cariHistoryTitle">Cari Değişiklik Geçmişi</h3><span id="cariHistoryCari" class="communication-modal-cari"></span></div>
+            <button class="modal-close" type="button" onclick="closeCariHistoryModal()" aria-label="Geçmiş penceresini kapat">&times;</button>
+        </div>
+        <div class="cari-history-intro"><div class="cari-history-intro-icon"><i class="fas fa-shield-halved" aria-hidden="true"></i></div><div><strong>Denetim kayıtları</strong><span>Bu cari kart üzerinde yapılan ekleme, güncelleme ve iletişim işlemlerini inceleyebilirsiniz.</span></div></div>
+        <div class="cari-history-body" id="cariHistoryBody"></div>
+        <div class="modal-footer lookup-modal-footer"><span class="lookup-status" id="cariHistoryStatus" role="status"></span><button class="btn btn-secondary" type="button" onclick="closeCariHistoryModal()">Kapat</button></div>
+    </div>
+</div>
+
+<div id="cariHistoryDetailModal" class="modal cari-history-detail-modal" role="dialog" aria-modal="true" aria-labelledby="cariHistoryDetailTitle" aria-hidden="true">
+    <div class="modal-content cari-history-detail-content">
+        <div class="cari-history-detail-header">
+            <div><span class="cari-detail-panel-kicker">Audit ayrıntısı</span><h3 id="cariHistoryDetailTitle">Değişiklik Detayı</h3><p id="cariHistoryDetailMeta"></p></div>
+            <button class="modal-close" type="button" id="cariHistoryDetailClose" aria-label="Değişiklik detayını kapat">&times;</button>
+        </div>
+        <div class="cari-history-detail-body" id="cariHistoryDetailBody"></div>
+        <div class="cari-history-detail-footer"><button class="btn btn-secondary" type="button" id="cariHistoryDetailCloseButton">Kapat</button></div>
+    </div>
+</div>
+
+<div id="communicationModal" class="modal lookup-modal communication-modal" role="dialog" aria-modal="true" aria-labelledby="communicationModalTitle" aria-hidden="true">
+    <div class="modal-content lookup-modal-content communication-modal-content">
+        <div class="modal-header lookup-modal-header">
+            <div><h3 id="communicationModalTitle">İletişim</h3><span id="communicationModalCari" class="communication-modal-cari"></span></div>
+            <div class="communication-header-actions"><button class="lookup-open-button" type="button" onclick="openLookupModal('iletisim_tipleri')" title="İletişim tiplerini yönet" aria-label="İletişim tiplerini yönet">...</button><button class="modal-close" type="button" onclick="closeCommunicationModal()" aria-label="İletişim penceresini kapat">&times;</button></div>
+        </div>
+        <div class="communication-toolbar">
+            <input class="form-control-pro communication-search" type="search" id="communicationSearch" placeholder="Kayıtlı iletişimlerde ara..." aria-label="Kayıtlı iletişimlerde ara">
+            {% if can_add %}<button class="btn btn-primary communication-new-button" type="button" id="communicationAddButton" onclick="addCommunicationRow()" title="Yeni iletişim ekle" aria-label="Yeni iletişim ekle"><i class="fas fa-plus" aria-hidden="true"></i><span>Yeni İletişim</span></button>{% endif %}
+        </div>
+        <div class="communication-list-wrap">
+            <div class="communication-section-title"><span>Kayıtlı İletişimler</span><small id="communicationCount">0 kayıt</small></div>
+            <div class="communication-card-list" id="communicationBody"></div>
+            <div class="lookup-empty" id="communicationEmpty" hidden>Kayıtlı iletişim bulunamadı.</div>
+        </div>
+        <section class="communication-editor" id="communicationEditor" hidden aria-labelledby="communicationEditorTitle">
+            <div class="communication-editor-header">
+                <div><h4 id="communicationEditorTitle">Yeni İletişim</h4></div>
+                <button class="communication-editor-close" type="button" onclick="closeCommunicationEditor()" title="Formu kapat" aria-label="Formu kapat">&times;</button>
+            </div>
+            <div class="communication-editor-grid">
+                <div class="communication-form-field communication-form-field--type">
+                    <label for="communicationEditorType">İletişim Tipi <span class="required-mark">*</span></label>
+                    <div class="communication-editor-type-control">
+                        <select class="form-control-pro" id="communicationEditorType" required aria-required="true"></select>
+                        <button class="lookup-open-button" type="button" onclick="openLookupModal('iletisim_tipleri')" title="İletişim tiplerini yönet" aria-label="İletişim tiplerini yönet">...</button>
+                    </div>
+                </div>
+                <div class="communication-form-field communication-form-field--value">
+                    <label for="communicationEditorValue">İletişim Açıklaması / Bilgisi <span class="required-mark">*</span></label>
+                    <textarea class="form-control-pro" id="communicationEditorValue" rows="3" maxlength="255" required placeholder="Örn. 0532 000 00 00 veya info@firma.com"></textarea>
+                </div>
+                <div class="communication-form-field communication-form-field--default">
+                    <label for="communicationEditorDefault">Türün varsayılanı</label>
+                    <select class="form-control-pro" id="communicationEditorDefault"><option value="0">Hayır</option><option value="1">Evet</option></select>
+                </div>
+            </div>
+            <div class="communication-editor-footer">
+                <span class="communication-editor-hint">Yıldızlı alanlar zorunludur.</span>
+                <div class="communication-editor-actions"><button class="btn btn-secondary" type="button" onclick="closeCommunicationEditor()"><i class="fas fa-xmark" aria-hidden="true"></i> İptal</button><button class="btn btn-success" type="button" id="communicationEditorSaveButton" onclick="saveCommunicationEditor()"><i class="fas fa-check" aria-hidden="true"></i> Kaydet</button></div>
+            </div>
+        </section>
+        <div class="modal-footer lookup-modal-footer"><span class="lookup-status" id="communicationStatus" role="status"></span><button class="btn btn-secondary" type="button" onclick="closeCommunicationModal()">Kapat</button></div>
+    </div>
+</div>
+
+<div id="cariLoading" class="cari-loading-overlay"><div class="cari-loading-dialog"><i class="fas fa-spinner fa-spin"></i> İşlem yapılıyor...</div></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const cariApiBase = {{ url_for('cari.index')|tojson }}.replace(/\/?$/, '');
+    const api = {
+        get: (id) => {{ url_for('cari.api_get_cari', cari_id=0)|tojson }}.replace('/0', '/' + id),
+        add: {{ url_for('cari.api_add_cari')|tojson }},
+        update: {{ url_for('cari.api_update_cari')|tojson }},
+        toggle: {{ url_for('cari.api_toggle_cari_status')|tojson }},
+        history: (id) => {{ url_for('cari.api_get_cari_history', cari_id=0)|tojson }}.replace('/0', '/' + encodeURIComponent(String(id))),
+        addresses: (id) => cariApiBase + '/api/addresses/' + encodeURIComponent(String(id)),
+        addAddress: cariApiBase + '/api/addresses',
+        updateAddress: (id) => cariApiBase + '/api/addresses/' + encodeURIComponent(String(id)),
+        deleteAddress: (cariId, addressId) => cariApiBase + '/api/addresses/' + encodeURIComponent(String(cariId)) + '/' + encodeURIComponent(String(addressId)),
+        communications: (id) => {{ url_for('cari.api_get_cari_communications', cari_id=0)|tojson }}.replace('/0', '/' + encodeURIComponent(String(id))),
+        addCommunication: {{ url_for('cari.api_add_cari_communication')|tojson }},
+        updateCommunication: (id) => {{ url_for('cari.api_update_cari_communication', communication_id=0)|tojson }}.replace('/0', '/' + encodeURIComponent(String(id))),
+        deleteCommunication: (cariId, id) => {{ url_for('cari.api_delete_cari_communication', cari_id=0, communication_id=0)|tojson }}.replace('/0/0', '/' + encodeURIComponent(String(cariId)) + '/' + encodeURIComponent(String(id)))
+    };
+    const fields = ['cariTipID','cariKod','sahisMi','firmaAdi','ad','soyad','adres','il','ilce','pk','ulkeID','vergiDairesi','vergiNo','tckn','taxNumberFormatted','eFaturaMusterisiMi','eFaturaEtiketi','vergiMukellefiMi','vergiStatusu','kdvIstisnaMi','kdvIstisnaKodu','tevkifatMi','tevkifatKodu','sonDegisiklikNedeni','riskLimiti','vadeGunu','dovizCinsi','odemeTipID','odemeSekliID','plasiyerID','durum','aciklama'];
+    let editingCariId = null;
+    let lastFocusedElement = null;
+    const modal = document.getElementById('cariModal');
+    const form = document.getElementById('cariForm');
+    const loading = document.getElementById('cariLoading');
+    const csrfToken = document.getElementById('cariCsrfToken')?.value || '';
+    const jsonHeaders = { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken };
+    const canWrite = {{ can_write|tojson }};
+    const canAdd = {{ can_add|tojson }};
+    const canUpdate = {{ can_update|tojson }};
+    const canDelete = {{ can_delete|tojson }};
+    // Tüm API çağrıları HTTP durumunu ve JSON gövdesini ortak biçimde kontrol eder.
+    const requestJson = async (url, options = {}) => {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const detail = data.message || data.error || ('HTTP ' + response.status + ' ' + response.statusText);
+            throw new Error('Sunucu isteği başarısız: ' + detail);
+        }
+        return data;
+    };
+    const saveButton = document.getElementById('cariSaveButton');
+    const generalBillingCheckbox = document.getElementById('genelAdresFaturaMi');
+    const showLoading = () => loading.style.display = 'flex';
+    const hideLoading = () => loading.style.display = 'none';
+    const setValue = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+    const parseTurkishNumber = (value) => {
+        const raw = String(value ?? '').trim().replace(/\s/g, '');
+        if (!raw) return 0;
+        let normalized = raw;
+        if (raw.includes(',')) {
+            normalized = raw.replace(/\./g, '').replace(',', '.');
+        } else if ((raw.match(/\./g) || []).length > 1) {
+            normalized = raw.replace(/\./g, '');
+        } else if (raw.includes('.') && raw.split('.').pop().length > 2) {
+            normalized = raw.replace(/\./g, '');
+        }
+        const parsed = Number(normalized.replace(/[^0-9.-]/g, ''));
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    };
+    const formatRiskLimit = (value) => new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(parseTurkishNumber(value));
+    const setRiskLimitValue = (value) => setValue('riskLimiti', formatRiskLimit(value));
+    const formData = () => {
+        const payload = Object.fromEntries(fields.map(field => [field, document.getElementById(field).value]));
+        payload.riskLimiti = parseTurkishNumber(document.getElementById('riskLimiti').value).toFixed(2);
+        payload.genelAdresFaturaMi = generalBillingCheckbox?.checked ? 1 : 0;
+        return payload;
+    };
+    const sectionFields = {
+        identity: ['cariTipID','cariKod','sahisMi','firmaAdi','ad','soyad','durum'],
+        address: ['adres','il','ilce','pk','ulkeID'],
+        tax: ['vergiDairesi','vergiNo','taxNumberFormatted','tckn','eFaturaMusterisiMi','eFaturaEtiketi','vergiMukellefiMi','vergiStatusu','kdvIstisnaMi','kdvIstisnaKodu','tevkifatMi','tevkifatKodu','sonDegisiklikNedeni'],
+        trade: ['riskLimiti','vadeGunu','dovizCinsi','odemeTipID','odemeSekliID','plasiyerID'],
+        description: ['aciklama']
+    };
+    const sectionNavItems = [...document.querySelectorAll('.cari-editor-nav-item[data-section]')];
+    let sectionMode = 'new';
+    let initialFormValues = {};
+    const readFieldValue = (id) => String(document.getElementById(id)?.value ?? '').trim();
+    const captureInitialFormValues = () => { initialFormValues = Object.fromEntries(fields.map(field => [field, readFieldValue(field)])); };
+    const fieldHasData = (id) => {
+        const value = readFieldValue(id);
+        if (!value) return false;
+        if (sectionMode === 'new' && value === (initialFormValues[id] ?? '')) return false;
+        return true;
+    };
+    const updateSectionIndicators = () => {
+        sectionNavItems.forEach(item => {
+            const filled = (sectionFields[item.dataset.section] || []).some(fieldHasData);
+            item.classList.toggle('is-filled', filled);
+            item.setAttribute('aria-label', filled ? item.textContent.trim() + ' — veri girildi' : item.textContent.trim());
+        });
+    };
+    const isPerson = () => document.getElementById('sahisMi').value === '1';
+    const clearFields = (selector) => document.querySelectorAll(selector).forEach(group => { const input = group.querySelector('input, select, textarea'); if (input) input.value = ''; });
+
+    window.openAddressMap = function () {
+        const address = document.getElementById('adres')?.value.trim();
+        const city = document.getElementById('il')?.value.trim();
+        const district = document.getElementById('ilce')?.value.trim();
+        const postalCode = document.getElementById('pk')?.value.trim();
+        const countrySelect = document.getElementById('ulkeID');
+        const country = countrySelect?.value ? countrySelect.options[countrySelect.selectedIndex]?.text.trim() : '';
+        const addressParts = [address, district, city, postalCode].filter(Boolean);
+        if (!addressParts.length) {
+            alert('Haritada açılacak adres bilgisi bulunamadı. Lütfen önce adres, il, ilçe veya PK bilgisi girin.');
+            return;
+        }
+        const query = [...addressParts, country].filter(Boolean).join(', ');
+        const mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(query);
+        window.open(mapUrl, '_blank', 'noopener,noreferrer');
+    };
+
+    function applyRecordType() {
+        const person = isPerson();
+        document.querySelectorAll('.company-field').forEach(group => group.classList.toggle('is-hidden', person));
+        document.querySelectorAll('.person-field').forEach(group => group.classList.toggle('is-hidden', !person));
+        ['firmaAdi','vergiDairesi','vergiNo','taxNumberFormatted','eFaturaMusterisiMi','eFaturaEtiketi'].forEach(id => { const el = document.getElementById(id); if (el) el.required = !person && id === 'firmaAdi'; });
+        ['ad','soyad'].forEach(id => { const el = document.getElementById(id); if (el) el.required = person; });
+        if (person) {
+            clearFields('.company-field');
+        } else {
+            clearFields('.person-field');
+        }
+    }
+
+    window.openAddCariModal = function () {
+        if (!canAdd) { alert('Cari kart oluşturma yetkiniz yok.'); return; }
+        lastFocusedElement = document.activeElement;
+        editingCariId = null;
+        currentCariId = null;
+        currentCariAddresses = [];
+        if (generalBillingCheckbox) generalBillingCheckbox.checked = false;
+        renderAddressTable();
+        addressStatus('Yeni cari için adres ekleyebilirsiniz; cari kaydedildiğinde adresler de kaydedilir.');
+        sectionMode = 'new';
+        form.reset();
+        setValue('dovizCinsi', 'TRY');
+        setValue('vergiMukellefiMi', '1');
+        setValue('vergiStatusu', 'Normal');
+        setValue('kdvIstisnaMi', '0');
+        setValue('tevkifatMi', '0');
+        setValue('durum', '1');
+        setRiskLimitValue('0');
+        setValue('sahisMi', '');
+        document.getElementById('cariModalTitle').textContent = 'Yeni Cari Kart Ekle';
+        document.getElementById('cariModalSubtitle').textContent = 'Cari kart bilgilerini bölümler halinde girin.';
+        applyRecordType();
+        captureInitialFormValues();
+        updateSectionIndicators();
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => document.getElementById('cariTipID')?.focus());
+    };
+
+    window.openEditCariModal = function (id) {
+        if (!canUpdate) { alert('Cari kart düzenleme yetkiniz yok.'); return; }
+        lastFocusedElement = document.activeElement;
+        editingCariId = id;
+        currentCariId = Number(id) || null;
+        currentCariAddresses = [];
+        if (generalBillingCheckbox) generalBillingCheckbox.checked = false;
+        renderAddressTable();
+        addressStatus('Adresler yükleniyor...');
+        sectionMode = 'edit';
+        form.reset();
+        document.getElementById('cariModalTitle').textContent = 'Cari Kartı Düzenle';
+        document.getElementById('cariModalSubtitle').textContent = 'Cari kartı bilgilerini güncelleyebilir ve kayıt türünü değiştirebilirsiniz.';
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => document.getElementById('cariTipID')?.focus());
+        showLoading();
+        requestJson(api.get(id))
+            .then(data => { if (!data.success) throw new Error(data.message || 'Cari bilgisi alınamadı.'); fields.forEach(field => { if (field !== 'riskLimiti') setValue(field, data.cari[field]); }); setRiskLimitValue(data.cari.riskLimiti); applyRecordType(); captureInitialFormValues(); updateSectionIndicators(); return loadCariAddresses(id); })
+            .catch(error => { closeCariModal(); alert(error.message); })
+            .finally(hideLoading);
+    };
+
+    window.closeCariModal = function () {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        form.reset();
+        editingCariId = null;
+        currentCariId = null;
+        currentCariAddresses = [];
+        if (generalBillingCheckbox) generalBillingCheckbox.checked = false;
+        renderAddressTable();
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') lastFocusedElement.focus();
+        lastFocusedElement = null;
+    };
+
+    window.toggleCariStatus = function (id, active) {
+        if (!confirm('Bu cari kartı ' + (active ? 'pasife' : 'aktife') + ' almak istiyor musunuz?')) return;
+        showLoading();
+        requestJson(api.toggle, {method:'POST', headers:jsonHeaders, body:JSON.stringify({cari_id:id})})
+            .then(data => { if (!data.success) throw new Error(data.error || data.message || 'Durum değiştirilemedi.'); window.location.reload(); })
+            .catch(error => alert(error.message))
+            .finally(hideLoading);
+    };
+
+    document.getElementById('sahisMi').addEventListener('change', () => { applyRecordType(); updateSectionIndicators(); });
+    fields.forEach(field => {
+        const element = document.getElementById(field);
+        if (!element) return;
+        element.addEventListener('input', updateSectionIndicators);
+        element.addEventListener('change', updateSectionIndicators);
+    });
+    sectionNavItems.forEach(item => item.addEventListener('click', () => {
+        document.querySelector(`.cari-section[data-section="${item.dataset.section}"]`)?.scrollIntoView({ behavior:'smooth', block:'start' });
+    }));
+    const riskLimitInput = document.getElementById('riskLimiti');
+    riskLimitInput.addEventListener('input', () => { riskLimitInput.value = riskLimitInput.value.replace(/[^0-9.,]/g, ''); });
+    riskLimitInput.addEventListener('blur', () => { riskLimitInput.value = formatRiskLimit(riskLimitInput.value); });
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (editingCariId ? !canUpdate : !canAdd) { alert(editingCariId ? 'Cari kart güncelleme yetkiniz yok.' : 'Cari kart oluşturma yetkiniz yok.'); return; }
+        applyRecordType();
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        if (currentCariAddresses.some(row => row.__editing)) {
+            addressStatus('Önce açık adres satırını kaydedin veya iptal edin.', 'error');
+            return;
+        }
+        try {
+            syncGeneralAddressToRows();
+        } catch (error) {
+            addressStatus(error.message, 'error');
+            alert(error.message);
+            return;
+        }
+        const payload = formData();
+        if (editingCariId) payload.cari_id = editingCariId;
+        const url = editingCariId ? api.update : api.add;
+        saveButton.disabled = true;
+        showLoading();
+        requestJson(url, {method:'POST', headers:jsonHeaders, body:JSON.stringify(payload)})
+            .then(async data => {
+                if (!data.success) throw new Error(data.error || data.message || 'Kayıt işlemi başarısız.');
+                const savedCariId = editingCariId || data.id;
+                const pendingAddresses = currentCariAddresses.filter(row => (row.__new || row.__sync) && !row.__removed && !row.__editing && savedCariId);
+                if (savedCariId && pendingAddresses.length) {
+                    for (const row of pendingAddresses) {
+                        const addressPayload = { ...row, cariID: savedCariId };
+                        const isNewAddress = Boolean(row.__new);
+                        delete addressPayload.__new;
+                        delete addressPayload.__editing;
+                        delete addressPayload.__sync;
+                        const addressUrl = isNewAddress ? api.addAddress : api.updateAddress(row.adresID);
+                        const addressData = await requestJson(addressUrl, { method: isNewAddress ? 'POST' : 'PUT', headers: jsonHeaders, body: JSON.stringify(addressPayload) });
+                        if (!addressData.success) throw new Error(addressData.error || addressData.message || 'Cari kaydedildi ancak fatura adresi kaydedilemedi.');
+                    }
+                }
+                closeCariModal();
+                window.location.reload();
+            })
+            .catch(error => alert(error.message))
+            .finally(() => { hideLoading(); saveButton.disabled = false; });
+    });
+
+    // API URL'si doğrudan endpoint adıyla üretilmez; böylece eski/alternatif
+    // blueprint kayıtlarında sayfa render edilirken BuildError oluşmaz.
+    const lookupApiBase = {{ url_for('cari.index')|tojson }}.replace(/\/?$/, '/api/lookups/__KEY__');
+    const lookupWrite = {{ can_write|tojson }};
+    const lookupCanAdd = {{ can_add|tojson }};
+    const lookupCanUpdate = {{ can_update|tojson }};
+    const lookupCanDelete = {{ can_delete|tojson }};
+    const lookupFallbackDefinitions = {{ lookup_definitions|tojson }};
+    const lookupFallbackRows = {{ {
+        'cari_tipi': helpers.cari_tipleri,
+        'iletisim_tipleri': helpers.iletisim_tipleri,
+        'adres_tipleri': helpers.adres_tipleri,
+        'ulkeler': helpers.ulkeler,
+        'dovizler': helpers.dovizler,
+        'odeme_tipleri': helpers.odeme_tipleri,
+        'odeme_sekilleri': helpers.odeme_sekilleri,
+        'personeller': helpers.personeller
+    }|tojson }};
+    const addressTypes = {{ helpers.adres_tipleri|tojson }};
+    const addressTypeMap = Object.fromEntries(addressTypes.map(item => [String(item.adresTipID), item.adresTipAdi]));
+    const syncAddressTypes = rows => {
+        if (!Array.isArray(rows)) return;
+        addressTypes.splice(0, addressTypes.length, ...rows);
+        Object.keys(addressTypeMap).forEach(key => delete addressTypeMap[key]);
+        addressTypes.forEach(item => { addressTypeMap[String(item.adresTipID)] = item.adresTipAdi; });
+    };
+    let currentCariId = null;
+    let currentCariAddresses = [];
+
+    const addressStatus = (message, type = '') => {
+        const element = document.getElementById('cariAddressStatus');
+        if (!element) return;
+        element.textContent = message || '';
+        element.className = 'cari-address-status' + (type ? ' is-' + type : '');
+    };
+    const addressDisplayType = row => row.adresTipAdi || addressTypeMap[String(row.adresTipID)] || 'Adres tipi seçilmedi';
+    const isBillingType = row => addressDisplayType(row) === 'Fatura Adresi' || addressTypeMap[String(row.adresTipID)] === 'Fatura Adresi';
+    const isGeneralBillingRow = row => isBillingType(row) && String(row.adresBaslik || '').trim() === 'Genel Adres';
+    const setBillingCheckboxFromAddresses = rows => {
+        if (generalBillingCheckbox) generalBillingCheckbox.checked = rows.some(isGeneralBillingRow);
+    };
+    const readGeneralAddressValues = () => ({
+        adresDetay: document.getElementById('adres')?.value.trim() || '',
+        il: document.getElementById('il')?.value.trim() || '',
+        pk: document.getElementById('pk')?.value.trim() || ''
+    });
+    const syncGeneralAddressToRows = () => {
+        if (!generalBillingCheckbox?.checked) return;
+        const billingType = addressTypes.find(item => item.adresTipAdi === 'Fatura Adresi');
+        const values = readGeneralAddressValues();
+        if (!billingType) throw new Error('Fatura Adresi tanımı bulunamadı. Önce Adres Tipleri bölümüne Fatura Adresi ekleyin.');
+        if (!values.adresDetay) throw new Error('Fatura adresi olarak kullanmak için Genel Adres alanını doldurun.');
+        let row = currentCariAddresses.find(item => !item.__removed && isGeneralBillingRow(item));
+        if (!row) {
+            row = { __new: true, __editing: false };
+            currentCariAddresses.unshift(row);
+        }
+        Object.assign(row, {
+            cariID: currentCariId,
+            adresTipID: billingType.adresTipID,
+            adresTipAdi: billingType.adresTipAdi,
+            adresBaslik: 'Genel Adres',
+            adresDetay: values.adresDetay,
+            il: values.il || null,
+            pk: values.pk || null,
+            varsayilanMi: 1,
+            __sync: true,
+            __editing: false
+        });
+    };
+    const addressLocation = row => [row.il, row.pk].filter(Boolean).join(' / ') || '-';
+    const createAddressInput = (row, field) => {
+        if (field === 'adresTipID') {
+            const select = document.createElement('select');
+            select.className = 'form-control-pro cari-address-input';
+            select.dataset.addressField = field;
+            select.required = true;
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Seçiniz...';
+            select.appendChild(placeholder);
+            addressTypes.forEach(type => {
+                const option = document.createElement('option');
+                option.value = String(type.adresTipID);
+                option.textContent = type.adresTipAdi;
+                option.selected = String(row.adresTipID ?? '') === option.value;
+                select.appendChild(option);
+            });
+            return select;
+        }
+        if (field === 'varsayilanMi') {
+            const select = document.createElement('select');
+            select.className = 'form-control-pro cari-address-input';
+            select.dataset.addressField = field;
+            [['0', 'Hayır'], ['1', 'Evet']].forEach(([value, label]) => {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = label;
+                option.selected = String(row.varsayilanMi ?? 0) === value;
+                select.appendChild(option);
+            });
+            return select;
+        }
+        const input = field === 'adresDetay' ? document.createElement('textarea') : document.createElement('input');
+        input.className = 'form-control-pro cari-address-input';
+        input.dataset.addressField = field;
+        input.value = row[field] ?? '';
+        input.required = ['adresBaslik', 'adresDetay'].includes(field);
+        input.maxLength = field === 'adresBaslik' ? 100 : field === 'adresDetay' ? 2000 : 60;
+        if (field === 'adresDetay') input.rows = 2;
+        if (field === 'pk') { input.maxLength = 8; input.inputMode = 'numeric'; }
+        return input;
+    };
+
+    const renderAddressTable = () => {
+        const body = document.getElementById('cariAddressBody');
+        const empty = document.getElementById('cariAddressEmpty');
+        if (!body || !empty) return;
+        body.replaceChildren();
+        const visibleRows = currentCariAddresses.filter(row => !row.__removed);
+        empty.hidden = visibleRows.length > 0;
+        visibleRows.forEach(row => {
+            const tr = document.createElement('tr');
+            if (row.__new) tr.classList.add('cari-address-row--new');
+            if (row.__editing) tr.classList.add('cari-address-row--editing');
+            if (row.__editing || row.__new) {
+                [['adresTipID', 'type'], ['adresBaslik', 'title'], ['adresDetay', 'detail'], ['il', 'location'], ['varsayilanMi', 'default']].forEach(([field, cellClass]) => {
+                    const td = document.createElement('td');
+                    td.className = 'cari-address-cell--' + cellClass;
+                    td.appendChild(createAddressInput(row, field));
+                    tr.appendChild(td);
+                });
+            } else {
+                const typeCell = document.createElement('td');
+                typeCell.textContent = addressDisplayType(row);
+                const titleCell = document.createElement('td');
+                titleCell.textContent = row.adresBaslik || '-';
+                const detailCell = document.createElement('td');
+                detailCell.className = 'cari-address-detail';
+                detailCell.textContent = row.adresDetay || '-';
+                const locationCell = document.createElement('td');
+                locationCell.textContent = addressLocation(row);
+                const defaultCell = document.createElement('td');
+                defaultCell.innerHTML = Number(row.varsayilanMi) === 1 ? '<span class="badge badge-success">Varsayılan</span>' : '<span class="badge badge-secondary">Hayır</span>';
+                tr.append(typeCell, titleCell, detailCell, locationCell, defaultCell);
+            }
+            const actions = document.createElement('td');
+            actions.className = 'cari-address-actions';
+            if (lookupWrite) {
+                if (row.__editing || row.__new) {
+                    const canSaveAddress = row.__new ? lookupCanAdd : lookupCanUpdate;
+                    if (canSaveAddress) {
+                        const save = document.createElement('button');
+                        save.type = 'button';
+                        save.className = 'btn btn-sm btn-success lookup-icon-button';
+                        save.title = 'Adresi kaydet';
+                        save.setAttribute('aria-label', 'Adresi kaydet');
+                        save.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i><span class="sr-only">Adresi kaydet</span>';
+                        save.addEventListener('click', () => saveAddressRow(tr, row));
+                        const cancel = document.createElement('button');
+                        cancel.type = 'button';
+                        cancel.className = 'btn btn-sm btn-secondary lookup-icon-button';
+                        cancel.title = 'İptal';
+                        cancel.setAttribute('aria-label', 'İptal');
+                        cancel.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i><span class="sr-only">İptal</span>';
+                        cancel.addEventListener('click', () => cancelAddressEdit(row));
+                        actions.append(save, cancel);
+                    }
+                } else {
+                    if (lookupCanUpdate) {
+                        const edit = document.createElement('button');
+                        edit.type = 'button';
+                        edit.className = 'btn btn-sm btn-primary lookup-icon-button';
+                        edit.title = 'Adresi düzenle';
+                        edit.setAttribute('aria-label', 'Adresi düzenle');
+                        edit.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i><span class="sr-only">Adresi düzenle</span>';
+                        edit.addEventListener('click', () => beginAddressEdit(row));
+                        actions.appendChild(edit);
+                    }
+                    if (lookupCanDelete) {
+                        const remove = document.createElement('button');
+                        remove.type = 'button';
+                        remove.className = 'btn btn-sm btn-danger lookup-icon-button';
+                        remove.title = 'Adresi sil';
+                        remove.setAttribute('aria-label', 'Adresi sil');
+                        remove.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i><span class="sr-only">Adresi sil</span>';
+                        remove.addEventListener('click', () => deleteAddressRow(row));
+                        actions.appendChild(remove);
+                    }
+                }
+            }
+            tr.appendChild(actions);
+            body.appendChild(tr);
+        });
+    };
+
+    async function loadCariAddresses(cariId) {
+        currentCariId = Number(cariId) || null;
+        if (!currentCariId) {
+            currentCariAddresses = [];
+            renderAddressTable();
+            return;
+        }
+        addressStatus('Adresler yükleniyor...');
+        try {
+            const data = await requestJson(api.addresses(currentCariId));
+            if (!data.success) throw new Error(data.error || data.message || 'Cari adresleri alınamadı.');
+            currentCariAddresses = Array.isArray(data.addresses) ? data.addresses : [];
+            setBillingCheckboxFromAddresses(currentCariAddresses);
+            renderAddressTable();
+            addressStatus(currentCariAddresses.length + ' adres listelendi.', 'success');
+        } catch (error) {
+            currentCariAddresses = [];
+            if (generalBillingCheckbox) generalBillingCheckbox.checked = false;
+            renderAddressTable();
+            addressStatus(error.message, 'error');
+        }
+    }
+
+    window.addAddressRow = function () {
+        if (!lookupCanAdd) return;
+        if (currentCariAddresses.some(row => row.__editing || row.__new)) {
+            addressStatus('Önce açık olan adres satırını kaydedin veya iptal edin.', 'error');
+            return;
+        }
+        const row = { cariID: currentCariId, adresTipID: '', adresBaslik: '', adresDetay: '', il: '', ilce: '', pk: '', varsayilanMi: currentCariAddresses.length ? 0 : 1, __new: true, __editing: true };
+        currentCariAddresses.unshift(row);
+        renderAddressTable();
+        document.querySelector('#cariAddressBody tr:first-child [data-address-field]')?.focus();
+        addressStatus('Yeni adres satırını doldurup kaydedin.');
+    };
+
+    function beginAddressEdit(row) {
+        if (!lookupCanUpdate) return;
+        if (currentCariAddresses.some(item => item !== row && (item.__editing || item.__new))) {
+            addressStatus('Önce açık olan adres satırını kaydedin veya iptal edin.', 'error');
+            return;
+        }
+        row.__editing = true;
+        renderAddressTable();
+    }
+
+    function cancelAddressEdit(row) {
+        if (row.__new) currentCariAddresses = currentCariAddresses.filter(item => item !== row);
+        else row.__editing = false;
+        renderAddressTable();
+        addressStatus('Adres değişikliği iptal edildi.');
+    }
+
+    async function saveAddressRow(tr, row) {
+        const inputs = [...tr.querySelectorAll('[data-address-field]')];
+        if (inputs.some(input => !input.checkValidity())) {
+            inputs.find(input => !input.checkValidity())?.reportValidity();
+            return;
+        }
+        if (!currentCariId) {
+            Object.assign(row, Object.fromEntries(inputs.map(input => [input.dataset.addressField, input.value])));
+            row.__new = true;
+            row.__editing = false;
+            renderAddressTable();
+            addressStatus('Adres cari kart kaydından sonra kaydedilecek.', 'success');
+            return;
+        }
+        const payload = Object.fromEntries(inputs.map(input => [input.dataset.addressField, input.value]));
+        payload.cariID = currentCariId;
+        addressStatus('Adres kaydediliyor...');
+        try {
+            const data = await requestJson(row.__new ? api.addAddress : api.updateAddress(row.adresID), { method: row.__new ? 'POST' : 'PUT', headers: jsonHeaders, body: JSON.stringify(payload) });
+            if (!data.success) throw new Error(data.error || data.message || 'Adres kaydedilemedi.');
+            await loadCariAddresses(currentCariId);
+            addressStatus('Adres başarıyla kaydedildi.', 'success');
+        } catch (error) {
+            addressStatus(error.message, 'error');
+        }
+    }
+
+    async function deleteAddressRow(row) {
+        if (!lookupCanDelete) return;
+        if (row.__new) {
+            currentCariAddresses = currentCariAddresses.filter(item => item !== row);
+            renderAddressTable();
+            return;
+        }
+        if (!confirm('“' + (row.adresBaslik || addressDisplayType(row)) + '” adresini silmek istiyor musunuz?')) return;
+        addressStatus('Adres siliniyor...');
+        try {
+            const data = await requestJson(api.deleteAddress(currentCariId, row.adresID), { method: 'DELETE', headers: jsonHeaders });
+            if (!data.success) throw new Error(data.error || data.message || 'Adres silinemedi.');
+            await loadCariAddresses(currentCariId);
+            addressStatus('Adres başarıyla silindi.', 'success');
+        } catch (error) {
+            addressStatus(error.message, 'error');
+        }
+    }
+
+    const cariHistoryModal = document.getElementById('cariHistoryModal');
+    const cariHistoryBody = document.getElementById('cariHistoryBody');
+    const cariHistoryStatus = document.getElementById('cariHistoryStatus');
+    const cariHistoryDetailModal = document.getElementById('cariHistoryDetailModal');
+    const cariHistoryDetailBody = document.getElementById('cariHistoryDetailBody');
+    const cariHistoryDetailMeta = document.getElementById('cariHistoryDetailMeta');
+    const cariHistoryDetailCloseButton = document.getElementById('cariHistoryDetailCloseButton');
+    let cariHistoryDetailTrigger = null;
+    const setCariHistoryStatus = (message, type = '') => {
+        if (!cariHistoryStatus) return;
+        cariHistoryStatus.textContent = message || '';
+        cariHistoryStatus.className = 'lookup-status' + (type ? ' is-' + type : '');
+    };
+    const escapeHistoryHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    // İşlem kodlarının Türkçe karşılığı backend’den gelir; teknik kod ekrana sızmaz.
+    const historyOperationLabel = (value, translatedValue) => String(translatedValue || 'Değişiklik kaydı');
+    const formatHistoryDate = value => {
+        if (!value) return { date: '-', time: '' };
+        const raw = String(value).trim();
+        const parsed = new Date(raw.includes('T') || raw.includes(',') || raw.endsWith('GMT') ? raw : raw.replace(' ', 'T'));
+        if (Number.isNaN(parsed.getTime())) return { date: raw, time: '' };
+        return {
+            date: new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(parsed),
+            time: new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }).format(parsed)
+        };
+    };
+    const snapshotObject = value => {
+        if (!value) return {};
+        try {
+            const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+            return { Değer: parsed };
+        } catch (_) {
+            return { Değer: String(value) };
+        }
+    };
+    const historyFieldLabel = value => {
+        const labels = { cariKod: 'Cari Kodu', firmaAdi: 'Firma Adı', ad: 'Ad', soyad: 'Soyad', adres: 'Adres', il: 'İl', ilce: 'İlçe', vergiDairesi: 'Vergi Dairesi', vergiNo: 'Vergi No', durum: 'Durum', dovizCinsi: 'Döviz', riskLimiti: 'Risk Limiti', aciklama: 'Açıklama' };
+        if (labels[value]) return labels[value];
+        return String(value || 'Alan').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, char => char.toLocaleUpperCase('tr-TR'));
+    };
+    const snapshotValue = value => {
+        if (value === null || value === undefined || value === '') return '-';
+        if (typeof value === 'object') return JSON.stringify(value, null, 2);
+        return String(value);
+    };
+    const renderSnapshotCard = (title, value, tone) => {
+        const card = document.createElement('div');
+        card.className = 'cari-history-snapshot cari-history-snapshot--' + tone;
+        const heading = document.createElement('div');
+        heading.className = 'cari-history-snapshot-title';
+        heading.innerHTML = '<i class="fas ' + (tone === 'before' ? 'fa-arrow-left' : 'fa-arrow-right') + '" aria-hidden="true"></i><span>' + title + '</span>';
+        card.appendChild(heading);
+        const values = snapshotObject(value);
+        const entries = Object.entries(values);
+        if (!entries.length) {
+            const empty = document.createElement('div');
+            empty.className = 'cari-history-snapshot-empty';
+            empty.textContent = 'Değer bulunmuyor';
+            card.appendChild(empty);
+            return card;
+        }
+        const list = document.createElement('dl');
+        list.className = 'cari-history-snapshot-list';
+        entries.forEach(([key, item]) => {
+            const term = document.createElement('dt'); term.textContent = historyFieldLabel(key);
+            const definition = document.createElement('dd'); definition.textContent = snapshotValue(item);
+            list.append(term, definition);
+        });
+        card.appendChild(list);
+        return card;
+    };
+    const closeCariHistoryDetail = () => {
+        if (!cariHistoryDetailModal) return;
+        cariHistoryDetailModal.classList.remove('show');
+        cariHistoryDetailModal.setAttribute('aria-hidden', 'true');
+        cariHistoryDetailBody?.replaceChildren();
+        if (cariHistoryDetailTrigger && typeof cariHistoryDetailTrigger.focus === 'function') cariHistoryDetailTrigger.focus();
+        cariHistoryDetailTrigger = null;
+    };
+    const openCariHistoryDetail = (row, trigger) => {
+        if (!cariHistoryDetailModal || !cariHistoryDetailBody) return;
+        cariHistoryDetailTrigger = trigger || null;
+        const dateParts = formatHistoryDate(row.olusturmaTarihi);
+        document.getElementById('cariHistoryDetailTitle').textContent = historyOperationLabel(row.islemTipi, row.islemEtiketi);
+        if (cariHistoryDetailMeta) cariHistoryDetailMeta.textContent = [dateParts.date, dateParts.time, row.degisiklikNedeni || 'Neden belirtilmedi'].filter(Boolean).join(' · ');
+        cariHistoryDetailBody.replaceChildren();
+        const compare = document.createElement('div');
+        compare.className = 'cari-history-detail-compare';
+        compare.append(renderSnapshotCard('Önceki değerler', row.eskiDegerlerJSON, 'before'), renderSnapshotCard('Yeni değerler', row.yeniDegerlerJSON, 'after'));
+        cariHistoryDetailBody.appendChild(compare);
+        cariHistoryDetailModal.classList.add('show');
+        cariHistoryDetailModal.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => cariHistoryDetailCloseButton?.focus());
+    };
+    cariHistoryDetailCloseButton?.addEventListener('click', closeCariHistoryDetail);
+    document.getElementById('cariHistoryDetailClose')?.addEventListener('click', closeCariHistoryDetail);
+    cariHistoryDetailModal?.addEventListener('click', event => { if (event.target === cariHistoryDetailModal) closeCariHistoryDetail(); });
+
+    const renderCariHistory = rows => {
+        if (!cariHistoryBody) return;
+        cariHistoryBody.replaceChildren();
+        if (!rows.length) {
+            cariHistoryBody.innerHTML = '<div class="cari-history-empty"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><strong>Henüz değişiklik kaydı yok</strong><span>Bu cari kart üzerinde henüz denetim işlemi oluşmamış.</span></div>';
+            return;
+        }
+        const table = document.createElement('table');
+        table.className = 'lookup-table cari-history-table';
+        table.innerHTML = '<thead><tr><th>Tarih</th><th>İşlem</th><th>Neden</th><th>Detay</th></tr></thead>';
+        const tbody = document.createElement('tbody');
+        rows.forEach(row => {
+            const tr = document.createElement('tr');
+            tr.className = 'cari-history-row';
+            const dateParts = formatHistoryDate(row.olusturmaTarihi);
+            const date = document.createElement('td'); date.dataset.label = 'Tarih'; date.innerHTML = '<strong class="cari-history-date">' + escapeHistoryHtml(dateParts.date) + '</strong><small class="cari-history-time">' + escapeHistoryHtml(dateParts.time) + '</small>';
+            const operation = document.createElement('td'); operation.dataset.label = 'İşlem'; operation.innerHTML = '<span class="cari-history-operation">' + escapeHistoryHtml(historyOperationLabel(row.islemTipi, row.islemEtiketi)) + '</span>';
+            const reason = document.createElement('td'); reason.dataset.label = 'Neden'; reason.textContent = row.degisiklikNedeni || 'Belirtilmedi';
+            const detail = document.createElement('td'); detail.dataset.label = 'Detay';
+            const detailButton = document.createElement('button');
+            detailButton.type = 'button';
+            detailButton.className = 'cari-history-detail-button';
+            detailButton.innerHTML = '<i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i><span>Detay</span>';
+            detailButton.addEventListener('click', () => openCariHistoryDetail(row, detailButton));
+            detail.appendChild(detailButton);
+            tr.append(date, operation, reason, detail); tbody.appendChild(tr);
+        });
+        table.appendChild(tbody); cariHistoryBody.appendChild(table);
+    };
+    window.openCariHistoryModal = async function (cariId, cariName = '') {
+        const name = document.getElementById('cariHistoryCari');
+        if (name) name.textContent = cariName || ('Cari #' + cariId);
+        cariHistoryModal.classList.add('show');
+        cariHistoryModal.setAttribute('aria-hidden', 'false');
+        setCariHistoryStatus('Geçmiş yükleniyor...');
+        try {
+            const data = await requestJson(api.history(cariId));
+            if (!data.success) throw new Error(data.error || 'Geçmiş alınamadı.');
+            renderCariHistory(data.history || []);
+            setCariHistoryStatus((data.history || []).length + ' geçmiş kaydı listelendi.', 'success');
+        } catch (error) {
+            renderCariHistory([]);
+            setCariHistoryStatus(error.message, 'error');
+        }
+    };
+    window.closeCariHistoryModal = function () {
+        cariHistoryModal.classList.remove('show');
+        cariHistoryModal.setAttribute('aria-hidden', 'true');
+        if (cariHistoryBody) cariHistoryBody.replaceChildren();
+    };
+    cariHistoryModal?.addEventListener('click', event => { if (event.target === cariHistoryModal) closeCariHistoryModal(); });
+
+    const communicationTypes = {{ helpers.iletisim_tipleri|tojson }};
+    let currentCommunicationCariId = null;
+    let currentCommunicationRows = [];
+    const communicationModal = document.getElementById('communicationModal');
+    const communicationBody = document.getElementById('communicationBody');
+    const communicationEmpty = document.getElementById('communicationEmpty');
+    const communicationSearch = document.getElementById('communicationSearch');
+    const communicationStatusElement = document.getElementById('communicationStatus');
+    const communicationStatus = (message, type = '') => {
+        if (!communicationStatusElement) return;
+        communicationStatusElement.textContent = message || '';
+        communicationStatusElement.className = 'lookup-status' + (type ? ' is-' + type : '');
+    };
+    const communicationEditor = document.getElementById('communicationEditor');
+    const communicationEditorTitle = document.getElementById('communicationEditorTitle');
+    const communicationEditorType = document.getElementById('communicationEditorType');
+    const communicationEditorValue = document.getElementById('communicationEditorValue');
+    const communicationEditorDefault = document.getElementById('communicationEditorDefault');
+    const communicationCount = document.getElementById('communicationCount');
+    let currentCommunicationEditorRow = null;
+    const communicationTypeName = row => row.iletisimTipAdi || communicationTypes.find(item => String(item.iletisimTipID) === String(row.iletisimTipID))?.iletisimAdi || 'İletişim tipi seçilmedi';
+    const communicationMatches = row => {
+        const query = String(communicationSearch?.value || '').toLocaleLowerCase('tr-TR').trim();
+        return !query || [communicationTypeName(row), row.iletisimAciklama].join(' ').toLocaleLowerCase('tr-TR').includes(query);
+    };
+    const createCommunicationInput = (row, field) => {
+        if (field === 'iletisimTipID') {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'lookup-control communication-type-control';
+            const select = document.createElement('select');
+            select.className = 'form-control-pro communication-input';
+            select.dataset.communicationField = field;
+            select.required = true;
+            const placeholder = new Option('Seçiniz...', '');
+            select.appendChild(placeholder);
+            communicationTypes.forEach(type => {
+                const option = new Option(type.iletisimAdi, String(type.iletisimTipID));
+                option.selected = String(row.iletisimTipID ?? '') === option.value;
+                select.appendChild(option);
+            });
+            const manage = document.createElement('button');
+            manage.type = 'button';
+            manage.className = 'lookup-open-button';
+            manage.textContent = '...';
+            manage.title = 'İletişim tiplerini yönet';
+            manage.setAttribute('aria-label', 'İletişim tiplerini yönet');
+            manage.addEventListener('click', () => window.openLookupModal('iletisim_tipleri'));
+            wrapper.append(select, manage);
+            return wrapper;
+        }
+        if (field === 'varsayilanMi') {
+            const select = document.createElement('select');
+            select.className = 'form-control-pro communication-input';
+            select.dataset.communicationField = field;
+            [['0', 'Hayır'], ['1', 'Evet']].forEach(([value, label]) => {
+                const option = new Option(label, value);
+                option.selected = String(row.varsayilanMi ?? 0) === value;
+                select.appendChild(option);
+            });
+            return select;
+        }
+        const input = document.createElement('input');
+        input.className = 'form-control-pro communication-input';
+        input.dataset.communicationField = field;
+        input.value = row[field] ?? '';
+        input.required = true;
+        input.maxLength = 255;
+        return input;
+    };
+    const renderCommunicationTable = () => {
+        if (!communicationBody || !communicationEmpty) return;
+        communicationBody.replaceChildren();
+        const activeRows = currentCommunicationRows.filter(row => !row.__removed);
+        const visibleRows = activeRows.filter(communicationMatches);
+        communicationEmpty.hidden = visibleRows.length > 0;
+        if (communicationCount) communicationCount.textContent = activeRows.length + ' kayıt';
+        visibleRows.forEach(row => {
+            const card = document.createElement('article');
+            card.className = 'communication-card';
+            const typeCell = document.createElement('div');
+            typeCell.className = 'communication-card-cell communication-card-type';
+            typeCell.dataset.label = 'İletişim Tipi';
+            typeCell.textContent = communicationTypeName(row);
+            const valueCell = document.createElement('div');
+            valueCell.className = 'communication-card-cell communication-card-value';
+            valueCell.dataset.label = 'İletişim Açıklaması / Bilgisi';
+            valueCell.textContent = row.iletisimAciklama || '-';
+            const defaultCell = document.createElement('div');
+            defaultCell.className = 'communication-card-cell communication-card-default';
+            defaultCell.dataset.label = 'Türün varsayılanı';
+            defaultCell.innerHTML = Number(row.varsayilanMi) === 1 ? '<span class="badge badge-success">Türün varsayılanı</span>' : '<span class="badge badge-secondary">Hayır</span>';
+            const actions = document.createElement('div');
+            actions.className = 'communication-card-cell communication-actions';
+            actions.dataset.label = 'İşlemler';
+            if (lookupWrite) {
+                if (lookupCanUpdate) {
+                    const edit = document.createElement('button');
+                    edit.type = 'button'; edit.className = 'btn btn-sm btn-primary lookup-icon-button';
+                    edit.title = 'İletişimi düzenle'; edit.setAttribute('aria-label', 'İletişimi düzenle');
+                    edit.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i><span class="sr-only">İletişimi düzenle</span>';
+                    edit.addEventListener('click', () => beginCommunicationEdit(row));
+                    actions.appendChild(edit);
+                }
+                if (lookupCanDelete) {
+                    const remove = document.createElement('button');
+                    remove.type = 'button'; remove.className = 'btn btn-sm btn-danger lookup-icon-button';
+                    remove.title = 'İletişimi sil'; remove.setAttribute('aria-label', 'İletişimi sil');
+                    remove.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i><span class="sr-only">İletişimi sil</span>';
+                    remove.addEventListener('click', () => deleteCommunicationRow(row));
+                    actions.appendChild(remove);
+                }
+            }
+            card.append(typeCell, valueCell, defaultCell, actions);
+            communicationBody.appendChild(card);
+        });
+    };
+    async function loadCommunications(cariId) {
+        currentCommunicationCariId = Number(cariId) || null;
+        communicationStatus('İletişimler yükleniyor...');
+        try {
+            const data = await requestJson(api.communications(currentCommunicationCariId));
+            if (!data.success) throw new Error(data.error || data.message || 'İletişim kayıtları alınamadı.');
+            currentCommunicationRows = Array.isArray(data.communications) ? data.communications : [];
+            renderCommunicationTable();
+            communicationStatus(currentCommunicationRows.length + ' iletişim kaydı listelendi.', 'success');
+        } catch (error) {
+            currentCommunicationRows = [];
+            renderCommunicationTable();
+            communicationStatus(error.message, 'error');
+        }
+    }
+    window.openCommunicationModal = function (cariId, cariName = '') {
+        currentCommunicationCariId = Number(cariId) || null;
+        currentCommunicationRows = [];
+        if (communicationSearch) communicationSearch.value = '';
+        const title = document.getElementById('communicationModalCari');
+        if (title) title.textContent = cariName || (currentCommunicationCariId ? 'Cari #' + currentCommunicationCariId : '');
+        communicationModal.classList.add('show');
+        communicationModal.setAttribute('aria-hidden', 'false');
+        loadCommunications(currentCommunicationCariId);
+    };
+    window.closeCommunicationModal = function () {
+        closeCommunicationEditor();
+        communicationModal.classList.remove('show');
+        communicationModal.setAttribute('aria-hidden', 'true');
+        currentCommunicationCariId = null;
+        currentCommunicationRows = [];
+        renderCommunicationTable();
+    };
+    const fillCommunicationEditor = row => {
+        if (!communicationEditorType || !communicationEditorValue || !communicationEditorDefault) return;
+        communicationEditorType.replaceChildren(new Option('Seçiniz...', ''));
+        communicationTypes.forEach(type => {
+            const option = new Option(type.iletisimAdi, String(type.iletisimTipID));
+            if (row && String(row.iletisimTipID) === option.value) option.selected = true;
+            communicationEditorType.appendChild(option);
+        });
+        communicationEditorValue.value = row?.iletisimAciklama || '';
+        communicationEditorDefault.value = String(row?.varsayilanMi ?? (currentCommunicationRows.length ? 0 : 1));
+    };
+    window.closeCommunicationEditor = function () {
+        if (!communicationEditor) return;
+        communicationEditor.hidden = true;
+        currentCommunicationEditorRow = null;
+        fillCommunicationEditor(null);
+    };
+    window.addCommunicationRow = function () {
+        if (!lookupCanAdd || !currentCommunicationCariId) return;
+        currentCommunicationEditorRow = { cariID: currentCommunicationCariId, iletisimTipID: '', iletisimAciklama: '', varsayilanMi: currentCommunicationRows.length ? 0 : 1, __new: true };
+        if (communicationEditorTitle) communicationEditorTitle.textContent = 'Yeni İletişim';
+        fillCommunicationEditor(currentCommunicationEditorRow);
+        communicationEditor.hidden = false;
+        communicationEditorType?.focus();
+        communicationStatus('Yeni iletişim bilgilerini doldurun.');
+    };
+    function beginCommunicationEdit(row) {
+        if (!lookupCanUpdate) return;
+        currentCommunicationEditorRow = row;
+        if (communicationEditorTitle) communicationEditorTitle.textContent = 'İletişimi Düzenle';
+        fillCommunicationEditor(row);
+        communicationEditor.hidden = false;
+        communicationEditorType?.focus();
+        communicationStatus('İletişim bilgilerini düzenleyip kaydedin.');
+    }
+    window.saveCommunicationEditor = async function () {
+        if (!currentCommunicationEditorRow || !communicationEditorType || !communicationEditorValue || !communicationEditorDefault) return;
+        if (currentCommunicationEditorRow.__new ? !lookupCanAdd : !lookupCanUpdate) { communicationStatus('Bu işlem için yetkiniz yok.', 'error'); return; }
+        if (!communicationEditorType.checkValidity() || !communicationEditorValue.checkValidity()) {
+            if (!communicationEditorType.checkValidity()) communicationEditorType.reportValidity();
+            else communicationEditorValue.reportValidity();
+            return;
+        }
+        const row = currentCommunicationEditorRow;
+        const isNew = Boolean(row.__new);
+        const payload = {
+            cariID: currentCommunicationCariId,
+            iletisimTipID: communicationEditorType.value,
+            iletisimAciklama: communicationEditorValue.value.trim(),
+            varsayilanMi: communicationEditorDefault.value
+        };
+        communicationStatus('İletişim kaydediliyor...');
+        try {
+            const data = await requestJson(isNew ? api.addCommunication : api.updateCommunication(row.iletisimID), { method: isNew ? 'POST' : 'PUT', headers: jsonHeaders, body: JSON.stringify(payload) });
+            if (!data.success) throw new Error(data.error || data.message || 'İletişim kaydedilemedi.');
+            closeCommunicationEditor();
+            await loadCommunications(currentCommunicationCariId);
+            communicationStatus('İletişim başarıyla kaydedildi.', 'success');
+        } catch (error) {
+            communicationStatus(error.message, 'error');
+        }
+    }
+    function saveCommunicationRow() { return saveCommunicationEditor(); }
+    async function deleteCommunicationRow(row) {
+        if (!lookupCanDelete) return;
+        if (row.__new) {
+            currentCommunicationRows = currentCommunicationRows.filter(item => item !== row);
+            renderCommunicationTable();
+            return;
+        }
+        if (!confirm('“' + (row.iletisimAciklama || communicationTypeName(row)) + '” iletişim kaydını silmek istiyor musunuz?')) return;
+        communicationStatus('İletişim siliniyor...');
+        try {
+            const data = await requestJson(api.deleteCommunication(currentCommunicationCariId, row.iletisimID), { method: 'DELETE', headers: jsonHeaders });
+            if (!data.success) throw new Error(data.error || data.message || 'İletişim silinemedi.');
+            if (currentCommunicationEditorRow === row) closeCommunicationEditor();
+            await loadCommunications(currentCommunicationCariId);
+            communicationStatus('İletişim başarıyla silindi.', 'success');
+        } catch (error) {
+            communicationStatus(error.message, 'error');
+        }
+    }
+    communicationSearch?.addEventListener('input', renderCommunicationTable);
+    communicationModal?.addEventListener('click', event => { if (event.target === communicationModal) closeCommunicationModal(); });
+
+    const lookupSelectMap = {
+        cari_tipi: 'cariTipID',
+        ulkeler: 'ulkeID',
+        dovizler: 'dovizCinsi',
+        odeme_tipleri: 'odemeTipID',
+        odeme_sekilleri: 'odemeSekliID',
+        adres_tipleri: null,
+        iletisim_tipleri: null,
+        personeller: 'plasiyerID'
+    };
+    const lookupModal = document.getElementById('lookupModal');
+    const lookupModalTitle = document.getElementById('lookupModalTitle');
+    const lookupTable = document.getElementById('lookupTable');
+    const lookupSearch = document.getElementById('lookupSearch');
+    const lookupEmpty = document.getElementById('lookupEmpty');
+    const lookupStatus = document.getElementById('lookupStatus');
+    let currentLookupKey = null;
+    let currentLookupDefinition = null;
+    let currentLookupRows = [];
+    let lookupLastFocusedElement = null;
+
+    const lookupUrl = (key, rowId = null) => {
+        const url = lookupApiBase.replace('__KEY__', encodeURIComponent(key));
+        return rowId === null ? url : url + '/' + encodeURIComponent(String(rowId));
+    };
+    const setLookupStatus = (message, type = '') => {
+        lookupStatus.textContent = message || '';
+        lookupStatus.className = 'lookup-status' + (type ? ' is-' + type : '');
+    };
+    const lookupTitleMap = {
+        cari_tipi: 'Cari Tipleri',
+        iletisim_tipleri: 'İletişim Tipleri',
+        adres_tipleri: 'Adres Tipleri',
+        ulkeler: 'Ülkeler',
+        dovizler: 'Döviz Tanımları',
+        odeme_tipleri: 'Ödeme Tipleri',
+        odeme_sekilleri: 'Ödeme Şekilleri',
+        personeller: 'Plasiyer / Personeller'
+    };
+    const updateLookupTitle = (definition, key) => {
+        if (lookupModalTitle) lookupModalTitle.textContent = definition?.title || lookupTitleMap[key] || 'Tanım';
+    };
+    const lookupColumn = (key) => (currentLookupDefinition?.columns || []).find(column => column.key === key);
+    const lookupDisplayValue = row => String(row?.[currentLookupDefinition?.display] ?? '').trim();
+    const escapeText = value => String(value ?? '');
+
+    function refreshLookupSelect(key, rows) {
+        const selectId = lookupSelectMap[key];
+        const select = document.getElementById(selectId);
+        if (!select || !Array.isArray(rows)) return;
+        const selectedValue = String(select.value || '');
+        const fragment = document.createDocumentFragment();
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = 'Seçiniz...';
+        fragment.appendChild(placeholder);
+        rows.filter(row => !row.__new).forEach(row => {
+            const option = document.createElement('option');
+            option.value = String(row[currentLookupDefinition?.pk] ?? '');
+            option.textContent = lookupDisplayValue(row);
+            if (option.value === selectedValue) option.selected = true;
+            fragment.appendChild(option);
+        });
+        if (key === 'dovizler' && ![...fragment.children].some(option => option.value === 'TRY')) {
+            const tryOption = document.createElement('option');
+            tryOption.value = 'TRY';
+            tryOption.textContent = 'Türk Lirası (TRY)';
+            if (selectedValue === 'TRY') tryOption.selected = true;
+            fragment.appendChild(tryOption);
+        }
+        select.replaceChildren(fragment);
+        if (selectedValue && [...select.options].some(option => option.value === selectedValue)) select.value = selectedValue;
+    }
+
+    const renderLookupInput = (row, column) => {
+        const value = row[column.key] ?? '';
+        if (column.type === 'boolean') {
+            const select = document.createElement('select');
+            select.className = 'form-control-pro lookup-select';
+            select.dataset.lookupField = column.key;
+            [['1', 'Aktif'], ['0', 'Pasif']].forEach(([optionValue, label]) => {
+                const option = document.createElement('option');
+                option.value = optionValue;
+                option.textContent = label;
+                option.selected = String(value) === optionValue;
+                select.appendChild(option);
+            });
+            return select;
+        }
+        const input = document.createElement('input');
+        input.className = 'form-control-pro lookup-input';
+        input.type = column.type === 'email' ? 'email' : 'text';
+        input.value = escapeText(value);
+        input.maxLength = Number(column.maxlength || 255);
+        input.required = Boolean(column.required);
+        input.dataset.lookupField = column.key;
+        return input;
+    };
+
+    const renderLookupTable = () => {
+        const thead = lookupTable.querySelector('thead');
+        const tbody = lookupTable.querySelector('tbody');
+        thead.replaceChildren();
+        tbody.replaceChildren();
+        if (!currentLookupDefinition) {
+            lookupEmpty.hidden = false;
+            return;
+        }
+        const headerRow = document.createElement('tr');
+        currentLookupDefinition.columns.forEach(column => {
+            const th = document.createElement('th');
+            th.textContent = column.label;
+            headerRow.appendChild(th);
+        });
+        if (lookupWrite) {
+            const th = document.createElement('th');
+            th.textContent = 'İşlemler';
+            th.className = 'lookup-actions';
+            headerRow.appendChild(th);
+        }
+        thead.appendChild(headerRow);
+
+        const query = String(lookupSearch.value || '').toLocaleLowerCase('tr-TR').trim();
+        const visibleRows = currentLookupRows.filter(row => row.__new || !query || currentLookupDefinition.columns.some(column => String(row[column.key] ?? '').toLocaleLowerCase('tr-TR').includes(query)));
+        lookupEmpty.hidden = visibleRows.length > 0;
+        visibleRows.forEach(row => {
+            const tr = document.createElement('tr');
+            if (row.__new) tr.classList.add('lookup-row--new');
+            if (row.__editing) tr.classList.add('lookup-row--editing');
+            currentLookupDefinition.columns.forEach(column => {
+                const td = document.createElement('td');
+                if (row.__editing || row.__new) {
+                    td.appendChild(renderLookupInput(row, column));
+                } else if (column.type === 'boolean') {
+                    td.textContent = Number(row[column.key]) === 1 ? 'Aktif' : 'Pasif';
+                } else {
+                    td.textContent = escapeText(row[column.key]);
+                }
+                tr.appendChild(td);
+            });
+            if (lookupWrite) {
+                const actions = document.createElement('td');
+                actions.className = 'lookup-actions';
+                const actionGroup = document.createElement('span');
+                actionGroup.className = 'lookup-action-group';
+                if (row.__editing || row.__new) {
+                    const save = document.createElement('button');
+                    save.type = 'button';
+                    save.className = 'btn btn-sm btn-success lookup-icon-button';
+                    save.title = 'Kaydet';
+                    save.setAttribute('aria-label', 'Kaydet');
+                    save.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i><span class="sr-only">Kaydet</span>';
+                    save.addEventListener('click', () => saveLookupRow(tr, row));
+                    const cancel = document.createElement('button');
+                    cancel.type = 'button';
+                    cancel.className = 'btn btn-sm btn-secondary lookup-icon-button';
+                    cancel.title = 'İptal';
+                    cancel.setAttribute('aria-label', 'İptal');
+                    cancel.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i><span class="sr-only">İptal</span>';
+                    cancel.addEventListener('click', () => cancelLookupEdit(row));
+                    actionGroup.append(save, cancel);
+                } else {
+                    let edit = null;
+                    let remove = null;
+                    if (lookupCanUpdate) {
+                        edit = document.createElement('button');
+                        edit.type = 'button';
+                        edit.className = 'btn btn-sm btn-primary lookup-icon-button';
+                        edit.title = 'Düzenle';
+                        edit.setAttribute('aria-label', 'Düzenle');
+                        edit.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i><span class="sr-only">Düzenle</span>';
+                        edit.addEventListener('click', () => beginLookupEdit(row));
+                        actionGroup.appendChild(edit);
+                    }
+                    if (lookupCanDelete) {
+                        remove = document.createElement('button');
+                        remove.type = 'button';
+                        remove.className = 'btn btn-sm btn-danger lookup-icon-button';
+                        remove.title = 'Sil';
+                        remove.setAttribute('aria-label', 'Sil');
+                        remove.innerHTML = '<i class="fas fa-trash" aria-hidden="true"></i><span class="sr-only">Sil</span>';
+                        remove.addEventListener('click', () => deleteLookupRow(row));
+                        actionGroup.appendChild(remove);
+                    }
+                }
+                actions.appendChild(actionGroup);
+                tr.appendChild(actions);
+            }
+            tbody.appendChild(tr);
+        });
+    };
+
+    async function loadLookupRows(key) {
+        currentLookupDefinition = lookupFallbackDefinitions[key] || null;
+        updateLookupTitle(currentLookupDefinition, key);
+        currentLookupRows = Array.isArray(lookupFallbackRows[key]) ? lookupFallbackRows[key] : [];
+        renderLookupTable();
+        refreshLookupSelect(key, currentLookupRows);
+        setLookupStatus(currentLookupRows.length + ' kayıt sayfa verilerinden yüklendi.');
+        try {
+            const data = await requestJson(lookupUrl(key));
+            if (!data.success) throw new Error(data.error || data.message || 'Tanım listesi alınamadı.');
+            currentLookupDefinition = data.definition;
+            updateLookupTitle(currentLookupDefinition, key);
+            currentLookupRows = Array.isArray(data.rows) ? data.rows : [];
+            if (key === 'adres_tipleri') syncAddressTypes(currentLookupRows);
+            renderLookupTable();
+            refreshLookupSelect(key, currentLookupRows);
+            setLookupStatus(currentLookupRows.length + ' kayıt listelendi.', 'success');
+        } catch (error) {
+            // GET endpointi eski kurulumda yoksa veya DB geçici olarak kapalıysa
+            // sayfadaki yardımcı veriler korunur; hata ayrıntısı kullanıcıya gösterilir.
+            currentLookupDefinition = lookupFallbackDefinitions[key] || null;
+            updateLookupTitle(currentLookupDefinition, key);
+            currentLookupRows = Array.isArray(lookupFallbackRows[key]) ? lookupFallbackRows[key] : [];
+            if (key === 'adres_tipleri') syncAddressTypes(currentLookupRows);
+            renderLookupTable();
+            refreshLookupSelect(key, currentLookupRows);
+            setLookupStatus(error.message + (currentLookupRows.length ? ' Sayfadaki mevcut tanımlar gösteriliyor.' : ''), 'error');
+        }
+    }
+
+    window.openLookupModal = function (key) {
+        lookupLastFocusedElement = document.activeElement;
+        currentLookupKey = key;
+        lookupSearch.value = '';
+        currentLookupDefinition = lookupFallbackDefinitions[key] || null;
+        updateLookupTitle(currentLookupDefinition, key);
+        currentLookupRows = Array.isArray(lookupFallbackRows[key]) ? lookupFallbackRows[key] : [];
+        renderLookupTable();
+        lookupModal.classList.add('show');
+        lookupModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        loadLookupRows(key);
+        requestAnimationFrame(() => lookupSearch.focus());
+    };
+
+    window.closeLookupModal = function () {
+        lookupModal.classList.remove('show');
+        lookupModal.setAttribute('aria-hidden', 'true');
+        currentLookupKey = null;
+        currentLookupDefinition = null;
+        currentLookupRows = [];
+        document.body.classList.remove('modal-open');
+        if (lookupLastFocusedElement && typeof lookupLastFocusedElement.focus === 'function') lookupLastFocusedElement.focus();
+        lookupLastFocusedElement = null;
+    };
+
+    window.addLookupRow = function () {
+        if (!lookupCanAdd || !currentLookupDefinition) return;
+        if (currentLookupRows.some(row => row.__editing || row.__new)) {
+            setLookupStatus('Önce açık olan satırı kaydedin veya iptal edin.', 'error');
+            return;
+        }
+        const row = { __new: true, __editing: true };
+        currentLookupRows.unshift(row);
+        renderLookupTable();
+        lookupTable.querySelector('tbody tr input, tbody tr select')?.focus();
+        setLookupStatus('Yeni tanım satırını doldurup Kaydet düğmesine basın.');
+    };
+
+    function beginLookupEdit(row) {
+        if (!lookupCanUpdate) return;
+        if (currentLookupRows.some(item => item !== row && (item.__editing || item.__new))) {
+            setLookupStatus('Önce açık olan satırı kaydedin veya iptal edin.', 'error');
+            return;
+        }
+        row.__editing = true;
+        renderLookupTable();
+    }
+
+    function cancelLookupEdit(row) {
+        if (row.__new) currentLookupRows = currentLookupRows.filter(item => item !== row);
+        else row.__editing = false;
+        renderLookupTable();
+        setLookupStatus('Değişiklik iptal edildi.');
+    }
+
+    async function saveLookupRow(tr, row) {
+        const inputs = [...tr.querySelectorAll('[data-lookup-field]')];
+        if (inputs.some(input => !input.checkValidity())) {
+            inputs.find(input => !input.checkValidity())?.reportValidity();
+            return;
+        }
+        const payload = Object.fromEntries(inputs.map(input => [input.dataset.lookupField, input.value]));
+        const rowId = row.__new ? null : row[currentLookupDefinition.pk];
+        setLookupStatus('Tanım kaydediliyor...');
+        try {
+            const data = await requestJson(lookupUrl(currentLookupKey, rowId), {
+                method: row.__new ? 'POST' : 'PUT',
+                headers: jsonHeaders,
+                body: JSON.stringify(payload)
+            });
+            if (!data.success) throw new Error(data.error || data.message || 'Tanım kaydedilemedi.');
+            await loadLookupRows(currentLookupKey);
+            setLookupStatus('Tanım başarıyla kaydedildi.', 'success');
+        } catch (error) {
+            setLookupStatus(error.message, 'error');
+        }
+    }
+
+    async function deleteLookupRow(row) {
+        if (!lookupCanDelete) return;
+        const label = lookupDisplayValue(row) || 'bu tanımı';
+        if (!confirm('“' + label + '” tanımını silmek istiyor musunuz? İlişkili kayıtlar varsa silme işlemi engellenir.')) return;
+        setLookupStatus('Tanım siliniyor...');
+        try {
+            const data = await requestJson(lookupUrl(currentLookupKey, row[currentLookupDefinition.pk]), { method: 'DELETE', headers: jsonHeaders });
+            if (!data.success) throw new Error(data.error || data.message || 'Tanım silinemedi.');
+            await loadLookupRows(currentLookupKey);
+            setLookupStatus('Tanım başarıyla silindi.', 'success');
+        } catch (error) {
+            setLookupStatus(error.message, 'error');
+        }
+    }
+
+    lookupSearch.addEventListener('input', renderLookupTable);
+    lookupModal.addEventListener('click', event => { if (event.target === lookupModal) closeLookupModal(); });
+
+    modal.addEventListener('click', event => { if (event.target === modal) closeCariModal(); });
+    // Escape modalı kapatır; Tab odağı modal içinde tutarak klavye erişimini korur.
+    document.addEventListener('keydown', event => {
+        if (!modal.classList.contains('show')) return;
+        if (event.key === 'Escape') { event.preventDefault(); closeCariModal(); return; }
+        if (event.key !== 'Tab') return;
+        const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]')].filter(el => el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    // Seçili fihrist değeri metin/durum/tip filtreleriyle birlikte uygulanır.
+    let selectedIndex = 'all';
+    document.querySelectorAll('.cari-row').forEach(row => { row.dataset.index = String(row.dataset.index || '').toLocaleUpperCase('tr-TR'); });
+    // Her filtre değişiminde satır görünürlüğünü tek bir noktadan hesaplarız.
+    const applyFilters = () => {
+        const q = document.getElementById('cariSearch').value.toLocaleLowerCase('tr-TR').trim();
+        const status = document.getElementById('cariStatusFilter').value;
+        const type = document.getElementById('cariTypeFilter').value;
+        document.querySelectorAll('.cari-row').forEach(row => {
+            const indexMatch = selectedIndex === 'all' || (selectedIndex === 'digits' ? /^[0-9]/.test(row.dataset.index) : row.dataset.index === selectedIndex);
+            const textMatch = !q || row.dataset.search.toLocaleLowerCase('tr-TR').includes(q);
+            const statusMatch = status === 'all' || row.dataset.status === status;
+            const typeMatch = type === 'all' || row.dataset.type === type;
+            row.style.display = indexMatch && textMatch && statusMatch && typeMatch ? '' : 'none';
+        });
+    };
+    document.querySelectorAll('.cari-index-button').forEach(button => button.addEventListener('click', () => {
+        selectedIndex = button.dataset.index;
+        document.querySelectorAll('.cari-index-button').forEach(item => item.classList.toggle('is-selected', item === button));
+        applyFilters();
+    }));
+    document.getElementById('cariSearch').addEventListener('input', applyFilters);
+    document.getElementById('cariStatusFilter').addEventListener('change', applyFilters);
+    document.getElementById('cariTypeFilter').addEventListener('change', applyFilters);
+    // Legacy /yeni ve /duzenle bağlantıları ana modalı açarak tek form davranışını korur.
+    const initialParams = new URLSearchParams(window.location.search);
+    if (canAdd && initialParams.get('new') === '1') openAddCariModal();
+    const initialEditId = Number(initialParams.get('edit') || 0);
+    if (canUpdate && initialEditId > 0) openEditCariModal(initialEditId);
+})();
+</script>
+{% endblock %}

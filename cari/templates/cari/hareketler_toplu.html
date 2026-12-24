@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% block title %}Cari Bazlı Belge Girişi | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-layer-group{% endblock %}
+{% block page_title %}Cari Bazlı Belge Girişi{% endblock %}
+{% block page_description %}Önce cari kartı ve belge türünü seçin; ardından ilgili evrak formunu açıp kaydete devam edin{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20260825-2') }}">
+{% endblock %}
+{% block content %}
+<div class="cari-hareket-page movement-entry-page" data-bulk-entry data-save-url="{{ url_for('cari.hareketler_save_batch') }}" data-index-url="{{ url_for('cari.hareketler_index') }}" data-tekli-url="{{ url_for('cari.hareketler_tekli') }}" data-csrf="{{ csrf_token() }}">
+    <div class="movement-breadcrumb"><a href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate"></i> Cari Hareketler</a><i class="fas fa-chevron-right"></i><span>Belge bazlı giriş</span></div>
+    <section class="entry-page-header">
+        <div><span class="hareket-eyebrow">Cari odaklı belge akışı</span><h2>Belge bazlı giriş</h2><p>Bu ekran, çoklu satır toplu giriş mantığı değildir. Önce cari kartı seçilir; sonra seçilen cara ait belge tipi açılır ve tek evrak formunda işlem yapılır. Böylece her hareketin ait olduğu cari ve belge net kalır.</p></div>
+        <div class="entry-page-actions"><a class="btn btn-light" href="{{ url_for('cari.hareketler_tekli') }}"><i class="fas fa-file-pen"></i> Tekli Girişe Geç</a><a class="btn btn-secondary" href="{{ url_for('cari.hareketler_index') }}">Listeye Dön</a></div>
+    </section>
+
+    <section class="bulk-control-panel">
+        <div class="bulk-control-heading"><div><span class="hareket-kicker">Belge seçimi</span><h3>Önce cari ve belge tipini seçin</h3></div><span class="bulk-row-count" id="bulkReviewCount">Hazır</span></div>
+        <div class="movement-form-grid movement-form-grid--four">
+            <label class="form-field form-field--wide"><span>Cari <b>*</b></span>
+                <select id="bulkCariID" required>
+                    <option value="">Cari seçiniz...</option>
+                    {% for cari in form_data.cariler %}
+                    <option value="{{ cari.cariID }}" {% if selected_cari_id|string == cari.cariID|string %}selected{% endif %}>{{ cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim or cari.cariKod }} · {{ cari.cariKod }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label class="form-field"><span>Belge Ailesi <b>*</b></span>
+                <select id="bulkBelgeTipi">
+                    <option value="FATURA" {% if selected_belge_tipi == 'FATURA' %}selected{% endif %}>Fatura</option>
+                    <option value="TAHSILAT" {% if selected_belge_tipi == 'TAHSILAT' %}selected{% endif %}>Tahsilat</option>
+                    <option value="TEDIYE" {% if selected_belge_tipi == 'TEDIYE' %}selected{% endif %}>Tediye / Ödeme</option>
+                    <option value="CEK" {% if selected_belge_tipi == 'CEK' %}selected{% endif %}>Çek</option>
+                    <option value="SENET" {% if selected_belge_tipi == 'SENET' %}selected{% endif %}>Senet</option>
+                    <option value="KREDI" {% if selected_belge_tipi == 'KREDI' %}selected{% endif %}>Kredi / Finansman</option>
+                    <option value="DEVIR" {% if selected_belge_tipi == 'DEVIR' %}selected{% endif %}>Devir</option>
+                    <option value="MAHSUP" {% if selected_belge_tipi == 'MAHSUP' %}selected{% endif %}>Mahsup</option>
+                    <option value="DIGER" {% if selected_belge_tipi == 'DIGER' %}selected{% endif %}>Diğer</option>
+                </select>
+            </label>
+            <label class="form-field form-field--wide"><span>Belge Alt Türü <b>*</b></span>
+                <select id="bulkBelgeAltTipi">
+                    {% for item in form_data.belge_alt_tipleri %}
+                    <option value="{{ item.belgeKodu }}" data-family="{{ item.belgeAilesi }}" data-direction="{{ item.varsayilanYonu }}" data-balance="{{ item.bakiyeEtkisi }}" {% if selected_belge_alt_tipi == item.belgeKodu %}selected{% endif %}>{{ item.belgeAdi }}</option>
+                    {% endfor %}
+                </select>
+                <small>Belge alt türü, açılacak evrak formunun detay alanlarını belirler.</small>
+            </label>
+            <label class="form-field"><span>Varsayılan Tarih</span><input id="bulkDefaultDate" type="date"></label>
+        </div>
+        <div class="bulk-action-row">
+            <button type="button" class="btn btn-primary" id="bulkOpenEntryButton"><i class="fas fa-arrow-right-to-bracket"></i> Seçili cari için belge formunu aç</button>
+            <button type="button" class="btn btn-light" id="bulkClearSelection"><i class="fas fa-eraser"></i> Seçimi temizle</button>
+            <span id="bulkFormStatus" class="movement-form-status"></span>
+        </div>
+    </section>
+
+    <section class="bulk-review-panel">
+        <div class="bulk-review-card"><span>Seçili Cari</span><strong id="bulkSelectedCari">Henüz seçilmedi</strong></div>
+        <div class="bulk-review-card"><span>Belge Türü</span><strong id="bulkSelectedBelge">Fatura</strong></div>
+        <div class="bulk-review-card"><span>Giriş Mantığı</span><strong>Tek evrak / tek cari</strong><small>Her kayıt tek belge odaklı işlenir</small></div>
+    </section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20260825-2') }}"></script>{% endblock %}

@@ -1,0 +1,303 @@
+{% extends "layout.html" %}
+{% block title %}Cari Detayı | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-address-card{% endblock %}
+{% block page_title %}Cari Detayı{% endblock %}
+{% block page_description %}Cari kart, vergi, iletişim ve denetim bilgilerini görüntüleyin{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20260821-1') }}">
+{% endblock %}
+
+{% macro tr_money(value) -%}{{ "{:,.2f}".format(value|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}{%- endmacro %}
+
+{% block content %}
+<div class="container-fluid mt-4 cari-detail-container">
+    {% if cari %}
+    <div class="cari-detail-toolbar">
+        <div>
+            <div class="cari-detail-kicker">Cari #{{ cari.cariID }}</div>
+            <h2>{{ cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim or cari.cariKod }}</h2>
+            <p class="cari-detail-subtitle">{{ cari.cariKod }} · {{ cari.cariTipAdi or 'Cari' }}</p>
+        </div>
+        <div class="cari-detail-toolbar-actions">
+            <span class="cari-detail-status {{ 'is-active' if cari.durum else 'is-passive' }}">
+                <i class="fas {{ 'fa-circle-check' if cari.durum else 'fa-circle-pause' }}" aria-hidden="true"></i>
+                {{ 'Aktif' if cari.durum else 'Pasif' }}
+            </span>
+            <a href="{{ url_for('cari.duzenle', cari_id=cari.cariID) }}" class="btn btn-warning"><i class="fas fa-pen" aria-hidden="true"></i> Düzenle</a>
+            <a href="{{ url_for('maildesk.index', cariID=cari.cariID, folder='SENT') }}" class="btn btn-primary"><i class="fas fa-envelope-open-text" aria-hidden="true"></i> Firma Postası</a>
+            <a href="{{ url_for('cari.hareketler_index', cariID=cari.cariID) }}" class="btn btn-success"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Cari Hareketler</a>
+            <a href="{{ url_for('cari.index') }}" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Listeye Dön</a>
+        </div>
+    </div>
+
+    {% for warning in detail_warnings or [] %}
+    <div class="alert alert-warning cari-detail-warning"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ warning }}</div>
+    {% endfor %}
+
+    <section class="cari-detail-summary-grid" aria-label="Cari özet bilgileri">
+        <div class="cari-summary-card"><span class="cari-summary-label">Risk Limiti</span><strong>{{ cari.riskLimiti or 0 }}</strong><small>{{ cari.dovizCinsi or 'TRY' }}</small></div>
+        <div class="cari-summary-card"><span class="cari-summary-label">Vade</span><strong>{{ cari.vadeGunu or 0 }} gün</strong><small>{{ cari.odemeTipAdi or 'Ödeme tipi tanımsız' }}</small></div>
+        <div class="cari-summary-card"><span class="cari-summary-label">Vergi Statüsü</span><strong>{{ cari.vergiStatusu or 'Tanımsız' }}</strong><small>{{ 'Vergi mükellefi' if cari.vergiMukellefiMi else 'Vergi mükellefi değil' }}</small></div>
+        <div class="cari-summary-card"><span class="cari-summary-label">KDV / Tevkifat</span><strong>{{ 'İstisna ' ~ (cari.kdvIstisnaKodu or '') if cari.kdvIstisnaMi else 'KDV standart' }}</strong><small>{{ 'Tevkifat ' ~ (cari.tevkifatKodu or '') if cari.tevkifatMi else 'Tevkifat yok' }}</small></div>
+    </section>
+
+    <section class="cari-detail-panel cari-detail-panel--wide cari-balance-panel" id="bakiye">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Cari finans özeti</span><h3>Bakiye ve Aylık İşlem İcmali</h3><p class="cari-detail-panel-description">Fatura, tahsilat, tediye ve diğer hareketler TL karşılığı üzerinden dönemsel olarak özetlenir.</p></div><a class="btn btn-primary" href="{{ url_for('cari.ekstre', cari_id=cari.cariID) }}"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Standart Ekstreyi Aç</a></div>
+        {% if account_report %}
+        <div class="cari-balance-summary-grid">
+            <div class="cari-balance-card"><span>Toplam Borç</span><strong>{{ tr_money(account_report.summary.toplamBorc) }}</strong><small>{{ cari.dovizCinsi or 'TRY' }} karşılığı</small></div>
+            <div class="cari-balance-card"><span>Toplam Alacak</span><strong>{{ tr_money(account_report.summary.toplamAlacak) }}</strong><small>{{ cari.dovizCinsi or 'TRY' }} karşılığı</small></div>
+            <div class="cari-balance-card cari-balance-card--danger"><span>Borç Bakiyesi</span><strong>{{ tr_money(account_report.summary.borcBakiyesi) }}</strong><small>Firma bize borçlu</small></div>
+            <div class="cari-balance-card cari-balance-card--success"><span>Alacak Bakiyesi</span><strong>{{ tr_money(account_report.summary.alacakBakiyesi) }}</strong><small>Biz firmaya borçluyuz</small></div>
+        </div>
+        <div class="cari-detail-table-wrap cari-monthly-summary-wrap">
+            <table class="cari-detail-table cari-monthly-summary-table">
+                <thead><tr><th>Ay</th><th>Fatura</th><th>Tahsilat</th><th>Tediye</th><th>Çek / Senet</th><th>Kredi</th><th>Diğer</th><th>Net</th></tr></thead>
+                <tbody>
+                {% for month in account_report.monthly %}
+                <tr><td><strong>{{ month.etiket }}</strong><small>{{ month.islemSayisi }} işlem</small></td><td>{{ tr_money(month.fatura) }}</td><td>{{ tr_money(month.tahsilat) }}</td><td>{{ tr_money(month.tediye) }}</td><td>{{ tr_money((month.cek|float) + (month.senet|float)) }}</td><td>{{ tr_money(month.kredi) }}</td><td>{{ tr_money(month.diger) }}</td><td class="{{ 'is-debit' if month.net > 0 else 'is-credit' if month.net < 0 else '' }}">{{ tr_money(month.net) }}</td></tr>
+                {% else %}<tr><td colspan="8" class="cari-detail-empty">Seçilen dönem için hareket bulunmuyor.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="cari-detail-empty cari-balance-empty">Bakiye icmali oluşturulamadı. Cari hareket migration’larının uygulandığını kontrol edin.</div>
+        {% endif %}
+    </section>
+
+    <div class="cari-detail-section-grid">
+        <section class="cari-detail-panel">
+            <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Ana kayıt</span><h3>Kimlik ve Vergi Bilgileri</h3></div><i class="fas fa-id-card" aria-hidden="true"></i></div>
+            <div class="cari-detail-fields">
+                <div><span>Cari Kodu</span><strong>{{ cari.cariKod or '-' }}</strong></div>
+                <div><span>Kayıt Türü</span><strong>{{ 'Şahıs' if cari.sahisMi else 'Firma' }}</strong></div>
+                <div><span>Firma / Kişi</span><strong>{{ cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim or '-' }}</strong></div>
+                <div><span>Ülke</span><strong>{{ cari.ulkeAdi or '-' }}</strong></div>
+                <div><span>Vergi Dairesi</span><strong>{{ cari.vergiDairesi or '-' }}</strong></div>
+                <div><span>Vergi No / TCKN</span><strong>{{ cari.vergiNo or cari.tckn or '-' }}</strong></div>
+                <div><span>e-Fatura</span><strong>{{ 'Evet' if cari.eFaturaMusterisiMi else 'Hayır' }}{% if cari.eFaturaEtiketi %} · {{ cari.eFaturaEtiketi }}{% endif %}</strong></div>
+                <div><span>Son Değişiklik Nedeni</span><strong>{{ cari.sonDegisiklikNedeni or '-' }}</strong></div>
+            </div>
+        </section>
+
+        <section class="cari-detail-panel">
+            <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Ticari varsayılanlar</span><h3>Ödeme ve Ticari Bilgiler</h3></div><i class="fas fa-chart-line" aria-hidden="true"></i></div>
+            <div class="cari-detail-fields">
+                <div><span>Döviz</span><strong>{{ cari.dovizCinsi or 'TRY' }}{% if cari.dovizAdi %} · {{ cari.dovizAdi }}{% endif %}</strong></div>
+                <div><span>Ödeme Tipi</span><strong>{{ cari.odemeTipAdi or '-' }}</strong></div>
+                <div><span>Ödeme Şekli</span><strong>{{ cari.odemeSekliAdi or '-' }}</strong></div>
+                <div><span>Vade Günü</span><strong>{{ cari.vadeGunu or 0 }}</strong></div>
+                <div><span>Plasiyer</span><strong>{{ (cari.plasiyerAd or '') ~ ' ' ~ (cari.plasiyerSoyad or '')|trim or '-' }}</strong></div>
+                <div><span>Risk Limiti</span><strong>{{ cari.riskLimiti or 0 }} {{ cari.dovizCinsi or 'TRY' }}</strong></div>
+                <div><span>KDV İstisnası</span><strong>{{ 'Evet · ' ~ (cari.kdvIstisnaKodu or 'Kod yok') if cari.kdvIstisnaMi else 'Hayır' }}</strong></div>
+                <div><span>Tevkifat</span><strong>{{ 'Evet · ' ~ (cari.tevkifatKodu or 'Kod yok') if cari.tevkifatMi else 'Hayır' }}</strong></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="cari-detail-panel cari-detail-panel--wide" id="adresler">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Çoklu adres yönetimi</span><h3>Adresler</h3></div><span class="cari-detail-count">{{ addresses|length }} kayıt</span></div>
+        <div class="cari-detail-table-wrap">
+            <table class="cari-detail-table">
+                <thead><tr><th>Tip</th><th>Başlık</th><th>Adres</th><th>İl / PK</th><th>Varsayılan</th></tr></thead>
+                <tbody>
+                {% for address in addresses %}
+                <tr><td><span class="cari-detail-tag">{{ address.adresTipAdi or '-' }}</span></td><td>{{ address.adresBaslik or '-' }}</td><td>{{ address.adresDetay or '-' }}</td><td>{{ address.il or '-' }}{% if address.pk %} / {{ address.pk }}{% endif %}</td><td>{% if address.varsayilanMi %}<span class="cari-detail-default"><i class="fas fa-check" aria-hidden="true"></i> Varsayılan</span>{% else %}-{% endif %}</td></tr>
+                {% else %}<tr><td colspan="5" class="cari-detail-empty">Kayıtlı adres bulunmuyor.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-detail-panel cari-detail-panel--wide" id="iletisimler">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Cari iletişimleri</span><h3>İletişim Bilgileri</h3></div><span class="cari-detail-count">{{ communications|length }} kayıt</span></div>
+        <div class="cari-detail-table-wrap">
+            <table class="cari-detail-table">
+                <thead><tr><th>İletişim Tipi</th><th>Bilgi</th><th>Varsayılan</th></tr></thead>
+                <tbody>
+                {% for communication in communications %}
+                <tr><td><span class="cari-detail-tag">{{ communication.iletisimTipAdi or '-' }}</span></td><td>{{ communication.iletisimAciklama or '-' }}</td><td>{% if communication.varsayilanMi %}<span class="cari-detail-default"><i class="fas fa-check" aria-hidden="true"></i> Türün varsayılanı</span>{% else %}-{% endif %}</td></tr>
+                {% else %}<tr><td colspan="3" class="cari-detail-empty">Kayıtlı iletişim bulunmuyor.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-detail-panel cari-detail-panel--wide" id="firma-kontaklari">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Parazit Mail Desk bağlantısı</span><h3>Firma Kontakları</h3></div><span class="cari-detail-count">{{ maildesk_contacts|length }} kanal</span></div>
+        <div class="cari-detail-table-wrap">
+            <table class="cari-detail-table">
+                <thead><tr><th>Yetkili</th><th>Görev / Departman</th><th>Kanal</th><th>İletişim</th><th>Doğrulama</th><th>İşlem</th></tr></thead>
+                <tbody>
+                {% for contact in maildesk_contacts %}
+                <tr>
+                    <td><strong>{{ ((contact.ad or '') ~ ' ' ~ (contact.soyad or ''))|trim or '-' }}</strong><small>{{ contact.firmaAdi or '' }}</small></td>
+                    <td>{{ contact.unvan or contact.yetkiliRolKodu or '-' }}{% if contact.departman %}<small>{{ contact.departman }}</small>{% endif %}</td>
+                    <td><span class="cari-detail-tag">{{ contact.kanalTipi or '-' }}</span>{% if contact.etiket %}<small>{{ contact.etiket }}</small>{% endif %}</td>
+                    <td>{{ contact.kanalDegeri or '-' }}</td>
+                    <td class="cari-verification-cell">{% if not contact.yetkiliIletisimID %}<span class="cari-detail-muted">Kanal yok</span>{% elif contact.dogrulandiMi %}<span class="cari-detail-default"><i class="fas fa-check" aria-hidden="true"></i> Doğrulandı</span>{% if contact.dogrulamaTarihi %}<small>{{ contact.dogrulamaTarihi }}</small>{% endif %}{% else %}<span class="cari-verification-pending"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Bekliyor</span>{% endif %}</td>
+                    <td class="cari-verification-actions">{% if can_write and contact.yetkiliIletisimID %}<button type="button" class="btn btn-sm {% if contact.dogrulandiMi %}btn-light{% else %}btn-success{% endif %} cari-verification-button" data-contact-verification data-channel-id="{{ contact.yetkiliIletisimID }}" data-verified="{{ 1 if contact.dogrulandiMi else 0 }}" data-url="{{ url_for('maildesk.api_verify_contact_channel', channel_id=contact.yetkiliIletisimID) }}">{% if contact.dogrulandiMi %}<i class="fas fa-rotate-left" aria-hidden="true"></i> Kaldır{% else %}<i class="fas fa-check" aria-hidden="true"></i> Doğrula{% endif %}</button><small class="cari-verification-action-status" data-verification-status></small>{% else %}<span class="cari-detail-muted">-</span>{% endif %}</td>
+                </tr>
+                {% else %}<tr><td colspan="6" class="cari-detail-empty">Bu firmaya ait yeni Firma Kontağı bulunmuyor. <a href="{{ url_for('maildesk.index', cariID=cari.cariID) }}">Parazit Mail Desk’te ekleyin.</a></td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-detail-panel cari-detail-panel--wide" id="degisiklik-gecmisi">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Denetim izi</span><h3>Değişiklik Geçmişi</h3></div><span class="cari-detail-count">{{ history|length }} kayıt</span></div>
+        <div class="cari-detail-table-wrap">
+            <table class="cari-detail-table cari-history-detail-table">
+                <thead><tr><th>Tarih</th><th>İşlem</th><th>Kullanıcı</th><th>Neden</th><th>Değerler</th></tr></thead>
+                <tbody>
+                {% for item in history %}
+                <tr><td>{{ item.olusturmaTarihi or '-' }}</td><td><span class="cari-detail-operation">{{ item.islemTipi or '-' }}</span></td><td>{{ item.kullaniciID or '-' }}</td><td>{{ item.degisiklikNedeni or '-' }}</td><td><details><summary>Önceki / yeni</summary><pre>Önceki:
+{{ item.eskiDegerlerJSON or '{}' }}
+
+Yeni:
+{{ item.yeniDegerlerJSON or '{}' }}</pre></details></td></tr>
+                {% else %}<tr><td colspan="5" class="cari-detail-empty">Henüz değişiklik geçmişi bulunmuyor.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="cari-detail-panel cari-detail-panel--wide cari-quality-panel" id="kalite-onay">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Ana veri kalitesi ve workflow</span><h3>Mükerrer Cari / Kredi Limiti</h3></div><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
+        <div class="cari-quality-grid">
+            <div class="cari-quality-card">
+                <div class="cari-quality-card-title"><i class="fas fa-copy" aria-hidden="true"></i><strong>Mükerrer Cari Kontrolü</strong></div>
+                <p>VKN, TCKN ve normalize edilmiş unvan/ad bilgileriyle benzer aktif carileri kontrol edin.</p>
+                <button class="btn btn-secondary" type="button" id="cariDuplicateScanButton"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Mükerrerleri Tara</button>
+                <div class="cari-quality-status" id="cariDuplicateStatus" role="status"></div>
+                <div class="cari-duplicate-results" id="cariDuplicateResults" hidden>
+                    <label for="cariMergeTarget">Birleştirme hedefi</label>
+                    <select class="form-control-pro" id="cariMergeTarget"><option value="">Önce tarama yapın...</option></select>
+                    {% if can_write %}
+                    <label for="cariMergeReason">Birleştirme nedeni</label>
+                    <textarea class="form-control-pro" id="cariMergeReason" rows="2" maxlength="500" placeholder="Örn. Aynı VKN ile açılmış mükerrer kayıt"></textarea>
+                    <button class="btn btn-warning" type="button" id="cariMergeRequestButton"><i class="fas fa-code-merge" aria-hidden="true"></i> Birleştirme Talebi Oluştur</button>
+                    {% else %}<small class="cari-quality-readonly">Birleştirme talebi oluşturmak için yazma yetkisi gerekir.</small>{% endif %}
+                </div>
+            </div>
+            <div class="cari-quality-card">
+                <div class="cari-quality-card-title"><i class="fas fa-money-check-dollar" aria-hidden="true"></i><strong>Kredi Limiti Onay Talebi</strong></div>
+                <p>Risk limiti ve vadeyi doğrudan değiştirmek yerine onaylı talep oluşturun.</p>
+                {% if can_write %}
+                <div class="cari-quality-form-grid">
+                    <div><label for="cariCreditLimit">Talep edilen risk limiti</label><input class="form-control-pro" id="cariCreditLimit" inputmode="decimal" value="{{ cari.riskLimiti or 0 }}"></div>
+                    <div><label for="cariCreditDays">Talep edilen vade günü</label><input class="form-control-pro" id="cariCreditDays" type="number" min="0" max="3650" value="{{ cari.vadeGunu or 0 }}"></div>
+                </div>
+                <label for="cariCreditReason">Onay nedeni</label>
+                <textarea class="form-control-pro" id="cariCreditReason" rows="2" maxlength="500" placeholder="Örn. Sözleşmeli müşteri için limit artışı"></textarea>
+                <button class="btn btn-primary" type="button" id="cariCreditRequestButton"><i class="fas fa-paper-plane" aria-hidden="true"></i> Onay Talebi Gönder</button>
+                {% else %}<small class="cari-quality-readonly">Kredi limiti onay talebi oluşturmak için yazma yetkisi gerekir.</small>{% endif %}
+                <div class="cari-quality-status" id="cariCreditStatus" role="status"></div>
+            </div>
+            {% if can_write %}
+            <div class="cari-quality-card cari-approval-card">
+                <div class="cari-quality-card-title"><i class="fas fa-list-check" aria-hidden="true"></i><strong>Bekleyen Onaylar</strong></div>
+                <p>Birleştirme ve kredi limiti taleplerini kontrol edip onaylayın veya reddedin.</p>
+                <button class="btn btn-secondary" type="button" id="cariPendingWorkflowButton"><i class="fas fa-rotate" aria-hidden="true"></i> Bekleyenleri Getir</button>
+                <div class="cari-quality-status" id="cariPendingWorkflowStatus" role="status"></div>
+                <div class="cari-pending-list" id="cariPendingWorkflowList"></div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="cari-detail-panel cari-detail-panel--wide">
+        <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Notlar</span><h3>Açıklama</h3></div><i class="fas fa-note-sticky" aria-hidden="true"></i></div>
+        <div class="cari-detail-description">{{ cari.aciklama or 'Açıklama girilmemiş.' }}</div>
+    </section>
+
+    <script>
+    (() => {
+        const cariId = {{ cari.cariID|tojson }};
+        const csrfToken = {{ csrf_token()|tojson }};
+        const jsonHeaders = {'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken};
+        const duplicateScanButton = document.getElementById('cariDuplicateScanButton');
+        const duplicateStatus = document.getElementById('cariDuplicateStatus');
+        const duplicateResults = document.getElementById('cariDuplicateResults');
+        const mergeTarget = document.getElementById('cariMergeTarget');
+        const setStatus = (element, message, type) => { if (element) { element.textContent = message || ''; element.className = 'cari-quality-status' + (type ? ' is-' + type : ''); } };
+        const requestJson = async (url, options = {}) => { const response = await fetch(url, options); const data = await response.json(); if (!response.ok || data.success === false) throw new Error(data.error || data.message || 'Sunucu isteği başarısız.'); return data; };
+        document.querySelectorAll('[data-contact-verification]').forEach(button => {
+            button.addEventListener('click', async () => {
+                const currentlyVerified = button.dataset.verified === '1';
+                const nextVerified = !currentlyVerified;
+                const prompt = nextVerified ? 'Bu iletişim kanalını yetkili kullanıcı onayıyla doğrulamak istiyor musunuz?' : 'Bu iletişim kanalının doğrulamasını kaldırmak istiyor musunuz?';
+                if (!window.confirm(prompt)) return;
+                const status = button.parentElement?.querySelector('[data-verification-status]');
+                button.disabled = true;
+                if (status) status.textContent = 'Kaydediliyor...';
+                try {
+                    await requestJson(button.dataset.url, {method: 'POST', headers: jsonHeaders, body: JSON.stringify({verified: nextVerified, reason: nextVerified ? 'Yetkili kullanıcı tarafından doğrulandı' : 'Yetkili kullanıcı doğrulaması kaldırıldı'})});
+                    if (status) status.textContent = 'Güncellendi';
+                    window.location.reload();
+                } catch (error) {
+                    button.disabled = false;
+                    if (status) { status.textContent = error.message; status.classList.add('is-error'); }
+                }
+            });
+        });
+        duplicateScanButton?.addEventListener('click', async () => {
+            duplicateScanButton.disabled = true; setStatus(duplicateStatus, 'Mükerrer adaylar taranıyor...');
+            try {
+                const data = await requestJson(`{{ url_for('cari.index') }}api/${cariId}/duplicates`);
+                const candidates = data.candidates || [];
+                mergeTarget.replaceChildren();
+                if (!candidates.length) {
+                    const option = document.createElement('option'); option.value = ''; option.textContent = 'Benzer aktif cari bulunamadı'; mergeTarget.appendChild(option); if (duplicateResults) duplicateResults.hidden = true;
+                    setStatus(duplicateStatus, 'Benzer aktif cari bulunamadı.', 'success'); return;
+                }
+                const first = document.createElement('option'); first.value = ''; first.textContent = 'Hedef cari seçin...'; mergeTarget.appendChild(first);
+                candidates.forEach(candidate => { const option = document.createElement('option'); option.value = candidate.cariID; option.textContent = `${candidate.displayName} · ${candidate.cariKod || 'Kodsuz'}${candidate.vergiNo ? ' · VKN ' + candidate.vergiNo : ''}`; mergeTarget.appendChild(option); });
+                if (duplicateResults) duplicateResults.hidden = false;
+                setStatus(duplicateStatus, candidates.length + ' mükerrer adayı bulundu.', 'warning');
+            } catch (error) { setStatus(duplicateStatus, error.message, 'error'); }
+            finally { duplicateScanButton.disabled = false; }
+        });
+        document.getElementById('cariMergeRequestButton')?.addEventListener('click', async () => {
+            const target = mergeTarget?.value; const reason = document.getElementById('cariMergeReason')?.value.trim();
+            if (!target || !reason) { setStatus(duplicateStatus, 'Hedef cari ve birleştirme nedeni zorunludur.', 'error'); return; }
+            try { await requestJson('{{ url_for("cari.api_create_cari_merge_request") }}', {method:'POST', headers:jsonHeaders, body:JSON.stringify({kaynakCariID:cariId, hedefCariID:Number(target), talepNedeni:reason})}); setStatus(duplicateStatus, 'Birleştirme talebi oluşturuldu; yönetici onayı bekleniyor.', 'success'); }
+            catch (error) { setStatus(duplicateStatus, error.message, 'error'); }
+        });
+        document.getElementById('cariCreditRequestButton')?.addEventListener('click', async () => {
+            const limit = document.getElementById('cariCreditLimit')?.value.trim(); const days = document.getElementById('cariCreditDays')?.value; const reason = document.getElementById('cariCreditReason')?.value.trim();
+            if (!limit || !days || !reason) { setStatus(document.getElementById('cariCreditStatus'), 'Limit, vade ve onay nedeni zorunludur.', 'error'); return; }
+            try { await requestJson('{{ url_for("cari.api_create_cari_credit_request") }}', {method:'POST', headers:jsonHeaders, body:JSON.stringify({cariID:cariId, talepRiskLimiti:limit, talepVadeGunu:Number(days), talepNedeni:reason})}); setStatus(document.getElementById('cariCreditStatus'), 'Kredi limiti onay talebi oluşturuldu.', 'success'); }
+            catch (error) { setStatus(document.getElementById('cariCreditStatus'), error.message, 'error'); }
+        });
+        const pendingButton = document.getElementById('cariPendingWorkflowButton');
+        const pendingStatus = document.getElementById('cariPendingWorkflowStatus');
+        const pendingList = document.getElementById('cariPendingWorkflowList');
+        const renderPending = data => {
+            if (!pendingList) return;
+            pendingList.replaceChildren();
+            const rows = [...(data.mergeRequests || []), ...(data.creditRequests || [])];
+            if (!rows.length) { pendingList.innerHTML = '<div class="cari-pending-empty">Bekleyen onay bulunmuyor.</div>'; return; }
+            rows.forEach(row => {
+                const item = document.createElement('div'); item.className = 'cari-pending-item';
+                const title = row.islemTipi === 'MERGE' ? `Birleştirme: ${row.kaynakCariKod || row.cariID} → ${row.hedefCariKod || row.hedefCariID}` : `Kredi limiti: ${row.cariKod || row.cariID}`;
+                const detail = row.islemTipi === 'MERGE' ? row.talepNedeni : `${row.talepRiskLimiti || '-'} / ${row.talepVadeGunu || 0} gün · ${row.talepNedeni || ''}`;
+                const titleElement = document.createElement('strong');
+                titleElement.textContent = title;
+                const detailElement = document.createElement('span');
+                detailElement.textContent = detail || '';
+                item.append(titleElement, detailElement);
+                const actions = document.createElement('div'); actions.className = 'cari-pending-actions';
+                ['ONAYLA', 'REDDET'].forEach(decision => { const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn-sm ' + (decision === 'ONAYLA' ? 'btn-success' : 'btn-danger'); button.textContent = decision === 'ONAYLA' ? 'Onayla' : 'Reddet'; button.addEventListener('click', async () => { try { const url = row.islemTipi === 'MERGE' ? `/cari/api/merge-requests/${row.talepID}/decision` : `/cari/api/credit-requests/${row.talepID}/decision`; await requestJson(url, {method:'POST', headers:jsonHeaders, body:JSON.stringify({karar:decision})}); setStatus(pendingStatus, 'Karar kaydedildi.', 'success'); pendingButton.click(); } catch (error) { setStatus(pendingStatus, error.message, 'error'); } }); actions.appendChild(button); });
+                item.appendChild(actions); pendingList.appendChild(item);
+            });
+        };
+        pendingButton?.addEventListener('click', async () => { pendingButton.disabled = true; setStatus(pendingStatus, 'Bekleyen talepler yükleniyor...'); try { renderPending(await requestJson('{{ url_for("cari.api_get_pending_cari_workflow") }}')); setStatus(pendingStatus, 'Bekleyen talepler listelendi.', 'success'); } catch (error) { setStatus(pendingStatus, error.message, 'error'); } finally { pendingButton.disabled = false; } });
+    })();
+    </script>
+    {% else %}
+    <div class="alert alert-warning">Cari kart bulunamadı.</div>
+    {% endif %}
+</div>
+{% endblock %}

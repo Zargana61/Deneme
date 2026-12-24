@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+
+{% block title %}Yeni Cari Kart | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-address-card{% endblock %}
+{% block page_title %}Yeni Cari Kart{% endblock %}
+{% block page_description %}Yeni cari kartı ana cari listesi üzerinden oluşturun{% endblock %}
+
+{% block extra_css %}
+<!-- Eski URL artık ana modal akışına yönlendirilir; görünüm CSS’i cariindex.css içindedir. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css') }}">
+{% endblock %}
+
+{% block content %}
+<!--
+    Bu şablon geriye dönük doğrudan render edilirse eski ve farklı bir form üretmez.
+    Normal akış cari/routes.py tarafından /cari/?new=1 adresine yönlendirilir.
+-->
+<div class="empty-state" role="status">
+    <i class="fas fa-address-card empty-state-icon" aria-hidden="true"></i>
+    <p>Yeni cari kart oluşturma ekranı ana cari listesinde açılır.</p>
+    <a class="btn btn-primary" href="{{ url_for('cari.index') }}">Cari Listeye Dön</a>
+</div>
+{% endblock %}

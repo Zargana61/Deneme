@@ -1,0 +1,1231 @@
+/*
+ * cariduzenle.css
+ * -----------------------------------------------------------------------------
+ * Cari Kartı Düzenle modalının sayfa-özel görünüm kurallarıdır.
+ * Ortak modal, buton ve form kontrol kuralları erp-modules.css tarafından sağlanır.
+ * Bu dosya yalnızca cari editörünün iki kolonlu çalışma alanını, bölüm menüsünü
+ * ve cari formuna özgü alan ölçülerini yönetir.
+ */
+
+/* Modalı masaüstünde sol bölüm menüsü + sağ çalışma alanı olarak böler. */
+.modal-wide .modal-content {
+    width: min(1180px, calc(100vw - 36px));
+    max-width: 1180px;
+    max-height: calc(100vh - 36px);
+    overflow: hidden;
+    padding: 0;
+}
+
+.cari-editor {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    min-height: 0;
+}
+
+/* Sol bölüm menüsü: veri girilen bölümler JavaScript ile .is-filled alır. */
+.cari-editor-nav {
+    background: #f5f7fa;
+    border-right: 1px solid #e6eaef;
+    padding: 22px 14px;
+}
+
+.cari-editor-nav-title {
+    padding: 0 12px 12px;
+    color: #6b7785;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.cari-editor-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #52606d;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.cari-editor-nav-item i {
+    width: 16px;
+    color: #82909d;
+    text-align: center;
+}
+
+.cari-editor-nav-item.active {
+    background: #e6f0fb;
+    color: #1e5e9d;
+    font-weight: 700;
+}
+
+.cari-editor-nav-item.active i { color: #1e5e9d; }
+
+.cari-editor-nav-item.is-filled {
+    background: #e9f8ef;
+    color: #247747;
+    font-weight: 700;
+}
+
+.cari-editor-nav-item.is-filled i { color: #2d9b5d; }
+
+.cari-editor-nav-item.is-filled::after {
+    content: '✓';
+    margin-left: auto;
+    color: #2d9b5d;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.cari-editor-nav-item.is-filled.active { box-shadow: inset 3px 0 0 #2d9b5d; }
+
+/* Sağ form alanı kendi içinde kayar; modal başlığı ve alt butonlar sabit kalır. */
+.cari-editor-main {
+    min-width: 0;
+    overflow-y: auto;
+    max-height: calc(100vh - 128px);
+    background: #f9fafb;
+}
+
+.cari-editor-main .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 18px 24px;
+    background: #fff;
+    border-bottom: 1px solid #e8edf2;
+}
+
+.cari-editor-main .modal-header h3 {
+    margin: 0;
+    color: #263644;
+    font-size: 18px;
+}
+
+.cari-editor-main .modal-header p {
+    margin: 4px 0 0;
+    color: #7a8793;
+    font-size: 12px;
+}
+
+.cari-form-body { padding: 20px 24px 8px; }
+
+.cari-section {
+    margin-bottom: 16px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e4e9ee;
+    border-radius: 9px;
+    box-shadow: 0 2px 7px rgba(34, 50, 66, .04);
+}
+
+.cari-section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 15px;
+    padding-bottom: 11px;
+    color: #2b5d86;
+    border-bottom: 1px solid #edf0f2;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.cari-section-title--with-action { justify-content: space-between; }
+.cari-section-title__label { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.cari-section-title i { width: 17px; color: #4e8abc; text-align: center; }
+
+/* Adres başlığındaki harita düğmesinin sabit ölçüsü. */
+.address-map-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 30px;
+    border: 1px solid #cfe2f1;
+    border-radius: 6px;
+    background: #eef7fd;
+    color: #2876a8;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.address-map-button:hover {
+    background: #dceffc;
+    border-color: #9fcbe5;
+    color: #1c5d86;
+}
+
+.company-name-field { grid-column: span 2; }
+
+/* Aktif/Pasif seçim kutusu etiketlerin okunacağı kadar kompakt tutulur. */
+.status-compact {
+    width: 8.5ch !important;
+    min-width: 8.5ch !important;
+    max-width: 8.5ch !important;
+    padding-right: 4px !important;
+    padding-left: 4px !important;
+}
+
+.risk-limit-input { font-variant-numeric: tabular-nums; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px 15px;
+}
+
+.address-location-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.form-grid .full { grid-column: 1 / -1; }
+.form-group { min-width: 0; }
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+    color: #455463;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.required-mark { color: #c43c3c; }
+.conditional-field.is-hidden { display: none; }
+.field-help { display: block; margin-top: 5px; color: #8b97a3; font-size: 11px; line-height: 1.35; }
+
+.record-type-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    grid-column: 1 / -1;
+    padding: 9px 11px;
+    background: #f2f7fb;
+    border: 1px solid #dbeaf5;
+    border-radius: 6px;
+    color: #52718a;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.record-type-note i { margin-top: 2px; }
+
+.cari-editor-main .modal-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px;
+    background: #fff;
+    border-top: 1px solid #e8edf2;
+}
+
+#cariSaveButton:disabled { cursor: wait; opacity: .7; }
+
+/* Modal altındaki İptal düğmesi için isimli sınıf; inline style kullanılmaz. */
+.cari-cancel-button { background: #95a5a6; color: #fff; }
+
+/* Form gönderilirken gösterilen yükleniyor katmanı ve ileti kutusu. */
+.cari-loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .4);
+}
+
+.cari-loading-dialog {
+    padding: 25px 32px;
+    background: #fff;
+    border-radius: 8px;
+}
+
+/* Editör, küçük ekranda sol menüyü gizleyip formu tek kolona taşır. */
+@media (max-width: 1000px) {
+    .cari-editor { grid-template-columns: 1fr; }
+    .cari-editor-nav { display: none; }
+    .cari-editor-main { max-height: calc(100vh - 36px); }
+}
+
+@media (max-width: 760px) {
+    .form-grid,
+    .address-location-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .company-name-field { grid-column: 1 / -1; }
+    .cari-form-body { padding: 14px; }
+    .cari-editor-main .modal-header,
+    .cari-editor-main .modal-footer { padding-right: 14px; padding-left: 14px; }
+}
+
+@media (max-width: 600px) {
+    .form-grid,
+    .address-location-grid { grid-template-columns: 1fr; }
+    .form-grid .full,
+    .company-name-field { grid-column: auto; }
+}
+
+
+/* İlişkili tanım alanlarında seçim kutusu + nokta yönetim düğmesi. */
+.lookup-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 34px;
+    gap: 6px;
+    align-items: center;
+}
+
+.lookup-open-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #b8d1e5;
+    border-radius: 6px;
+    background: #edf6fc;
+    color: #25658e;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.lookup-open-button:hover,
+.lookup-open-button:focus-visible {
+    border-color: #6fa7ca;
+    background: #dceefa;
+    color: #174b6c;
+    outline: none;
+}
+
+.lookup-modal { z-index: 2100; }
+.lookup-modal-content {
+    width: min(1180px, calc(100vw - 24px));
+    max-width: 1180px;
+    max-height: calc(100vh - 24px);
+    padding: 0;
+    overflow: hidden;
+}
+.lookup-modal-header { margin: 0; padding: 18px 24px 14px; }
+.lookup-modal-header h3 { margin: 0; color: #263644; font-size: 18px; }
+.lookup-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    background: #f7f9fb;
+    border-bottom: 1px solid #e5eaf0;
+}
+.lookup-toolbar .form-control-pro { flex: 1 1 420px; max-width: 620px; }
+.lookup-toolbar .btn { margin-left: auto; }
+.lookup-add-button { width: 40px; height: 40px; padding: 0 !important; }
+.lookup-table-wrap { max-height: calc(100vh - 210px); overflow-x: hidden; overflow-y: auto; padding: 0 24px; }
+.lookup-table { width: 100%; min-width: 0; table-layout: fixed; margin: 0; border-collapse: collapse; }
+.lookup-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 12px 10px;
+    background: #edf2f6;
+    border-bottom: 2px solid #d8e0e7;
+    color: #435464;
+    font-size: 12px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.lookup-table td { padding: 9px 10px; border-bottom: 1px solid #e9edf1; vertical-align: middle; overflow-wrap: anywhere; }
+.lookup-table tr:hover td { background: #fbfdff; }
+.lookup-table th.lookup-actions,
+.lookup-table td.lookup-actions {
+    width: 82px;
+    min-width: 82px;
+    max-width: 82px;
+    padding-right: 5px;
+    padding-left: 5px;
+    text-align: center;
+    white-space: nowrap;
+}
+.lookup-table .lookup-actions { display: table-cell; }
+.lookup-action-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    max-width: 100%;
+    white-space: nowrap;
+}
+.lookup-table .lookup-actions .btn {
+    min-height: 28px;
+    padding: 3px;
+}
+.lookup-table .lookup-icon-button {
+    flex: 0 0 28px;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+}
+.lookup-table .lookup-actions .lookup-icon-button + .lookup-icon-button { margin-left: 0; }
+.lookup-table .lookup-input { width: 100%; min-width: 0; height: 34px; padding: 7px 9px; }
+.lookup-table .lookup-select { width: 100%; min-width: 0; height: 34px; padding: 5px 8px; }
+.lookup-empty { padding: 34px 15px; color: #7a8793; text-align: center; }
+.lookup-modal-footer { align-items: center; margin: 0; padding: 13px 24px; }
+.lookup-status { margin-right: auto; color: #6e7c88; font-size: 12px; }
+.lookup-status.is-error { color: #b73535; font-weight: 700; }
+.lookup-status.is-success { color: #247747; font-weight: 700; }
+.lookup-row--new td { background: #f2f9ff; }
+.lookup-row--editing td { background: #fffaf0; }
+.lookup-row-error td { color: #b73535; }
+
+@media (max-width: 760px) {
+    .lookup-toolbar { align-items: stretch; flex-direction: row; padding: 10px 14px; }
+    .lookup-toolbar .form-control-pro { max-width: none; }
+    .lookup-toolbar .btn { margin-left: 0; flex: 0 0 40px; }
+    .lookup-table-wrap { padding: 0 10px; }
+    .lookup-table th, .lookup-table td { padding: 7px 5px; font-size: 11px; }
+    .lookup-table th.lookup-actions,
+    .lookup-table td.lookup-actions {
+        width: 66px;
+        min-width: 66px;
+        max-width: 66px;
+        padding-right: 3px;
+        padding-left: 3px;
+    }
+    .lookup-action-group { gap: 2px; }
+    .lookup-table .lookup-icon-button {
+        flex-basis: 26px;
+        width: 26px;
+        min-width: 26px;
+        height: 27px;
+        font-size: 11px;
+    }
+    .lookup-modal-header, .lookup-modal-footer { padding-right: 14px; padding-left: 14px; }
+}
+
+
+/* İkon butonlarında tooltip title korunur; metin ekran okuyucular için erişilebilir kalır. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* Cari kartın adres tipi bazlı çoklu adres editörü. */
+.cari-address-editor {
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px solid #e1e8ee;
+    border-radius: 8px;
+    background: #fbfcfd;
+}
+.cari-address-editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.cari-address-editor-header strong {
+    display: block;
+    color: #2b5d86;
+    font-size: 13px;
+}
+.cari-address-editor-header span {
+    display: block;
+    margin-top: 3px;
+    color: #7b8995;
+    font-size: 11px;
+}
+.cari-address-table-wrap {
+    overflow-x: hidden;
+    overflow-y: visible;
+}
+.cari-address-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.cari-address-table th {
+    padding: 9px 7px;
+    background: #edf2f6;
+    border-bottom: 2px solid #d8e0e7;
+    color: #435464;
+    font-size: 11px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.cari-address-table td {
+    padding: 8px 7px;
+    border-bottom: 1px solid #e7edf1;
+    color: #4d5c68;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.cari-address-table th:nth-child(1) { width: 16%; }
+.cari-address-table th:nth-child(2) { width: 15%; }
+.cari-address-table th:nth-child(3) { width: 27%; }
+.cari-address-table th:nth-child(4) { width: 15%; }
+.cari-address-table th:nth-child(5) { width: 12%; }
+.cari-address-table th:nth-child(6) { width: 15%; }
+.cari-address-detail {
+    white-space: pre-line;
+    line-height: 1.35;
+}
+.cari-address-input {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 6px 7px !important;
+    font-size: 12px !important;
+}
+textarea.cari-address-input {
+    height: auto;
+    min-height: 58px;
+    resize: vertical;
+}
+.cari-address-actions {
+    width: 15%;
+    white-space: nowrap;
+    text-align: right;
+}
+.cari-address-actions .lookup-icon-button + .lookup-icon-button {
+    margin-left: 8px;
+}
+.cari-address-row--new td { background: #f2f9ff; }
+.cari-address-row--editing td { background: #fffaf0; }
+.cari-address-empty {
+    padding: 18px 10px;
+    color: #7a8793;
+    font-size: 12px;
+    text-align: center;
+}
+.cari-address-status {
+    display: block;
+    min-height: 17px;
+    margin-top: 8px;
+    color: #6e7c88;
+    font-size: 11px;
+}
+.cari-address-status.is-error { color: #b73535; font-weight: 700; }
+.cari-address-status.is-success { color: #247747; font-weight: 700; }
+
+@media (max-width: 760px) {
+    .cari-address-editor { padding: 10px; }
+    .cari-address-editor-header { align-items: flex-start; }
+    .cari-address-table th,
+    .cari-address-table td { padding: 6px 4px; font-size: 10px; }
+    .cari-address-input { padding: 5px 4px !important; font-size: 10px !important; }
+    .cari-address-table th:nth-child(1) { width: 17%; }
+    .cari-address-table th:nth-child(2) { width: 14%; }
+    .cari-address-table th:nth-child(3) { width: 25%; }
+    .cari-address-table th:nth-child(4) { width: 14%; }
+    .cari-address-table th:nth-child(5) { width: 14%; }
+    .cari-address-table th:nth-child(6) { width: 16%; }
+    .cari-address-actions .lookup-icon-button + .lookup-icon-button { margin-left: 5px; }
+}
+
+
+.cari-address-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+
+.cari-address-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.cari-address-label-row > label:first-child { margin-bottom: 0; }
+.cari-billing-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: #2b5d86;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.cari-billing-check input {
+    width: 15px;
+    height: 15px;
+    accent-color: #2d86c5;
+}
+.cari-billing-hint {
+    display: block;
+    margin-top: 5px;
+    color: #7b8995;
+    font-size: 11px;
+}
+@media (max-width: 760px) {
+    .cari-address-label-row { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .cari-billing-check { white-space: normal; }
+}
+
+
+.communication-modal-content {
+    width: min(980px, 96vw);
+    max-width: 980px;
+    min-height: 420px;
+    max-height: 90vh;
+}
+.communication-modal .lookup-table-wrap {
+    max-height: calc(90vh - 245px);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.communication-modal-cari {
+    display: block;
+    margin-top: 3px;
+    color: #7b8995;
+    font-size: 11px;
+}
+.communication-table-wrap { overflow-x: hidden; }
+.communication-table { table-layout: fixed; }
+.communication-table th:nth-child(1) { width: 25%; }
+.communication-table th:nth-child(2) { width: 43%; }
+.communication-table th:nth-child(3) { width: 14%; }
+.communication-table th:nth-child(4) { width: 18%; }
+.communication-table td { overflow-wrap: anywhere; }
+.communication-input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+}
+.communication-value-cell { word-break: break-word; }
+.communication-default-cell { text-align: center; }
+.communication-table td { min-height: 48px; }
+.communication-row--editing td { background: #fffaf0; }
+.communication-actions {
+    white-space: nowrap;
+    text-align: right;
+}
+.communication-actions .lookup-icon-button + .lookup-icon-button { margin-left: 9px; }
+@media (max-width: 760px) {
+    .communication-table th,
+    .communication-table td { padding: 6px 4px; font-size: 10px; }
+    .communication-input { padding: 7px 5px !important; font-size: 11px !important; height: 38px; }
+    .communication-actions .lookup-icon-button + .lookup-icon-button { margin-left: 5px; }
+}
+
+
+.communication-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+.communication-type-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+.communication-type-control .communication-input {
+    flex: 1 1 auto;
+    width: auto;
+}
+.communication-type-control .lookup-open-button {
+    flex: 0 0 42px;
+    height: 42px;
+}
+@media (max-width: 760px) {
+    .communication-type-control { gap: 4px; }
+    .communication-type-control .lookup-open-button { flex-basis: 34px; height: 38px; }
+}
+
+
+.communication-list-wrap {
+    width: 100%;
+    padding: 0 18px 8px;
+}
+.communication-list-head,
+.communication-card {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.15fr) minmax(280px, 2.2fr) minmax(110px, .8fr) minmax(150px, 1fr);
+    gap: 16px;
+    align-items: center;
+}
+.communication-list-head {
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid #d9e4eb;
+    border-radius: 8px 8px 0 0;
+    background: #edf5f8;
+    color: #435464;
+    font-size: 12px;
+    font-weight: 700;
+}
+.communication-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(90vh - 285px);
+    overflow-y: auto;
+    padding: 10px 2px;
+}
+.communication-card {
+    min-height: 76px;
+    padding: 14px 16px;
+    border: 1px solid #dce6ec;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(40, 64, 80, .06);
+}
+.communication-card--editing {
+    border-color: #b8d9ea;
+    background: #fffaf0;
+    box-shadow: 0 2px 10px rgba(65, 111, 138, .13);
+}
+.communication-card-cell {
+    min-width: 0;
+    color: #405360;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.communication-card-cell[data-label]::before { display: none; }
+.communication-card-type { font-weight: 700; color: #2b5d86; }
+.communication-card-value { line-height: 1.45; white-space: pre-line; }
+.communication-card-default { text-align: center; }
+.communication-card .communication-input { min-height: 44px; }
+.communication-card .communication-type-control .communication-input { min-height: 44px; }
+.communication-card .communication-type-control .lookup-open-button { height: 44px; }
+.communication-card .communication-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 44px;
+}
+.communication-card .communication-actions .lookup-icon-button + .lookup-icon-button { margin-left: 0; }
+.communication-card-list .lookup-empty { margin: 12px 0; }
+
+/* İletişim açıkken tanım modalı her zaman onun üzerinde görünür. */
+#communicationModal { z-index: 1040 !important; }
+#lookupModal { z-index: 1120 !important; }
+#lookupModal .lookup-modal-content { position: relative; z-index: 1121; }
+
+@media (max-width: 900px) {
+    .communication-list-head,
+    .communication-card {
+        grid-template-columns: minmax(150px, 1fr) minmax(220px, 1.5fr) minmax(90px, .7fr) minmax(130px, .9fr);
+        gap: 10px;
+    }
+    .communication-list-wrap { padding-left: 8px; padding-right: 8px; }
+    .communication-list-head,
+    .communication-card { padding-left: 10px; padding-right: 10px; }
+}
+@media (max-width: 680px) {
+    .communication-list-head { display: none; }
+    .communication-card {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        padding: 14px;
+    }
+    .communication-card-cell[data-label]::before {
+        display: block;
+        margin-bottom: 5px;
+        color: #72818d;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .communication-card-cell[data-label]::before { content: attr(data-label); }
+    .communication-card-type,
+    .communication-card-value { grid-column: 1 / -1; }
+    .communication-card-default { text-align: left; }
+    .communication-card .communication-actions { justify-content: flex-end; }
+}
+
+
+/* İletişim ekranı: yatay tablo yerine her ölçekte okunabilir dikey form kartı. */
+#communicationModal {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+#communicationModal .communication-modal-content {
+    width: calc(100vw - 24px);
+    max-width: 760px;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+#communicationModal .communication-list-wrap {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 14px 10px;
+    overflow-x: hidden;
+}
+#communicationModal .communication-list-head { display: none !important; }
+#communicationModal .communication-card-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: calc(90vh - 260px);
+    min-width: 0;
+    box-sizing: border-box;
+    gap: 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px 2px;
+}
+#communicationModal .communication-card {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 18px;
+    border: 1px solid #cfdfe8;
+    border-radius: 10px;
+    background: #fff;
+}
+#communicationModal .communication-card--editing {
+    border-color: #86bfd9;
+    background: #f9fcfe;
+}
+#communicationModal .communication-card-cell {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+    overflow: visible;
+}
+#communicationModal .communication-card-cell:last-child { margin-bottom: 0; }
+#communicationModal .communication-card-cell[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    margin: 0 0 6px;
+    color: #526673;
+    font-size: 12px;
+    font-weight: 700;
+}
+#communicationModal .communication-card .communication-input {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 10px 12px !important;
+    font-size: 14px !important;
+}
+#communicationModal .communication-card .communication-type-control {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+#communicationModal .communication-card .communication-type-control .communication-input {
+    flex: 1 1 auto;
+    width: auto;
+}
+#communicationModal .communication-card .communication-type-control .lookup-open-button {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 46px;
+    padding: 0;
+    font-size: 16px;
+}
+#communicationModal .communication-card .communication-card-default .communication-input {
+    width: 180px;
+    max-width: 100%;
+}
+#communicationModal .communication-card .communication-actions {
+    display: flex;
+    width: 100%;
+    min-height: 46px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 4px;
+}
+#communicationModal .communication-card .communication-actions .lookup-icon-button {
+    display: inline-flex;
+    width: 44px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 16px;
+}
+#communicationModal .communication-card .communication-actions .lookup-icon-button + .lookup-icon-button { margin-left: 0; }
+@media (max-width: 520px) {
+    #communicationModal .communication-modal-content { width: calc(100vw - 12px); }
+    #communicationModal .communication-list-wrap { padding-left: 8px; padding-right: 8px; }
+    #communicationModal .communication-card { padding: 14px; }
+}
+
+
+/* İletişim: kayıt listesi + tekil editör tasarımı. */
+#communicationModal .communication-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 18px;
+    border: 1px solid #e2ebf0;
+    border-radius: 8px;
+    background: #f8fafb;
+}
+#communicationModal .communication-search { flex: 1 1 auto; min-width: 0; height: 42px; }
+#communicationModal .communication-new-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    min-width: 148px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+#communicationModal .communication-list-wrap { padding-top: 16px; }
+#communicationModal .communication-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 8px;
+    color: #354c5c;
+    font-size: 14px;
+    font-weight: 700;
+}
+#communicationModal .communication-section-title small {
+    color: #80909b;
+    font-size: 11px;
+    font-weight: 400;
+}
+#communicationModal .communication-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(140px, .9fr) minmax(240px, 2fr) minmax(100px, .7fr) minmax(110px, .8fr);
+    gap: 14px;
+    align-items: center;
+    min-height: 72px;
+    padding: 14px 16px;
+}
+#communicationModal .communication-card-cell { margin: 0; }
+#communicationModal .communication-card-cell[data-label]::before { display: none; }
+#communicationModal .communication-card-type { font-weight: 700; color: #2b5d86; }
+#communicationModal .communication-card-value { color: #405360; line-height: 1.45; }
+#communicationModal .communication-card-default { text-align: center; }
+#communicationModal .communication-card .communication-actions {
+    display: flex;
+    width: auto;
+    min-height: 42px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+#communicationModal .communication-editor {
+    display: block;
+    margin: 8px 18px 16px;
+    border: 1px solid #9cc9dc;
+    border-radius: 10px;
+    background: #f4fbfe;
+    box-shadow: 0 4px 14px rgba(40, 92, 116, .10);
+}
+#communicationModal .communication-editor[hidden] { display: none !important; }
+#communicationModal .communication-editor-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #d6e9f0;
+}
+#communicationModal .communication-editor-header h4 { margin: 0 0 4px; color: #265976; font-size: 15px; }
+#communicationModal .communication-editor-header small { color: #71838e; font-size: 11px; }
+#communicationModal .communication-editor-close {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: #e3eef3;
+    color: #58717e;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+}
+#communicationModal .communication-editor-grid {
+    display: grid;
+    grid-template-columns: minmax(200px, .9fr) minmax(300px, 1.8fr) minmax(150px, .7fr);
+    gap: 16px;
+    padding: 18px;
+}
+#communicationModal .communication-form-field { min-width: 0; }
+#communicationModal .communication-form-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: #4f6470;
+    font-size: 12px;
+    font-weight: 700;
+}
+#communicationModal .communication-form-field .form-control-pro {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    box-sizing: border-box;
+    font-size: 13px;
+}
+#communicationModal .communication-form-field textarea.form-control-pro { min-height: 88px; resize: vertical; }
+#communicationModal .communication-editor-type-control { display: flex; align-items: center; gap: 8px; }
+#communicationModal .communication-editor-type-control select { flex: 1 1 auto; width: auto; }
+#communicationModal .communication-editor-type-control .lookup-open-button { flex: 0 0 44px; width: 44px; height: 42px; }
+#communicationModal .communication-editor-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 18px;
+    border-top: 1px solid #d6e9f0;
+}
+#communicationModal .communication-editor-hint { color: #71838e; font-size: 11px; }
+#communicationModal .communication-editor-actions { display: flex; gap: 9px; }
+#communicationModal .communication-editor-actions .btn { min-width: 100px; height: 38px; }
+@media (max-width: 760px) {
+    #communicationModal .communication-toolbar { align-items: stretch; flex-direction: column; }
+    #communicationModal .communication-new-button { width: 100%; }
+    #communicationModal .communication-card { grid-template-columns: 1fr 1fr; gap: 10px; }
+    #communicationModal .communication-card-type,
+    #communicationModal .communication-card-value { grid-column: 1 / -1; }
+    #communicationModal .communication-card-default { text-align: left; }
+    #communicationModal .communication-card-cell[data-label]::before { display: block; margin-bottom: 4px; content: attr(data-label); color: #71838e; font-size: 10px; font-weight: 700; }
+    #communicationModal .communication-card .communication-actions { justify-content: flex-end; }
+    #communicationModal .communication-editor-grid { grid-template-columns: 1fr; gap: 13px; }
+    #communicationModal .communication-editor-footer { align-items: stretch; flex-direction: column; }
+    #communicationModal .communication-editor-actions { justify-content: flex-end; }
+}
+
+
+/* Çoklu iletişim kayıtları için kompakt liste yoğunluğu. */
+#communicationModal .communication-card-list {
+    gap: 6px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+#communicationModal .communication-card {
+    min-height: 54px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    gap: 10px;
+}
+#communicationModal .communication-card-cell {
+    line-height: 1.25;
+    font-size: 12px;
+}
+#communicationModal .communication-card .communication-actions {
+    min-height: 34px;
+    gap: 6px;
+}
+#communicationModal .communication-card .communication-actions .lookup-icon-button {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+}
+#communicationModal .communication-card-default .badge {
+    padding: 3px 7px;
+    font-size: 10px;
+}
+#communicationModal .communication-section-title {
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+@media (max-width: 760px) {
+    #communicationModal .communication-card { gap: 8px; padding: 9px 10px; }
+    #communicationModal .communication-card .communication-actions { min-height: 32px; }
+    #communicationModal .communication-card .communication-actions .lookup-icon-button { width: 32px; height: 32px; }
+}
+
+
+/* Son yoğunluk ayarı: çoklu kayıtlar için daha kısa satırlar. */
+#communicationModal .communication-card-list {
+    gap: 3px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+#communicationModal .communication-card {
+    min-height: 44px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    gap: 8px;
+}
+#communicationModal .communication-card-cell {
+    font-size: 11px;
+    line-height: 1.15;
+}
+#communicationModal .communication-card .communication-actions {
+    min-height: 28px;
+    gap: 4px;
+}
+#communicationModal .communication-card .communication-actions .lookup-icon-button {
+    width: 29px;
+    height: 29px;
+    font-size: 11px;
+}
+#communicationModal .communication-card-default .badge {
+    padding: 2px 6px;
+    font-size: 9px;
+}
+#communicationModal .communication-section-title {
+    margin-bottom: 2px;
+    font-size: 12px;
+}
+@media (max-width: 760px) {
+    #communicationModal .communication-card { gap: 6px; padding: 6px 8px; }
+    #communicationModal .communication-card .communication-actions { min-height: 28px; }
+    #communicationModal .communication-card .communication-actions .lookup-icon-button { width: 28px; height: 28px; }
+}
+
+
+.cari-history-content {
+    width: min(1120px, calc(100vw - 40px));
+    max-width: 1120px;
+    max-height: calc(100vh - 40px);
+    border: 1px solid #dbe5eb;
+    border-radius: 14px;
+    box-shadow: 0 24px 70px rgba(24, 43, 61, .24);
+}
+.cari-history-content .lookup-modal-header { padding: 20px 26px 16px; border-bottom: 1px solid #edf1f4; }
+.cari-history-content .lookup-modal-header h3 { font-size: 19px; letter-spacing: -.01em; }
+.cari-history-content .communication-modal-cari { margin-top: 4px; color: #6d7e8d; font-size: 12px; }
+.cari-history-intro {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 26px 0;
+    padding: 12px 14px;
+    border: 1px solid #dcebed;
+    border-radius: 9px;
+    background: #f5fbfb;
+}
+.cari-history-intro-icon { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 9px; background: #dff1ef; color: #247f80; }
+.cari-history-intro strong, .cari-history-intro span { display: block; }
+.cari-history-intro strong { color: #345466; font-size: 12px; }
+.cari-history-intro span { margin-top: 3px; color: #718694; font-size: 11px; line-height: 1.4; }
+.cari-history-body { max-height: calc(100vh - 250px); overflow-x: hidden; overflow-y: auto; padding: 2px 26px 18px; }
+.cari-history-table { width: 100%; min-width: 0; margin-top: 14px; table-layout: fixed; }
+.cari-history-table th:nth-child(1) { width: 17%; }
+.cari-history-table th:nth-child(2) { width: 23%; }
+.cari-history-table th:nth-child(3) { width: 40%; }
+.cari-history-table th:nth-child(4) { width: 20%; }
+.cari-history-table th { padding-top: 10px; padding-bottom: 10px; color: #627686; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+.cari-history-table td { vertical-align: top; overflow-wrap: anywhere; word-break: normal; line-height: 1.4; }
+.cari-history-table td:nth-child(3) { color: #526575; white-space: normal; }
+.cari-history-date, .cari-history-time, .cari-history-code, .cari-history-user { display: block; }
+.cari-history-date { color: #334c5d; font-size: 12px; white-space: nowrap; }
+.cari-history-time { margin-top: 3px; color: #8998a4; font-size: 10px; white-space: nowrap; }
+.cari-history-operation { display: inline-flex; max-width: 100%; padding: 5px 8px; border-radius: 6px; background: #eaf3f4; color: #287478; font-size: 11px; font-weight: 700; line-height: 1.3; white-space: normal; overflow-wrap: normal; word-break: normal; }
+.cari-history-code { margin-top: 4px; color: #9aa6af; font-size: 9px; letter-spacing: .02em; }
+.cari-history-user { color: #506575; font-size: 11px; }
+.cari-history-user i { width: 14px; margin-right: 4px; color: #8ba2ae; text-align: center; }
+.cari-history-details summary { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #cfe2e4; border-radius: 6px; background: #f7fbfb; color: #2d7478; cursor: pointer; font-size: 10px; font-weight: 700; list-style: none; }
+.cari-history-details summary::-webkit-details-marker { display: none; }
+.cari-history-details summary:hover { border-color: #9bc6c9; background: #eef8f8; }
+.cari-history-details[open] summary { border-color: #9bc6c9; background: #e7f4f4; }
+.cari-history-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+.cari-history-snapshot { min-width: 0; padding: 9px; border: 1px solid #e2e9ed; border-radius: 7px; background: #fbfcfd; }
+.cari-history-snapshot--before { border-top: 3px solid #d4a35e; }
+.cari-history-snapshot--after { border-top: 3px solid #4caa8a; }
+.cari-history-snapshot-title { display: flex; align-items: center; gap: 5px; margin-bottom: 7px; color: #526878; font-size: 10px; font-weight: 800; }
+.cari-history-snapshot--before .cari-history-snapshot-title i { color: #b17a30; }
+.cari-history-snapshot--after .cari-history-snapshot-title i { color: #278263; }
+.cari-history-snapshot-list { display: grid; grid-template-columns: minmax(76px, .8fr) minmax(0, 1.2fr); gap: 4px 7px; margin: 0; }
+.cari-history-snapshot-list dt { overflow-wrap: anywhere; color: #7d8d99; font-size: 9px; }
+.cari-history-snapshot-list dd { min-width: 0; margin: 0; overflow-wrap: anywhere; color: #354b5a; font-size: 10px; font-weight: 600; }
+.cari-history-snapshot-empty { color: #8c9aa5; font-size: 10px; }
+.cari-history-empty { display: grid; place-items: center; gap: 6px; padding: 44px 20px; color: #80909d; text-align: center; }
+.cari-history-empty i { color: #9db2bd; font-size: 28px; }
+.cari-history-empty strong { color: #506575; font-size: 13px; }
+.cari-history-empty span { font-size: 11px; }
+.cari-history-content .lookup-modal-footer { padding: 13px 26px; border-top: 1px solid #edf1f4; background: #fbfcfd; }
+@media (max-width: 760px) {
+    .cari-history-content { width: calc(100vw - 28px); max-width: none; }
+    .cari-history-content .lookup-modal-header { padding-right: 16px; padding-left: 16px; }
+    .cari-history-intro { margin-right: 16px; margin-left: 16px; }
+    .cari-history-body { max-height: calc(100vh - 245px); overflow-x: hidden; overflow-y: auto; padding: 2px 16px 14px; }
+    .cari-history-table { display: table; min-width: 0; margin-top: 12px; white-space: normal; }
+    .cari-history-table thead { display: none; }
+    .cari-history-table tbody { display: grid; gap: 9px; }
+    .cari-history-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px 10px; border: 1px solid #e1e9ed; border-radius: 9px; background: #fff; }
+    .cari-history-table td { display: block; padding: 7px 5px; border: 0; }
+    .cari-history-table td::before { display: block; margin-bottom: 4px; content: attr(data-label); color: #8998a4; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .cari-history-table td:nth-child(3), .cari-history-table td:nth-child(4) { grid-column: 1 / -1; }
+    .cari-history-compare { grid-template-columns: 1fr; }
+    .cari-history-content .lookup-modal-footer { padding-right: 16px; padding-left: 16px; }
+}
+
+/* Ortak .content .modal-content kuralının dar 500px ve ikinci scroll etkisini kaldırır. */
+.content .cari-history-modal { overflow: hidden; }
+.content .cari-history-content {
+    width: min(1120px, calc(100vw - 40px));
+    max-width: 1120px;
+    max-height: calc(100vh - 40px);
+    padding: 0;
+    overflow: hidden;
+}
+@media (max-width: 760px) {
+    .content .cari-history-content { width: calc(100vw - 28px); max-width: none; max-height: calc(100vh - 20px); }
+}
+
+/* Detay, ana geçmiş modalının üzerinde ayrı ve odaklı bir pencerede açılır. */
+.content .cari-history-detail-modal { z-index: 2200; overflow: hidden; background: rgba(18, 31, 43, .46); }
+.content .cari-history-detail-content {
+    width: min(760px, calc(100vw - 32px));
+    max-width: 760px;
+    max-height: calc(100vh - 80px);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #dce6eb;
+    border-radius: 13px;
+    box-shadow: 0 26px 76px rgba(20, 38, 54, .3);
+}
+.cari-history-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 15px; border-bottom: 1px solid #edf1f4; }
+.cari-history-detail-header h3 { margin: 4px 0 3px; color: #2f4353; font-size: 19px; }
+.cari-history-detail-header p { margin: 0; color: #718390; font-size: 11px; }
+.cari-history-detail-body { max-height: calc(100vh - 220px); overflow-x: hidden; overflow-y: auto; padding: 20px 24px; }
+.cari-history-detail-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cari-history-detail-compare .cari-history-snapshot { min-height: 150px; padding: 14px; }
+.cari-history-detail-compare .cari-history-snapshot-title { margin-bottom: 12px; font-size: 12px; }
+.cari-history-detail-compare .cari-history-snapshot-list { grid-template-columns: minmax(90px, .75fr) minmax(0, 1.25fr); gap: 7px 10px; }
+.cari-history-detail-compare .cari-history-snapshot-list dt { font-size: 10px; }
+.cari-history-detail-compare .cari-history-snapshot-list dd { font-size: 11px; }
+.cari-history-detail-footer { display: flex; justify-content: flex-end; padding: 13px 24px; border-top: 1px solid #edf1f4; background: #fbfcfd; }
+.cari-history-detail-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 68px; padding: 6px 9px; border: 1px solid #c9e0e1; border-radius: 6px; background: #f3faf9; color: #2b7478; cursor: pointer; font: inherit; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.cari-history-detail-button:hover, .cari-history-detail-button:focus-visible { border-color: #8ebfc1; background: #e5f4f3; outline: 2px solid rgba(43, 116, 120, .16); outline-offset: 1px; }
+@media (max-width: 760px) {
+    .content .cari-history-detail-content { width: calc(100vw - 28px); max-width: none; max-height: calc(100vh - 36px); }
+    .cari-history-detail-header { padding-right: 16px; padding-left: 16px; }
+    .cari-history-detail-body { max-height: calc(100vh - 180px); padding: 16px; }
+    .cari-history-detail-compare { grid-template-columns: 1fr; gap: 10px; }
+    .cari-history-detail-compare .cari-history-snapshot { min-height: 0; }
+    .cari-history-detail-footer { padding-right: 16px; padding-left: 16px; }
+}

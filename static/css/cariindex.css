@@ -1,0 +1,373 @@
+/*
+ * cariindex.css
+ * -----------------------------------------------------------------------------
+ * Cari ana liste ekranına ait sayfa-özel stiller bu dosyada tutulur.
+ * Ortak buton, tablo, modal ve form altyapısı erp-modules.css içinde kalır.
+ * Böylece cari/index.html yalnızca veri ve HTML yapısını taşır; görünüm kuralları
+ * tek bir dosyadan geriye dönük olarak daha kolay izlenebilir.
+ */
+
+/* Sayfanın dikey boşluğunu azaltır; üst özetlerden tabloya daha fazla alan bırakır. */
+.cari-page {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+/*
+ * Özet kartları tek satırda tutulur.
+ * Label ve değer yan yana durduğu için kart yüksekliği önceki sürüme göre azalır.
+ */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 34px;
+    padding: 6px 10px;
+    background: #fff;
+    border-radius: 7px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--secondary-color);
+}
+
+.summary-card.success { border-left-color: var(--success-color); }
+.summary-card.warning { border-left-color: var(--warning-color); }
+.summary-card.danger { border-left-color: var(--accent-color); }
+
+.summary-card .label {
+    display: inline;
+    margin: 0;
+    color: var(--text-light);
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.summary-card .value {
+    display: inline;
+    margin: 0;
+    color: var(--text-dark);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Arama, durum ve cari tipi filtrelerinin aynı satırda kalmasını sağlar. */
+.page-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-toolbar {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+    min-width: 280px;
+}
+
+.filter-toolbar input,
+.filter-toolbar select {
+    height: 36px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0 10px;
+    background: #fff;
+}
+
+.filter-toolbar input { flex: 1; min-width: 220px; }
+.toolbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-left: 12px; flex: 0 0 auto; }
+.toolbar-actions .btn { white-space: nowrap; }
+.action-cell { display: flex; gap: 7px; flex-wrap: wrap; }
+
+/* Ana cari listesindeki ikon işlemleri tek satırda ve hücre içinde kalır. */
+.cari-actions {
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 3px;
+    width: 100%;
+    white-space: nowrap;
+}
+.cari-actions .btn {
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    max-width: 22px !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+/* Fihrist ve tablo aynı grid içinde yan yana, dar aralıklı durur. */
+.cari-content-layout {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* Fihrist paneli yoktur; butonlar doğrudan tek sütun halinde akar. */
+.cari-index-grid {
+    display: grid;
+    grid-template-columns: max-content;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+    grid-auto-rows: 18px;
+    gap: 2px;
+    width: max-content;
+    max-width: 100%;
+    align-self: start;
+}
+
+.cari-index-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    width: max-content;
+    height: 18px;
+    padding: 0 4px;
+    border: 1px solid #dbe3ea;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #455463;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.cari-index-button:hover {
+    border-color: #8db7d4;
+    background: #eef7fd;
+    color: #1e5e9d;
+}
+
+.cari-index-button.is-selected {
+    border-color: var(--secondary-color);
+    background: var(--secondary-color);
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(52, 152, 219, .25);
+}
+
+/* Tablo uzun verileri alt satıra atmaz; gerektiğinde hücre içinde ellipsis kullanır. */
+.cari-table-container {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+}
+
+#cariTable {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+#cariTable th,
+#cariTable td { box-sizing: border-box; }
+#cariTable th:nth-child(1), #cariTable td:nth-child(1) { width: 90px; }
+#cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: 130px; }
+#cariTable th:nth-child(3), #cariTable td:nth-child(3) { width: 90px; }
+#cariTable th:nth-child(4), #cariTable td:nth-child(4) { width: 75px; }
+#cariTable th:nth-child(5), #cariTable td:nth-child(5) { width: 95px; }
+#cariTable th:nth-child(6), #cariTable td:nth-child(6) { width: 160px; }
+#cariTable th:nth-child(7), #cariTable td:nth-child(7) { width: 70px; }
+#cariTable th:nth-child(8), #cariTable td:nth-child(8) { width: 80px; }
+#cariTable th:nth-child(9), #cariTable td:nth-child(9) { width: 75px; }
+#cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 190px; }
+
+#cariTable td {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#cariTable .cari-code,
+#cariTable .cari-vno,
+#cariTable .cari-address {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#cariTable .cari-code {
+    overflow-wrap: normal;
+    word-break: normal;
+    font-variant-numeric: tabular-nums;
+}
+
+#cariTable .cari-code strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#cariTable .cari-vno { font-variant-numeric: tabular-nums; }
+
+/* Eski tek sıra ikon düzeni korunur; yalnızca butonlar arası boşluk dengelenir. */
+#cariTable .cari-actions {
+    min-width: 282px;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 7px;
+    overflow: visible;
+}
+
+#cariTable .cari-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    min-width: 36px;
+    height: 32px;
+    padding: 0;
+    white-space: nowrap;
+}
+
+#cariTable .cari-actions .btn-info {
+    background: #1828b8 !important;
+    color: #fff !important;
+}
+
+#cariTable .cari-actions .btn-info:hover { background: #111b91 !important; }
+#cariTable .cari-actions .btn-movement { background: #2c8c91; color: #fff; }
+#cariTable .cari-actions .btn-movement:hover { background: #217176; }
+
+#cariTable .cari-actions .btn i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 16px;
+}
+
+/* Pasif kayıtların önceki inline opacity/background stilinin karşılığı. */
+.cari-row--inactive {
+    opacity: .55;
+    background: #f9f9f9;
+}
+
+.empty-state {
+    padding: 42px 20px;
+    color: var(--text-light);
+    text-align: center;
+}
+
+.empty-state-icon {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+/*
+ * Küçük ekranlarda kartlar iki, daha dar ekranlarda tek kolon olur.
+ * Fihrist yine tek sütun kalır ve kendi içinde kaydırma üretmez.
+ */
+@media (max-width: 900px) {
+    .cari-content-layout { grid-template-columns: 1fr; }
+    .cari-index-grid {
+        justify-self: start;
+        grid-template-columns: max-content;
+        grid-template-rows: none;
+        grid-auto-flow: row;
+        grid-auto-rows: 18px;
+        gap: 2px;
+    }
+}
+
+@media (max-width: 760px) {
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .filter-toolbar { flex-direction: column; }
+    .filter-toolbar input { min-width: 0; }
+}
+
+/* 1180px civarı ekranlarda tüm sütunlar ve işlemler birlikte görünür. */
+@media (min-width: 769px) and (max-width: 1300px) {
+    .cari-table-container { overflow-x: hidden; }
+    #cariTable th:nth-child(1), #cariTable td:nth-child(1) { width: 90px; }
+    #cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: 140px; }
+    #cariTable th:nth-child(3), #cariTable td:nth-child(3) { width: 90px; }
+    #cariTable th:nth-child(4), #cariTable td:nth-child(4) { width: 75px; }
+    #cariTable th:nth-child(5), #cariTable td:nth-child(5) { width: 110px; }
+    #cariTable th:nth-child(6), #cariTable td:nth-child(6) { width: 180px; }
+    #cariTable th:nth-child(7), #cariTable td:nth-child(7) { width: 75px; }
+    #cariTable th:nth-child(8), #cariTable td:nth-child(8) { width: 90px; }
+    #cariTable th:nth-child(9), #cariTable td:nth-child(9) { width: 80px; }
+    #cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 238px; }
+    #cariTable .cari-actions { gap: 5px; }
+    .cari-actions .btn {
+        flex-basis: 22px !important;
+        width: 22px !important;
+        min-width: 22px !important;
+        max-width: 22px !important;
+        height: 26px !important;
+        min-height: 26px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .content .cari-table-container {
+        margin-right: -20px;
+        margin-left: -20px;
+        border-radius: 0;
+        overflow-x: hidden;
+    }
+
+    /* Dar ekranlarda ana bilgileri koruyup ikincil adres/vergi sütunlarını gizler.
+       Böylece İşlemler sütunundaki bütün ikonlar kaydırmasız görünür. */
+    #cariTable {
+        width: 100%;
+        min-width: 0;
+        table-layout: fixed;
+    }
+    #cariTable th:nth-child(4), #cariTable td:nth-child(4),
+    #cariTable th:nth-child(5), #cariTable td:nth-child(5),
+    #cariTable th:nth-child(6), #cariTable td:nth-child(6),
+    #cariTable th:nth-child(7), #cariTable td:nth-child(7),
+    #cariTable th:nth-child(8), #cariTable td:nth-child(8) {
+        display: none;
+    }
+    #cariTable th:nth-child(1), #cariTable td:nth-child(1) { width: 74px; }
+    #cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: auto; }
+    #cariTable th:nth-child(3), #cariTable td:nth-child(3) { width: 68px; }
+    #cariTable th:nth-child(9), #cariTable td:nth-child(9) { width: 70px; }
+    #cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 220px; }
+    #cariTable th, #cariTable td { padding-right: 5px; padding-left: 5px; }
+    #cariTable .cari-actions { gap: 4px; }
+    .cari-actions .btn {
+        flex-basis: 22px !important;
+        width: 22px !important;
+        min-width: 22px !important;
+        max-width: 22px !important;
+        height: 26px !important;
+        min-height: 26px !important;
+        font-size: 10px;
+    }
+}
+

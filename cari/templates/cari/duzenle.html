@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+
+{% block title %}Cari Kartı Düzenle | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-pen-to-square{% endblock %}
+{% block page_title %}Cari Kartı Düzenle{% endblock %}
+{% block page_description %}Cari kartı bilgilerini ana düzenleme ekranında güncelleyin{% endblock %}
+
+{% block extra_css %}
+<!-- Eski URL artık ana modal akışına yönlendirilir; görünüm CSS’i cariindex.css içindedir. -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css') }}">
+{% endblock %}
+
+{% block content %}
+<!--
+    Bu şablon geriye dönük doğrudan render edilirse eski ve farklı bir form üretmez.
+    Normal akış cari/routes.py tarafından /cari/?edit=<id> adresine yönlendirilir.
+-->
+<div class="empty-state" role="status">
+    <i class="fas fa-pen-to-square empty-state-icon" aria-hidden="true"></i>
+    <p>Cari kartı düzenleme ekranı ana cari listesinde açılır.</p>
+    <a class="btn btn-primary" href="{{ url_for('cari.index') }}">Cari Listeye Dön</a>
+</div>
+{% endblock %}

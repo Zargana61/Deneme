@@ -1,0 +1,125 @@
+{% extends "layout.html" %}
+{% block title %}{{ 'Cari Hareket Düzenle' if edit_movement else 'Tekli Cari Hareket Girişi' }} | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-file-pen{% endblock %}
+{% block page_title %}Tekli Cari Hareket Girişi{% endblock %}
+{% block page_description %}{{ 'Kayıtlı cari evrakı ve fatura satırlarını güvenli biçimde düzenleyin' if edit_movement else 'Belge tipine göre ayrıntılı cari hareket kaydı oluşturun' }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20260825-1') }}">
+{% endblock %}
+{% block content %}
+<div class="cari-hareket-page movement-entry-page" data-single-entry data-save-url="{{ url_for('cari.hareketler_save') }}" data-update-url="{{ url_for('cari.hareketler_update', hareket_id=edit_movement.hareketID) if edit_movement else '' }}" data-edit-id="{{ edit_movement.hareketID if edit_movement else '' }}" data-edit-json='{{ (edit_movement or {})|tojson }}' data-index-url="{{ url_for('cari.hareketler_index') }}" data-rate-url="{{ url_for('cari.doviz_kur') }}" data-stock-options='{{ form_data.stoklar|default([])|tojson }}' data-kdv-options='{{ form_data.kdv_tanimlari|default([])|tojson }}' data-csrf="{{ csrf_token() }}">
+    <div class="movement-breadcrumb"><a href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate"></i> Cari Hareketler</a><i class="fas fa-chevron-right"></i><span>{{ 'Evrak Düzenle' if edit_movement else 'Tekli Giriş' }}</span></div>
+    <section class="entry-page-header">
+        <div><span class="hareket-eyebrow">Ayrıntılı belge işleme</span><h2>{{ 'Cari Hareket Düzenle' if edit_movement else 'Tekli Cari Hareket Girişi' }}</h2><p>{{ 'Kayıtlı evrağın temel kimliği korunur; tutar, açıklama, belge ayrıntıları ve fatura satırları audit kaydıyla güncellenir.' if edit_movement else 'Belge tipini seçtiğinizde yalnızca o belgeye ait alanlar açılır. Fatura satırları, vergi hesapları ve cari snapshot bilgisi tek kayıt bütünlüğüyle saklanır.' }}</p></div>
+        <div class="entry-page-actions"><a class="btn btn-light" href="{{ url_for('cari.hareketler_toplu') }}"><i class="fas fa-layer-group"></i> Toplu Girişe Geç</a><a class="btn btn-secondary" href="{{ url_for('cari.hareketler_index') }}">Listeye Dön</a></div>
+    </section>
+
+    <form id="singleMovementForm" class="movement-editor-form">
+        <input type="hidden" name="belgeID" id="belgeID" value="">
+        <div class="movement-editor-grid">
+            <aside class="movement-editor-nav">
+                <div class="movement-editor-nav-title">Belge Akışı</div>
+                <button type="button" class="movement-nav-item is-active" data-entry-section="general"><i class="fas fa-file-lines"></i><span>Genel Bilgiler</span><small>Belge ve cari</small></button>
+                <button type="button" class="movement-nav-item" data-entry-section="document"><i class="fas fa-sliders"></i><span>Belge Detayı</span><small>Tipine özel alanlar</small></button>
+                <button type="button" class="movement-nav-item" data-entry-section="lines"><i class="fas fa-list-ol"></i><span>Fatura Satırları</span><small>Fatura seçilince açılır</small></button>
+                <button type="button" class="movement-nav-item" data-entry-section="notes"><i class="fas fa-note-sticky"></i><span>Not ve Kontrol</span><small>Açıklama ve durum</small></button>
+                <div class="movement-nav-tip"><i class="fas fa-lightbulb"></i><strong>Öneri</strong><span>Önce cari ve belge tipini seçin. Fatura formu otomatik olarak satır hesaplama alanlarını açar.</span></div>
+            </aside>
+            <main class="movement-editor-main">
+                <div class="movement-form-toolbar"><div><span class="hareket-kicker">{{ 'Kayıt düzenleme' if edit_movement else 'Yeni kayıt' }}</span><h3 id="singleFormTitle">Cari Hareket</h3></div><span class="draft-status" id="draftStatus">{{ 'Düzenleniyor' if edit_movement else 'Taslak' }}</span></div>
+                <div class="movement-form-body">
+                    <section class="movement-form-section is-active" data-entry-section="general">
+                        <div class="movement-section-heading"><div><span>1. Adım</span><h4>Genel Bilgiler</h4></div><i class="fas fa-file-circle-plus"></i></div>
+                        <div class="movement-form-grid movement-form-grid--three">
+                            <label class="form-field form-field--wide"><span>Cari <b>*</b></span><select name="cariID" id="singleCariID" required><option value="">Cari seçiniz...</option>{% for cari in form_data.cariler %}<option value="{{ cari.cariID }}" data-status="{{ cari.durum }}" data-currency="{{ cari.dovizCinsi or 'TRY' }}" {% if selected_cari_id|string == cari.cariID|string %}selected{% endif %}>{{ cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim or cari.cariKod }} — {{ cari.cariKod }}</option>{% endfor %}</select><small>Pasif cari kartlarına yeni hareket girilemez.</small></label>
+                            <label class="form-field"><span>Belge Ailesi <b>*</b></span><select name="belgeTipi" id="singleBelgeTipi" required><option value="FATURA" {% if selected_belge_tipi == 'FATURA' %}selected{% endif %}>Fatura</option><option value="TAHSILAT" {% if selected_belge_tipi == 'TAHSILAT' %}selected{% endif %}>Tahsilat</option><option value="TEDIYE" {% if selected_belge_tipi == 'TEDIYE' %}selected{% endif %}>Tediye / Ödeme</option><option value="CEK" {% if selected_belge_tipi == 'CEK' %}selected{% endif %}>Çek</option><option value="SENET" {% if selected_belge_tipi == 'SENET' %}selected{% endif %}>Senet</option><option value="KREDI" {% if selected_belge_tipi == 'KREDI' %}selected{% endif %}>Kredi / Finansman</option><option value="DEVIR" {% if selected_belge_tipi == 'DEVIR' %}selected{% endif %}>Devir</option><option value="MAHSUP" {% if selected_belge_tipi == 'MAHSUP' %}selected{% endif %}>Mahsup</option><option value="DIGER" {% if selected_belge_tipi == 'DIGER' %}selected{% endif %}>Diğer</option></select></label>
+                            <label class="form-field"><span>Belge Alt Türü <b>*</b></span><select name="belgeAltTipi" id="singleBelgeAltTipi" required>{% for item in form_data.belge_alt_tipleri %}<option value="{{ item.belgeKodu }}" data-family="{{ item.belgeAilesi }}" data-form="{{ item.formKodu }}" data-direction="{{ item.varsayilanYonu }}" data-balance="{{ item.bakiyeEtkisi }}" data-fatura="{{ 'Satış' if item.belgeKodu == 'SATIS_FATURA' else 'Alış' if item.belgeKodu == 'ALIS_FATURA' else 'Verilen Hizmet' if item.belgeKodu == 'SATILAN_HIZMET_FATURA' else 'Alınan Hizmet' if item.belgeKodu == 'ALINAN_HIZMET_FATURA' else '' }}" {% if selected_belge_alt_tipi == item.belgeKodu %}selected{% endif %}>{{ item.belgeAdi }}</option>{% endfor %}</select><small>Pasif belge türleri migration ile tanımlıdır; yalnızca aktif olanlar açılır.</small></label>
+                            <label class="form-field"><span>Hareket Tarihi <b>*</b></span><input type="date" name="hareketTarihi" id="singleHareketTarihi" required></label>
+                            <label class="form-field"><span>Belge No</span><input name="belgeNo" id="singleBelgeNo" maxlength="100" placeholder="FAT-2026-0001"></label>
+                            <label class="form-field"><span>Döviz</span><select name="dovizCinsi" id="singleDovizCinsi">{% for item in form_data.dovizler %}<option value="{{ item.dovizKodu }}">{{ item.dovizKodu }}{% if item.dovizAdi %} — {{ item.dovizAdi }}{% endif %}</option>{% endfor %}</select></label>
+                            <label class="form-field"><span>Kur Türü</span><select name="kurTuru" id="singleKurTuru"><option value="FOREX_SELLING">TCMB Satış</option><option value="FOREX_BUYING">TCMB Alış</option><option value="EFFECTIVE_SELLING">TCMB Efektif Satış</option><option value="EFFECTIVE_BUYING">TCMB Efektif Alış</option></select></label>
+                            <label class="form-field"><span>Kur Tarihi</span><input type="date" name="kurTarihi" id="singleKurTarihi"><small>Tatil günlerinde TCMB’nin son yayımladığı iş günü kullanılır.</small></label>
+                            <label class="form-field"><span>Kur</span><input type="text" name="kur" id="singleKur" inputmode="decimal" value="1,000000" readonly><small>Kur TCMB’den otomatik alınır; işlem anındaki değer saklanır.</small></label>
+                            <label class="form-field"><span>Hareket Tutarı <b>*</b></span><input type="text" name="tutar" id="singleAmount" inputmode="decimal" placeholder="0,00" required><small>Faturada satır toplamından otomatik hesaplanır.</small></label>
+                            <label class="form-field"><span>TL Karşılığı</span><input type="text" id="singleAmountTL" readonly placeholder="0,00 TRY"><small>Cari bakiye raporlarında bu tutar kullanılır.</small></label>
+                            <label class="form-field"><span>Yön <b>*</b></span><select name="borcAlacak" id="singleBorcAlacak"><option value="B">Borç</option><option value="A">Alacak</option></select></label>
+                            <label class="form-field"><span>Durum</span><select name="durum" id="singleFaturaDurumu">{% for key, label in form_data.durumlar.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select><small>Tediye/tahsilat kaydı başarıyla işlendiğinde Tamamlandı kullanılır.</small></label>
+                            <label class="form-field"><span>Vade Tarihi</span><input type="date" name="vadeTarihi" id="singleVadeTarihi"><small>Cari kart vadesinden bağımsız belge vadesi.</small></label>
+                            <label class="form-field form-field--wide"><span>Hareket Açıklaması</span><input name="aciklama" id="singleAciklama" maxlength="1000" placeholder="Belge veya ödeme açıklaması"></label>
+                        </div>
+                        <div class="cari-context-card" id="cariContextCard"><i class="fas fa-circle-info"></i><span>Cari seçildiğinde varsayılan döviz ve ticari bilgiler burada görüntülenir.</span></div>
+                    </section>
+
+                    <section class="movement-form-section" data-entry-section="document">
+                        <div class="movement-section-heading"><div><span>2. Adım</span><h4 id="documentSectionTitle">Belge Detayı</h4></div><i class="fas fa-sliders"></i></div>
+                        <div class="document-type-panel" data-document-panel="FATURA">
+                            <div class="document-panel-intro"><strong>Fatura bilgileri</strong><span>Alış, satış ve hizmet faturalarında fatura özeti ile satırlar birlikte kaydedilir.</span></div>
+                            <div class="movement-form-grid movement-form-grid--three">
+                                <label class="form-field"><span>Fatura Türü <b>*</b></span><select name="faturaTipi" id="singleFaturaTipi">{% for item in form_data.fatura_tipleri %}<option>{{ item }}</option>{% endfor %}</select></label>
+                                <label class="form-field"><span>Fatura Adresi</span><input id="singleInvoiceAddress" disabled placeholder="Cari seçildiğinde snapshot alınır"><small>Kaydetme anında cari karttaki fatura adresi snapshot’a yazılır.</small></label>
+                            </div>
+                        </div>
+                        <div class="document-type-panel" data-document-panel="TAHSILAT,TEDIYE">
+                            <div class="document-panel-intro"><strong>Ödeme bilgileri</strong><span>Tahsilat ve tediye hareketi için finansal kanal ve işlem numarası girin.</span></div>
+                            <div class="movement-form-grid movement-form-grid--three">
+                                <label class="form-field"><span>Ödeme Kanalı <b>*</b></span><select data-detail-field="odemeKanali"><option value="">Seçiniz...</option><option value="KASA">Kasa</option><option value="BANKA">Banka</option><option value="POS">POS</option><option value="HAVALE">Havale / EFT</option><option value="DIGER">Diğer</option></select></label>
+                                <label class="form-field"><span>İşlem / Dekont No</span><input data-detail-field="islemNo" maxlength="100"></label>
+                                <label class="form-field"><span>İşlem Tarihi</span><input type="date" data-detail-field="islemTarihi"></label>
+                            </div>
+                        </div>
+                        <div class="document-type-panel" data-document-panel="CEK,SENET">
+                            <div class="document-panel-intro"><strong>Kıymetli evrak bilgileri</strong><span>Çek veya senedin portföy, vade ve banka bilgilerini kaydedin.</span></div>
+                            <div class="movement-form-grid movement-form-grid--three">
+                                <label class="form-field"><span>Evrak No <b>*</b></span><input data-detail-field="evrakNo" maxlength="100"></label>
+                                <label class="form-field"><span>Vade Tarihi <b>*</b></span><input type="date" data-detail-field="evrakVadeTarihi"></label>
+                                <label class="form-field"><span>Portföy Durumu</span><select data-detail-field="portfoyDurumu"><option value="PORTFOYDE">Portföyde</option><option value="BANKAYA_VERILDI">Bankaya Verildi</option><option value="TAHSIL_EDILDI">Tahsil Edildi</option><option value="CIKTI">Çıktı / İade</option></select></label>
+                                <label class="form-field"><span>Banka / Şube</span><input data-detail-field="bankaSube" maxlength="150"></label>
+                                <label class="form-field"><span>Keşideci / Borçlu</span><input data-detail-field="kesideci" maxlength="150"></label>
+                                <label class="form-field"><span>Hesap / Seri No</span><input data-detail-field="hesapNo" maxlength="100"></label>
+                            </div>
+                        </div>
+                        <div class="document-type-panel" data-document-panel="KREDI">
+                            <div class="document-panel-intro"><strong>Kredi / finansman bilgileri</strong><span>Kredi hareketinin kurum, sözleşme ve geri ödeme referansını tutun.</span></div>
+                            <div class="movement-form-grid movement-form-grid--three">
+                                <label class="form-field"><span>Finans Kurumu</span><input data-detail-field="finansKurumu" maxlength="150"></label>
+                                <label class="form-field"><span>Kredi / Sözleşme No</span><input data-detail-field="sozlesmeNo" maxlength="100"></label>
+                                <label class="form-field"><span>Faiz Oranı (%)</span><input data-detail-field="faizOrani" type="number" min="0" step="0.01"></label>
+                                <label class="form-field"><span>Geri Ödeme Tarihi</span><input data-detail-field="geriOdemeTarihi" type="date"></label>
+                                <label class="form-field"><span>Taksit Sayısı</span><input data-detail-field="taksitSayisi" type="number" min="1" step="1"></label>
+                                <label class="form-field"><span>Kredi Türü</span><select data-detail-field="krediTuru"><option value="TICARI">Ticari</option><option value="ROTATIF">Rotatif</option><option value="YATIRIM">Yatırım</option><option value="DIGER">Diğer</option></select></label>
+                            </div>
+                        </div>
+                        <div class="document-type-panel" data-document-panel="DEVIR,MAHSUP,DIGER">
+                            <div class="document-panel-intro"><strong>Genel finansal hareket</strong><span>Devir, mahsup ve diğer hareketler için referans ve açıklama bilgisi girin.</span></div>
+                            <div class="movement-form-grid movement-form-grid--three">
+                                <label class="form-field"><span>Referans</span><input data-detail-field="referans" maxlength="100"></label>
+                                <label class="form-field"><span>Karşı Hesap / Cari</span><input data-detail-field="karsiHesap" maxlength="150"></label>
+                                <label class="form-field"><span>İşlem Nedeni</span><input data-detail-field="islemNedeni" maxlength="255"></label>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="movement-form-section" data-entry-section="lines" id="invoiceLinesSection">
+                        <div class="movement-section-heading"><div><span>3. Adım</span><h4>Fatura Satırları</h4></div><i class="fas fa-list-ol"></i></div>
+                        <div class="line-toolbar"><span>Stok kartı seçildiğinde stokID, stok kodu, ürün adı ve ölçü birimi ile stok kartındaki KDV ve fiyatlandırma koduna bağlı iskonto varsayılan olarak gelir. KDV, iskonto ve birim fiyatı fatura satırında değiştirebilirsiniz. Stoksuz hizmet satırı için stok seçmeden ürün/hizmet adı yazabilirsiniz.</span><button type="button" class="btn btn-secondary btn-sm" id="addInvoiceLine"><i class="fas fa-plus"></i> Satır Ekle</button></div>
+                        <div class="invoice-lines-wrap">
+                            <table class="invoice-lines-table"><thead><tr><th>#</th><th>Stok Kodu / Kartı</th><th>Ürün / Hizmet <b>*</b></th><th>Miktar</th><th>Birim Kodu</th><th>Birim Fiyat</th><th>İskonto</th><th>KDV</th><th>Satır Toplamı</th><th></th></tr></thead><tbody id="invoiceLinesBody"></tbody></table>
+                        </div>
+                        <div class="invoice-totals" id="invoiceTotals"><div><span>Ara toplam</span><strong id="invoiceSubtotal">0,00</strong></div><div><span>KDV</span><strong id="invoiceVat">0,00</strong></div><div class="invoice-total-main"><span>Genel toplam</span><strong id="invoiceGrandTotal">0,00 <small>TRY</small></strong></div></div>
+                    </section>
+
+                    <section class="movement-form-section" data-entry-section="notes">
+                        <div class="movement-section-heading"><div><span>4. Adım</span><h4>Not ve Kontrol</h4></div><i class="fas fa-check-double"></i></div>
+                        <div class="final-review-grid"><div class="review-card"><span>Kaydedilecek Cari</span><strong id="reviewCari">Seçilmedi</strong><small id="reviewCariCode">—</small></div><div class="review-card"><span>Belge ve Tutar</span><strong id="reviewDocument">—</strong><small id="reviewAmount">0,00 TRY</small></div><div class="review-card"><span>İşlem Kuralı</span><strong>Atomik kayıt</strong><small>Başlık + satırlar + fatura snapshot</small></div></div>
+                        <label class="form-field form-field--full"><span>İç Not</span><textarea id="singleInternalNote" rows="4" maxlength="1000" placeholder="Üretim, satın alma, sevkiyat veya finans kontrol notu"></textarea></label>
+                        <div class="form-checkline"><input id="singleConfirm" type="checkbox"><label for="singleConfirm">Bilgileri kontrol ettim; hareketin cari bakiyesine işleneceğini onaylıyorum. <b>*</b></label></div>
+                    </section>
+                </div>
+                <div class="movement-form-footer"><span class="movement-form-status" id="singleFormStatus"></span><div><button class="btn btn-light" type="button" id="singlePreviousStep">Önceki</button><button class="btn btn-secondary" type="button" id="singleNextStep">Sonraki</button><button class="btn btn-primary" type="submit" id="singleSaveButton"><i class="fas fa-save"></i> {{ 'Değişiklikleri Kaydet' if edit_movement else 'Hareketi Kaydet' }}</button></div></div>
+            </main>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20260825-1') }}"></script>{% endblock %}
