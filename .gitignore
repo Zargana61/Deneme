@@ -43,3 +43,10 @@ logs/
 .vscode/
 .idea/
 .DS_Store
+
+# --- Yedek / gecici dosyalar (temizlik: Adim 1) ---
+*.bak
+*.bck
+*.save
+*.old
+*.orig
