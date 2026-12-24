@@ -306,7 +306,11 @@ def add_model_sku(model_id, model_renk_id, beden_kodu, beden_grubu_kodu='GENEL',
 
 
 def add_model_sku_matrix(model_id, matrix_pairs, beden_grubu_kodu, beden_kodlari=None):
-    """İşaretlenen renk–beden hücreleri için idempotent SKU matrisi oluşturur."""
+    """İşaretlenen renk–beden hücreleri için idempotent SKU matrisi oluşturur.
+
+    Beden kodları Tbl_202_Bedenler + Tbl_202_BedenGruplari üzerinden doğrulanır
+    (BG-STD: XS..XL). Bu skalada bulunmayan kodlar (ör. 2XL/3XL) reddedilir.
+    """
     try:
         model_id = int(model_id or 0)
     except (TypeError, ValueError):

@@ -586,7 +586,7 @@ def create_cari_kart(data):
                 kdvIstisnaMi, kdvIstisnaKodu, tevkifatMi, tevkifatKodu, sonDegisiklikNedeni,
                 riskLimiti, vadeGunu, dovizCinsi, odemeTipID, odemeSekliID, plasiyerID, durum, aciklama
             ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                      %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                      %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             values,
         )

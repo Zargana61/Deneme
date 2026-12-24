@@ -38,21 +38,22 @@ class RoleService:
             # Sistem rolleri kullanıcı ataması olmasa bile listelenir; eski
             # YetkiKodu değerleri de geriye dönük olarak listede tutulur.
             base_query = """
-            SELECT r.RolKodu AS RoleCode, COUNT(u.User_Id) AS UserCount
+            SELECT r.RolKodu COLLATE utf8mb4_unicode_ci AS RoleCode, COUNT(u.User_Id) AS UserCount
             FROM Tbl_900_SistemRolu r
-            LEFT JOIN Tbl_900_Kullanicilar u ON UPPER(TRIM(u.YetkiKodu))=r.RolKodu
+            LEFT JOIN Tbl_900_Kullanicilar u
+                   ON UPPER(TRIM(u.YetkiKodu)) COLLATE utf8mb4_unicode_ci = r.RolKodu
             WHERE r.AktifMi=1
             GROUP BY r.RolKodu
             UNION ALL
-            SELECT UPPER(TRIM(u.YetkiKodu)) AS RoleCode, COUNT(*) AS UserCount
+            SELECT UPPER(TRIM(u.YetkiKodu)) COLLATE utf8mb4_unicode_ci AS RoleCode, COUNT(*) AS UserCount
             FROM Tbl_900_Kullanicilar u
             WHERE u.YetkiKodu IS NOT NULL
-              AND TRIM(u.YetkiKodu) <> ''
+              AND TRIM(u.YetkiKodu) COLLATE utf8mb4_unicode_ci <> ''
               AND NOT EXISTS (
                   SELECT 1 FROM Tbl_900_SistemRolu r2
-                  WHERE r2.RolKodu=UPPER(TRIM(u.YetkiKodu))
+                  WHERE r2.RolKodu = UPPER(TRIM(u.YetkiKodu)) COLLATE utf8mb4_unicode_ci
               )
-            GROUP BY UPPER(TRIM(u.YetkiKodu))
+            GROUP BY UPPER(TRIM(u.YetkiKodu)) COLLATE utf8mb4_unicode_ci
             """
             count_query = f"SELECT COUNT(*) AS total FROM ({base_query}) AS all_roles"
             cursor.execute(count_query)
