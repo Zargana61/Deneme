@@ -14,32 +14,55 @@
 
 {% block content %}
 <!--
-     Cari ana ekranı: özet kartları, filtre araçları, fihrist ve cari tablosu.
+     Cari ana ekranı: sayfa başlığı, özet kartları, filtre çubuğu, harf filtresi ve cari tablosu.
      Sayfa-özel görünüm kuralları static/css/cariindex.css içindedir.
      -->
 <div class="cari-page">
     <!-- API POST istekleri için sayfa oturumuna bağlı CSRF token. -->
     <input type="hidden" id="cariCsrfToken" value="{{ csrf_token() }}">
-    <!-- Özet kartları tek satırda label + değer olarak alan tasarrufu sağlar. -->
-    <div class="summary-grid">
-        <div class="summary-card"><span class="label">Toplam Cari</span><span class="value">{{ stats.total }}</span></div>
-        <div class="summary-card success"><span class="label">Aktif Cari</span><span class="value">{{ stats.active }}</span></div>
-        <div class="summary-card danger"><span class="label">Pasif Cari</span><span class="value">{{ stats.passive }}</span></div>
-        <div class="summary-card warning"><span class="label">e-Fatura Müşterisi</span><span class="value">{{ stats.e_invoice }}</span></div>
-    </div>
 
-    <!-- Metin, durum ve cari tipi filtreleri aynı araç çubuğunda çalışır. -->
-    <div class="page-toolbar">
-        <div class="filter-toolbar">
-            <input type="search" id="cariSearch" placeholder="Cari kodu, firma veya kişi ara..." aria-label="Cari ara">
-            <select id="cariStatusFilter" aria-label="Cari durum filtresi"><option value="all">Tüm durumlar</option><option value="active">Aktif</option><option value="passive">Pasif</option></select>
-            <select id="cariTypeFilter" aria-label="Cari tipi filtresi"><option value="all">Tüm tipler</option>{% for tip in helpers.cari_tipleri %}<option value="{{ tip.cariTipAdi|lower }}">{{ tip.cariTipAdi }}</option>{% endfor %}</select>
+    <header class="cari-hero">
+        <div class="cari-hero__copy">
+            <span class="cari-hero__eyebrow"><i class="fas fa-address-book" aria-hidden="true"></i> Cari Yönetimi</span>
+            <h1 class="cari-hero__title">Cari Kartlar</h1>
+            <p class="cari-hero__desc">Müşteri, tedarikçi ve diğer cari kartlarını tek ekrandan yönetin.</p>
         </div>
-        <div class="toolbar-actions"><a class="btn btn-success" href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate"></i> Cari Hareketler</a>{% if can_add %}<button class="btn btn-primary" type="button" onclick="openAddCariModal()"><i class="fas fa-plus"></i> Yeni Cari Kart</button>{% endif %}</div>
+        <div class="cari-hero__actions">
+            <a class="btn cari-btn cari-btn--ghost" href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Cari Hareketler</a>
+            {% if can_add %}<button class="btn cari-btn cari-btn--primary" type="button" onclick="openAddCariModal()"><i class="fas fa-plus" aria-hidden="true"></i> Yeni Cari Kart</button>{% endif %}
+        </div>
+    </header>
+
+    <section class="cari-stats" aria-label="Cari özet bilgileri">
+        <div class="cari-stat cari-stat--blue">
+            <span class="cari-stat__icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+            <div class="cari-stat__body"><span class="cari-stat__label">Toplam Cari</span><strong class="cari-stat__value">{{ stats.total }}</strong></div>
+        </div>
+        <div class="cari-stat cari-stat--green">
+            <span class="cari-stat__icon"><i class="fas fa-user-check" aria-hidden="true"></i></span>
+            <div class="cari-stat__body"><span class="cari-stat__label">Aktif Cari</span><strong class="cari-stat__value">{{ stats.active }}</strong></div>
+        </div>
+        <div class="cari-stat cari-stat--red">
+            <span class="cari-stat__icon"><i class="fas fa-user-slash" aria-hidden="true"></i></span>
+            <div class="cari-stat__body"><span class="cari-stat__label">Pasif Cari</span><strong class="cari-stat__value">{{ stats.passive }}</strong></div>
+        </div>
+        <div class="cari-stat cari-stat--amber">
+            <span class="cari-stat__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
+            <div class="cari-stat__body"><span class="cari-stat__label">e-Fatura Müşterisi</span><strong class="cari-stat__value">{{ stats.e_invoice }}</strong></div>
+        </div>
+    </section>
+
+    <div class="cari-toolbar" role="search">
+        <div class="cari-search">
+            <i class="fas fa-magnifying-glass cari-search__icon" aria-hidden="true"></i>
+            <input type="search" id="cariSearch" placeholder="Cari kodu, firma veya kişi ara..." aria-label="Cari ara">
+        </div>
+        <select id="cariStatusFilter" class="cari-select" aria-label="Cari durum filtresi"><option value="all">Tüm durumlar</option><option value="active">Aktif</option><option value="passive">Pasif</option></select>
+        <select id="cariTypeFilter" class="cari-select" aria-label="Cari tipi filtresi"><option value="all">Tüm tipler</option>{% for tip in helpers.cari_tipleri %}<option value="{{ tip.cariTipAdi|lower }}">{{ tip.cariTipAdi }}</option>{% endfor %}</select>
     </div>
 
-    <!-- Fihrist doğrudan tek sütun nav olarak tabloya yakın konumlanır. -->
-    <div class="cari-content-layout">
+    <div class="cari-index-bar">
+        <span class="cari-index-bar__label"><i class="fas fa-list-ul" aria-hidden="true"></i> Harf filtresi</span>
         <nav class="cari-index-grid" role="toolbar" aria-label="Cari fihrist filtresi">
                 <button type="button" class="cari-index-button is-selected" data-index="all" aria-label="Tüm cariler">Tümü</button>
                 <button type="button" class="cari-index-button" data-index="A" aria-label="A ile başlayan cariler">Aa</button>
@@ -75,7 +98,9 @@
                 <button type="button" class="cari-index-button" data-index="Z" aria-label="Z ile başlayan cariler">Zz</button>
                 <button type="button" class="cari-index-button" data-index="digits" aria-label="0-9 ile başlayan cariler">[0-9]</button>
         </nav>
+    </div>
 
+    <div class="cari-content-layout">
         <div class="table-container cari-table-container">
             <table id="cariTable">
                 <thead><tr><th>Cari Kod</th><th>Firma / Kişi</th><th>Tip</th><th>V.D</th><th>V.No</th><th>Adres</th><th>İl</th><th>İlçe</th><th>Durum</th><th>İşlemler</th></tr></thead>
