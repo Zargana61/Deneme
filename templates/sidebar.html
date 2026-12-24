@@ -1,0 +1,124 @@
+<!-- ================================================= -->
+<!-- SOL SIDEBAR (DB'DEN GELEN DİNAMİK MENÜ) -->
+<!-- Tbl_900_Menu tablosundan gelen yapı için kullanılır -->
+<!-- ORJINAL CSS VE LAYOUT KORUNUR -->
+<!-- ================================================= -->
+<aside class="sidebar">
+
+    <ul class="sidebar-menu">
+
+        {# -------------------------------------------------
+           sidebar_menu
+           app.py içindeki context_processor'dan gelir
+           Yapı:
+           [
+             {
+               MenuID,
+               MenuAdi,
+               MenuUrl,
+               MenuIcon,
+               children: []
+             }
+           ]
+        ------------------------------------------------- #}
+
+
+
+        {% for menu in sidebar_menu %}
+            {% set menu_path = menu.MenuUrl|default('') %}
+            {% set is_current_menu = request.path|lower == menu_path|lower or request.path|lower == menu_path|lower ~ '/' %}
+            {% set has_active_child = False %}
+            {% if menu.children %}
+                {% for sub in menu.children %}
+                    {% if request.path|lower == sub.MenuUrl|lower or request.path|lower == sub.MenuUrl|lower ~ '/' %}
+                        {% set has_active_child = True %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {# Alt menüsü varsa class eklenir (CSS buna göre çalışır) #}
+            <li class="{% if menu.children and menu.children|length > 0 %}has-submenu{% endif %} {% if is_current_menu or has_active_child %}active{% endif %} {% if is_current_menu or has_active_child %}open{% endif %}">
+
+                {% if menu.children and menu.children|length > 0 %}
+                    <!-- =======================================
+                         ALT MENÜLÜ (PARENT) MENU
+                         ======================================= -->
+                    <a href="javascript:void(0);" class="dropdown-toggle {% if is_current_menu or has_active_child %}active open{% endif %}" aria-expanded="{% if is_current_menu or has_active_child %}true{% else %}false{% endif %}">
+
+                        {% if menu.MenuIcon %}
+                            <i class="{{ menu.MenuIcon }}"></i>
+                        {% endif %}
+
+                        <span>{{ menu.MenuAdi }}</span>
+
+                        <!-- OK / AÇ-KAPA İKONU -->
+                        <i class="fa-solid fas fa-caret-down arrow"></i>
+                    </a>
+
+                    <!-- ALT MENÜLER -->
+                    <ul class="submenu">
+                        {% for sub in menu.children %}
+                            {% set is_sub_active = request.path|lower == sub.MenuUrl|lower or request.path|lower == sub.MenuUrl|lower ~ '/' %}
+                            <li class="{% if is_sub_active %}active{% endif %}">
+                                <a href="{{ sub.MenuUrl }}" class="{% if is_sub_active %}active{% endif %}">
+
+                                    {% if sub.MenuIcon %}
+                                        <i class="{{ sub.MenuIcon }}"></i>
+                                    {% endif %}
+
+                                    <span>{{ sub.MenuAdi }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                {% else %}
+                    <!-- =======================================
+                         ALT MENÜSÜ OLMAYAN NORMAL MENU
+                         ======================================= -->
+                    <a href="{{ menu.MenuUrl }}" class="{% if is_current_menu %}active{% endif %}">
+
+                        {% if menu.MenuIcon %}
+                            <i class="{{ menu.MenuIcon }}"></i>
+                        {% endif %}
+
+                        <span>{{ menu.MenuAdi }}</span>
+                    </a>
+                {% endif %}
+
+            </li>
+
+        {% endfor %}
+
+    </ul>
+
+
+
+{# ============================================================
+   YÖNETİCİ PANELİ MENÜSÜ
+   Sadece SA ve ADMIN kullanıcıları görür
+============================================================ #}
+
+        {% if session.get('kullanici_adi', '')|trim|lower in ['admin', 'sa'] %}
+
+        <li class="menu-section-title">
+            Yönetici Paneli
+        </li>
+
+        <li class="sidebar-item">
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="sidebar-link">
+                <i class="fa-solid fa-user-shield"></i>
+                <span>Yönetici Paneli</span>
+            </a>
+        </li>
+
+        {% endif %}
+
+    <div class="sidebar-account-actions">
+        <a href="{{ url_for('auth.logout') }}" class="sidebar-logout-link">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Çıkış</span>
+        </a>
+    </div>
+
+</aside>

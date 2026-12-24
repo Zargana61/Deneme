@@ -1,0 +1,315 @@
+/* GENEL */
+:root {
+    /* Responsive Font Sizes - Desktop (>1200px) */
+    --font-base: 16px;
+    --font-h1: 28px;
+    --font-h2: 24px;
+    --font-h3: 20px;
+    --font-large: 18px;
+    --font-normal: 16px;
+    --font-small: 14px;
+    --font-xsmall: 12px;
+}
+
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: #f2f4f7;
+    font-size: var(--font-base);
+}
+
+/* ORTALAMA */
+.login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* KUTU */
+.login-box {
+    width: 380px;
+    padding: 36px;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    text-align: center;
+}
+
+/* LOGO */
+.logo {
+    width: 200px;
+    margin-bottom: 20px;
+}
+
+/* BAŞLIK */
+.login-box h2 {
+    margin-bottom: 24px;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+/* INPUT GRUP */
+.input-group {
+    display: flex;
+    align-items: center;
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    padding: 8px 12px;
+    background: #ffffff;
+}
+
+/* ICON */
+.input-group .material-icons {
+    color: #334155;
+    font-size: 22px;
+    margin-right: 10px;
+}
+
+/* INPUT */
+.input-group input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 500;
+    color: #0f172a;
+}
+
+/* PLACEHOLDER */
+.input-group input::placeholder {
+    color: #1f2937;
+    font-weight: 500;
+    opacity: 1;
+}
+
+/* FOCUS */
+.input-group:focus-within {
+    border-color: #1e3a8a;
+    box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+}
+
+/* BUTON */
+.login-box button {
+    width: 100%;
+    padding: 12px;
+    background-color: #1e3a8a;   /* DAHA SAKİN */
+    border: none;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.login-box button:hover {
+    background-color: #1e40af;
+}
+
+/* HATA */
+.error {
+    background: #fee2e2;
+    color: #7f1d1d;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+/* ================================================= */
+/* RESPONSIVE FONT ADJUSTMENTS */
+/* ================================================= */
+
+/* Tablet & Medium Devices (768px - 1023px) */
+@media (max-width: 1024px) {
+    :root {
+        --font-base: 15px;
+        --font-h2: 22px;
+        --font-large: 16px;
+        --font-normal: 15px;
+        --font-small: 13px;
+        --font-xsmall: 11px;
+    }
+    
+    .login-box {
+        width: 350px;
+        padding: 30px;
+    }
+    
+    .login-box h2 {
+        font-size: 20px;
+    }
+    
+    .input-group input {
+        font-size: 14px;
+    }
+    
+    .login-box button {
+        font-size: 14px;
+    }
+}
+
+/* Mobile Devices (480px - 767px) */
+@media (max-width: 768px) {
+    :root {
+        --font-base: 14px;
+        --font-h2: 20px;
+        --font-large: 15px;
+        --font-normal: 14px;
+        --font-small: 12px;
+        --font-xsmall: 10px;
+    }
+    
+    .login-box {
+        width: 90%;
+        max-width: 340px;
+        padding: 25px;
+        margin: 20px;
+    }
+    
+    .logo {
+        width: 180px;
+        margin-bottom: 15px;
+    }
+    
+    .login-box h2 {
+        font-size: 18px;
+        margin-bottom: 20px;
+    }
+    
+    .input-group {
+        margin-bottom: 15px;
+        padding: 7px 10px;
+    }
+    
+    .input-group .material-icons {
+        font-size: 20px;
+        margin-right: 8px;
+    }
+    
+    .input-group input {
+        font-size: 13px;
+    }
+    
+    .login-box button {
+        padding: 10px;
+        font-size: 13px;
+    }
+    
+    .error {
+        padding: 8px;
+        font-size: 12px;
+        margin-bottom: 14px;
+    }
+}
+
+/* Extra Small Mobile Devices (<480px) */
+@media (max-width: 480px) {
+    :root {
+        --font-base: 13px;
+        --font-h2: 18px;
+        --font-large: 13px;
+        --font-normal: 13px;
+        --font-small: 11px;
+        --font-xsmall: 9px;
+    }
+    
+    .login-box {
+        width: 95%;
+        max-width: 300px;
+        padding: 20px;
+        margin: 10px;
+    }
+    
+    .logo {
+        width: 160px;
+        margin-bottom: 12px;
+    }
+    
+    .login-box h2 {
+        font-size: 16px;
+        margin-bottom: 16px;
+    }
+    
+    .input-group {
+        margin-bottom: 12px;
+        padding: 6px 8px;
+    }
+    
+    .input-group .material-icons {
+        font-size: 18px;
+        margin-right: 6px;
+    }
+    
+    .input-group input {
+        font-size: 12px;
+    }
+    
+    .login-box button {
+        padding: 8px;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+    
+    .error {
+        padding: 6px;
+        font-size: 11px;
+        margin-bottom: 12px;
+    }
+}
+
+/* Ultra Small Devices (<360px) */
+@media (max-width: 360px) {
+    :root {
+        --font-base: 12px;
+        --font-h2: 16px;
+        --font-large: 12px;
+        --font-normal: 12px;
+        --font-small: 10px;
+        --font-xsmall: 8px;
+    }
+    
+    .login-box {
+        width: 98%;
+        padding: 15px;
+        border-radius: 6px;
+    }
+    
+    .logo {
+        width: 140px;
+        margin-bottom: 10px;
+    }
+    
+    .login-box h2 {
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+    
+    .input-group {
+        margin-bottom: 10px;
+        padding: 5px 6px;
+    }
+    
+    .input-group .material-icons {
+        font-size: 16px;
+        margin-right: 4px;
+    }
+    
+    .input-group input {
+        font-size: 11px;
+    }
+    
+    .login-box button {
+        padding: 6px;
+        font-size: 11px;
+        margin-top: 6px;
+    }
+    
+    .error {
+        padding: 4px;
+        font-size: 10px;
+        margin-bottom: 10px;
+    }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+
+    <!-- =================================================
+         Karakter seti
+         Türkçe karakterler için UTF-8
+         ================================================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- =================================================
+         Sayfa başlığı
+         Alt template'ler bu block'u override edebilir
+         ================================================= -->
+    <title>{% block title %}Parazit ERP{% endblock %}</title>
+
+    <!-- =================================================
+         Google Font – Roboto
+         Sistem genelinde kullanılan ana font
+         ================================================= -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- =================================================
+         Google Material Icons
+         Login ve bazı UI ikonları için
+         ================================================= -->
+    <link
+        href="https://fonts.googleapis.com/icon?family=Material+Icons"
+        rel="stylesheet"
+    >
+
+    <!-- =================================================
+         Sayfaya özel CSS alanı
+         - login.css
+         - dashboard.css
+         - adminpanel.css
+         gibi dosyalar buradan eklenir
+         ================================================= -->
+    {% block css %}{% endblock %}
+
+</head>
+
+<body>
+
+    <!-- =================================================
+         ANA SİSTEM YAPISI
+         -------------------------------------------------
+         Bu base.html genelde:
+         - login sayfaları
+         - sade ekranlar
+         için kullanılır
+         ================================================= -->
+    {% block content %}{% endblock %}
+
+</body>
+</html>

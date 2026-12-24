@@ -1,0 +1,39 @@
+<!-- layout.html template'ini extend ediyoruz (kalıtıyoruz) -->
+{% extends "layout.html" %}
+
+<!-- Sayfa title bloğu -->
+{% block title %}Dashboard | Parazit ERP{% endblock %}
+
+<!-- İçerik bloğu başlangıcı -->
+{% block content %}
+
+<!-- Dashboard grid container'ı (dashboard kartları için) -->
+<div class="dashboard-grid">
+
+    <!-- İlk dashboard kartı -->
+    <div class="dashboard-card">
+        <!-- Kart başlığı -->
+        <div class="card-title">Günlük Sipariş</div>
+        <!-- Kart değeri (şu an statik 0, daha sonra dinamik olacak) -->
+        <div class="card-value">0</div>
+    </div>
+
+    <!-- İkinci dashboard kartı -->
+    <div class="dashboard-card">
+        <!-- Kart başlığı -->
+        <div class="card-title">Fasona Çıkan</div>
+        <!-- Kart değeri (şu an statik 0) -->
+        <div class="card-value">0</div>
+    </div>
+
+    <!-- Üçüncü dashboard kartı -->
+    <div class="dashboard-card">
+        <!-- Kart başlığı -->
+        <div class="card-title">Fasondan Gelen</div>
+        <!-- Kart değeri (şu an statik 0) -->
+        <div class="card-value">0</div>
+    </div>
+
+</div>
+
+{% endblock %}  <!-- İçerik bloğu sonu -->

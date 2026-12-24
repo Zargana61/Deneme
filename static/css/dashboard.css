@@ -1,0 +1,592 @@
+/* ================================================= */
+/* GENEL */
+/* ================================================= */
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    /* Responsive Font Sizes - Desktop (>1200px) */
+    --font-base: 16px;
+    --font-h1: 28px;
+    --font-h2: 24px;
+    --font-h3: 20px;
+    --font-h4: 18px;
+    --font-h5: 16px;
+    --font-large: 18px;
+    --font-normal: 16px;
+    --font-small: 14px;
+    --font-xsmall: 12px;
+}
+
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background-color: #f4f6f8;
+    color: #2c3e50;
+    font-size: var(--font-base);
+}
+
+h1 { font-size: var(--font-h1); }
+h2 { font-size: var(--font-h2); }
+h3 { font-size: var(--font-h3); }
+h4 { font-size: var(--font-h4); }
+h5 { font-size: var(--font-h5); }
+
+p, span, li { font-size: var(--font-normal); }
+small { font-size: var(--font-xsmall); }
+button, .btn { font-size: var(--font-normal); }
+input, textarea, select { font-size: var(--font-normal); }
+table td, table th { font-size: var(--font-small); }
+
+/* ================================================= */
+/* TOP BAR */
+/* ================================================= */
+.topbar {
+    height: 60px;
+    background-color: #1f2d3d;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+}
+
+.logo-box {
+    background-color: #1f2d3d;
+    display: flex;
+    align-items: center;
+}
+
+.logo-box img {
+    height:57px;
+}
+
+.system-name {
+    margin-left: 10px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.topbar-right a {
+    margin-left: 15px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.topbar-link {
+    color: #bdc3c7;
+}
+
+.logout-btn {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* SAYFA ALANI */
+.page-area {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: calc(100vh - 60px);
+}
+
+/* CONTENT */
+.content {
+    flex: 1;               /* 🔴 EN ÖNEMLİ SATIR */
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* DASHBOARD GRID */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+
+/* ================================================= */
+/* ANA WRAPPER */
+/* ================================================= */
+.main-wrapper {
+    display: flex;
+    min-height: calc(100vh - 60px);
+}
+
+/* ================================================= */
+/* SIDEBAR */
+/* ================================================= */
+.sidebar {
+    width: 250px;
+    background-color: #2c3e50; /* koyu gri */
+    flex-shrink: 0;
+}
+
+/* Menü listesi */
+.sidebar-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* -------------------------------------------------
+ *   MENU ITEM (li)
+ *   Alt çizgiler ve border KALDIRILDI
+ *   ------------------------------------------------- */
+.sidebar-menu li {
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* -------------------------------------------------
+ *   MENU LINK (a)
+ *   ------------------------------------------------- */
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 14px 20px;
+
+    color: #ecf0f1;           /* BEYAZ */
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;   /* ALT ÇİZGİ YOK */
+    border: none;
+
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Menü etiketi global `span` kuralından etkilenmez; bağlantının 13px/600 ölçüsünü kullanır. */
+.sidebar-menu a span {
+    font-size: inherit;
+    font-weight: inherit;
+}
+
+/* ICON RENGİ */
+.sidebar-menu a i {
+    color: #E49E00;
+}
+
+/* -------------------------------------------------
+ *   HOVER
+ *   ------------------------------------------------- */
+.sidebar-menu a:hover {
+    background-color: #34495e; /* hover gri */
+    color: #ffffff;
+}
+
+.sidebar-menu a:hover i {
+    color: #ffffff;
+}
+
+/* -------------------------------------------------
+ *   AÇIK / AKTİF MENU
+ *   ------------------------------------------------- */
+.sidebar-menu li.open > a {
+    background-color: #1f2d3d;
+    color: #ffffff;
+}
+
+.sidebar-menu li.open > a i {
+    color: #ffffff;
+}
+
+/* =====================================================
+ *   SIDEBAR TREE MENU (Tbl_900_Menu)
+ *   ===================================================== */
+
+/* Alt menüler varsayılan KAPALI */
+.sidebar-menu .submenu {
+    display: none;
+    padding-left: 18px;
+    background-color: #1f2d3d;
+}
+
+/* Açık ana menünün alt menüsü */
+.sidebar-menu li.open > .submenu {
+    display: block;
+}
+
+/* Alt menü linkleri */
+.sidebar-menu .submenu a {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #dfe6e9;
+}
+
+/* Alt menü hover */
+.sidebar-menu .submenu a:hover {
+    background-color: #34495e;
+    color: #ffffff;
+}
+
+/* -------------------------------------------------
+ *   ALT MENÜ OK İKONU
+ *   ------------------------------------------------- */
+.sidebar-menu .arrow {
+    margin-left: auto;
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+/* Açıkken ok döner */
+.sidebar-menu li.open > a .arrow {
+    transform: rotate(180deg);
+}
+
+/* ================================================= */
+/* FOOTER */
+/* ================================================= */
+.footer {
+    height: 40px;
+    background-color: #ecf0f1; /* Açık gri profesyonel zemin */
+    border-top: 1px solid #7d7d7d;
+
+    display: flex;                /* Esnek kutu disiplini başlar */
+    justify-content: space-between; /* SOL ve SAĞI zıt köşelere iter */
+    align-items: center;          /* Dikeyde milimetrik ortalar */
+
+    padding: 0 20px;
+    font-size: 12px;
+    color: #2c3e50;
+    position: fixed;              /* Sayfanın altına mühürler */
+    bottom: 0;
+    width: calc(100% - 250px);    /* Sidebar genişliğini hesaba katar */
+    z-index: 1000;
+}
+
+/* Sol taraftaki öğeleri yan yana dizen grup */
+.footer-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.footer-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Footer içindeki ikonların yeşil tonu */
+.footer i {
+    color: #006400 !important; /* DarkGreen disiplini */
+}
+
+.footer-divider {
+    color: #95a5a6;
+    margin: 0 5px;
+}
+
+/* Sağ taraftaki saat grubu */
+.footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+/* ================================================= */
+/* RESPONSIVE FONT ADJUSTMENTS */
+/* ================================================= */
+
+/* Tablet & Medium Devices (768px - 1023px) */
+@media (max-width: 1024px) {
+    :root {
+        --font-base: 15px;
+        --font-h1: 26px;
+        --font-h2: 22px;
+        --font-h3: 18px;
+        --font-h4: 16px;
+        --font-h5: 15px;
+        --font-large: 16px;
+        --font-normal: 15px;
+        --font-small: 13px;
+        --font-xsmall: 11px;
+    }
+    
+    .system-name {
+        font-size: 15px;
+    }
+    
+    .sidebar-menu a {
+        font-size: 13px;
+    }
+    
+    .sidebar-menu .submenu a {
+        font-size: 11px;
+    }
+}
+
+/* Mobile Devices (480px - 767px) */
+@media (max-width: 768px) {
+    :root {
+        --font-base: 14px;
+        --font-h1: 24px;
+        --font-h2: 20px;
+        --font-h3: 16px;
+        --font-h4: 14px;
+        --font-h5: 13px;
+        --font-large: 15px;
+        --font-normal: 14px;
+        --font-small: 12px;
+        --font-xsmall: 10px;
+    }
+    
+    .topbar {
+        height: 55px;
+        padding: 0 15px;
+    }
+    
+    .system-name {
+        font-size: 14px;
+    }
+    
+    .logo-box img {
+        height: 50px;
+    }
+    
+    .sidebar-menu a {
+        font-size: 12px;
+        padding: 12px 15px;
+    }
+    
+    .sidebar-menu .submenu a {
+        font-size: 10px;
+        padding: 10px 15px;
+    }
+    
+    .sidebar-menu .arrow {
+        font-size: 10px;
+    }
+    
+    .footer {
+        width: calc(100% - 200px);
+        font-size: 11px;
+        padding: 0 15px;
+    }
+    
+    .breadcrumb-current {
+        font-size: 13px;
+    }
+    
+    .topbar-left .breadcrumb-current span {
+        font-size: 12px;
+    }
+}
+
+/* Extra Small Mobile Devices (<480px) */
+@media (max-width: 480px) {
+    :root {
+        --font-base: 13px;
+        --font-h1: 20px;
+        --font-h2: 18px;
+        --font-h3: 14px;
+        --font-h4: 13px;
+        --font-h5: 12px;
+        --font-large: 13px;
+        --font-normal: 13px;
+        --font-small: 11px;
+        --font-xsmall: 9px;
+    }
+    
+    .topbar {
+        height: 50px;
+        padding: 0 10px;
+        flex-direction: column;
+        justify-content: center;
+    }
+    
+    .topbar-left {
+        width: 100%;
+        margin-bottom: 5px;
+    }
+    
+    .topbar-right {
+        width: 100%;
+        font-size: 11px;
+    }
+    
+    .system-name {
+        font-size: 12px;
+        margin-left: 5px;
+    }
+    
+    .logo-box img {
+        height: 40px;
+    }
+    
+    .sidebar {
+        width: 200px;
+    }
+    
+    .sidebar-menu a {
+        font-size: 11px;
+        padding: 10px 12px;
+    }
+    
+    .sidebar-menu .submenu a {
+        font-size: 9px;
+        padding: 8px 12px;
+    }
+    
+    .sidebar-menu .arrow {
+        font-size: 9px;
+    }
+    
+    .main-content {
+        width: calc(100% - 200px);
+    }
+    
+    .footer {
+        width: calc(100% - 200px);
+        font-size: 10px;
+        padding: 0 10px;
+        height: 35px;
+    }
+    
+    .breadcrumb-current {
+        font-size: 11px;
+    }
+    
+    .topbar-left .breadcrumb-current span {
+        font-size: 10px;
+    }
+}
+
+/* Ultra Small Devices (<360px) */
+@media (max-width: 360px) {
+    :root {
+        --font-base: 12px;
+        --font-h1: 18px;
+        --font-h2: 16px;
+        --font-h3: 13px;
+        --font-h4: 12px;
+        --font-h5: 11px;
+        --font-large: 12px;
+        --font-normal: 12px;
+        --font-small: 10px;
+        --font-xsmall: 8px;
+    }
+    
+    .system-name {
+        font-size: 11px;
+        display: none;
+    }
+    
+    .sidebar-menu a {
+        font-size: 10px;
+        padding: 8px 10px;
+    }
+    
+    .sidebar-menu .submenu a {
+        font-size: 8px;
+        padding: 6px 10px;
+    }
+    
+    .footer {
+        font-size: 9px;
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .footer-divider {
+        display: none;
+    }
+}
+
+
+/* Parazit Mail Desk ve hesap işlemleri */
+.topbar-maildesk-link, .topbar-help-link { display:inline-flex; align-items:center; gap:7px; }
+.topbar-maildesk-link i, .topbar-help-link i { color:#e49e00; }
+.sidebar { display:flex; flex-direction:column; }
+.sidebar-account-actions { margin-top:auto; padding:12px 12px 16px; border-top:1px solid rgba(236,240,241,.12); }
+.sidebar-logout-link { display:flex; align-items:center; gap:10px; min-height:40px; padding:0 16px; border-radius:6px; color:#e8edf1; font-size:12px; font-weight:600; text-decoration:none; transition:background-color .2s ease, color .2s ease; }
+.sidebar-logout-link i { color:#e49e00; }
+.sidebar-logout-link:hover { background:#34495e; color:#fff; }
+.sidebar-logout-link:hover i { color:#fff; }
+@media (max-width:768px) { .topbar-maildesk-link, .topbar-help-link { font-size:10px; } .sidebar-account-actions { padding-bottom:12px; } }
+
+/* =================================================
+   GLOBAL RESPONSIVE LAYOUT OVERRIDES
+   1920x1080 ana hedef; küçülen ekranlarda içerik önce korunur.
+   ================================================= */
+.page-area { min-width: 0; }
+
+@media (max-width: 900px) {
+    .topbar {
+        height: 56px;
+        padding: 0 14px;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .topbar-right a { margin-left: 0; font-size: 12px; }
+    .sidebar { width: 210px; }
+    .page-area { width: calc(100% - 210px); }
+    .footer { width: calc(100% - 210px); padding: 0 12px; }
+}
+
+@media (max-width: 680px) {
+    .topbar {
+        min-height: 56px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px 10px;
+    }
+
+    .topbar-left { min-width: 0; }
+    .topbar-right {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 6px 12px;
+    }
+
+    .topbar-right a { font-size: 11px; }
+    .main-wrapper { flex-direction: column; }
+    .sidebar {
+        width: 100%;
+        max-height: 225px;
+        overflow-y: auto;
+    }
+
+    .sidebar-menu a { padding: 10px 14px; font-size: 13px; }
+    .sidebar-menu .submenu { padding-left: 12px; }
+    .sidebar-menu .submenu a { padding: 9px 14px; font-size: 12px; }
+    .page-area { width: 100%; }
+    .footer {
+        position: static;
+        width: 100%;
+        min-height: 36px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        padding: 8px 10px;
+    }
+
+    .footer-left,
+    .footer-right { font-size: 11px; }
+}
+
+@media (max-width: 420px) {
+    .sidebar { max-height: 180px; }
+    .sidebar-account-actions { padding: 8px; }
+    .footer-left { flex-wrap: wrap; }
+    .footer-right { width: 100%; }
+}

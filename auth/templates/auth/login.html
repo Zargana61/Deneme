@@ -1,0 +1,73 @@
+<!-- base.html template'ini extend ediyoruz (kalıtıyoruz) -->
+{% extends "base.html" %}
+
+<!-- CSS blok başlangıcı -->
+{% block css %}
+<!-- login.css dosyasını static klasöründen yüklüyoruz -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+{% endblock %}
+
+<!-- İçerik bloğu başlangıcı -->
+{% block content %}
+<!-- Login sayfası wrapper div'i -->
+<div class="login-wrapper">
+
+    <!-- Login kutusu container'ı -->
+    <div class="login-box">
+
+        <!-- LOGO -->
+        <!-- Uygulama logosunu static klasöründen yüklüyoruz -->
+        <img src="{{ url_for('static', filename='img/parazit_logo.png') }}" class="logo">
+
+        <!-- Sayfa başlığı -->
+        <h2>Sisteme Giriş</h2>
+
+        <!-- HATA MESAJI BLOĞU -->
+        <!-- Flask'ın flash mesajlarını alıyoruz (hata mesajları için) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <!-- Tüm mesajları döngü ile geziyoruz -->
+            {% for category, message in messages %}
+              <!-- Hata mesajını gösteren div -->
+              <div class="error">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Giriş formu (POST methodu ile submit edilecek) -->
+        <form method="post">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+            <!-- KULLANICI ADI INPUT GRUBU -->
+            <div class="input-group">
+                <!-- Material icon (kullanıcı simgesi) -->
+                <span class="material-icons">person</span>
+                <!-- Kullanıcı adı input alanı -->
+                <input
+                      type="text"
+                      name="username"
+                      placeholder="Kullanıcı Adı"
+                      required
+                      autofocus
+                  >
+             </div>
+
+            <!-- ŞİFRE INPUT GRUBU -->
+            <div class="input-group">
+                <!-- Material icon (kilit simgesi) -->
+                <span class="material-icons">lock</span>
+                <!-- Şifre input alanı (type=password ile noktalar görünür) -->
+                <input type="password"
+                       name="password"
+                       placeholder="Şifre"
+                       required>
+            </div>
+
+            <!-- Form submit butonu -->
+            <button type="submit">GİRİŞ YAP</button>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}

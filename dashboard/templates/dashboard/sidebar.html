@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- HTML5 doküman türü ve Türkçe dil etiketi -->
+<html lang="tr">
+<head>
+    <!-- Karakter seti tanımlaması (UTF-8 Türkçe karakterler için) -->
+    <meta charset="UTF-8">
+    <!-- Sayfa başlığı -->
+    <title>Dashboard</title>
+
+    <!-- Dashboard CSS dosyasını yüklüyoruz -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">  <!-- static klasöründen CSS dosyasını yükle -->
+</head>
+<body>
+
+    <!-- SIDEBAR BÖLÜMÜ -->
+    <!-- dashboard/sidebar.html template'ini include ediyoruz (içe aktarıyoruz) -->
+    {% include "dashboard/sidebar.html" %}
+
+    <!-- ANA İÇERİK BÖLÜMÜ -->
+    <div class="content">
+        <!-- Sayfa başlığı -->
+        <h1>Dashboard</h1>
+    </div>
+
+    <!-- Dashboard JavaScript dosyasını yüklüyoruz -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
