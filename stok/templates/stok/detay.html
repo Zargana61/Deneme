@@ -1,0 +1,221 @@
+{% extends "layout.html" %}
+{% block title %}Hammadde Stok Detayı | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-boxes-stacked{% endblock %}
+{% block page_title %}Hammadde Stok Detayı{% endblock %}
+{% block page_description %}Tbl_200_Stoklar üzerinde hammadde kimliği ve tedarikçi ilişkileri{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .detail-page{display:grid;gap:20px}.detail-card{background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:22px}.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.meta-item{padding:12px;background:#f8fafc;border-radius:7px}.meta-item span{display:block;color:var(--text-light);font-size:12px;margin-bottom:5px}.meta-item strong{color:var(--text-dark)}.form-control-pro{width:100%}.form-group{margin-bottom:14px}.supplier-form{background:#f8fafc;padding:16px;border-radius:8px;margin:18px 0}.supplier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.table-wrapper{overflow:auto}.back-link{display:inline-flex;align-items:center;gap:7px;color:var(--secondary-color);text-decoration:none;font-size:13px}@media(max-width:900px){.meta-grid,.supplier-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}@media(max-width:560px){.meta-grid,.supplier-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+{% if not stok %}
+    <div class="detail-card"><p>Stok kartı bulunamadı.</p><a class="btn btn-primary" href="{{ url_for('stok.index') }}">Listeye dön</a></div>
+{% else %}
+    <a class="back-link" href="{{ url_for('stok.index') }}"><i class="fas fa-arrow-left"></i> Hammadde stok listesine dön</a>
+    <div class="detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;"><h3 style="margin:0;"><i class="fas fa-boxes-stacked" style="color:var(--secondary-color);"></i> {{ stok.StokAdi }}</h3>{% if stok.Aktifmi|int == 1 %}<span class="badge badge-success">Aktif</span>{% else %}<span class="badge badge-danger">Pasif</span>{% endif %}</div>
+        <div class="meta-grid">
+            <div class="meta-item"><span>Stok kodu</span><strong>{{ stok.StokKodu }}</strong></div>
+            <div class="meta-item"><span>Ürün türü</span><strong>{{ stok.Hammadde_Tipi or '-' }}</strong></div>
+            <div class="meta-item"><span>Stok tipi</span><strong>{{ stok.StokTipAdi or '-' }}</strong></div>
+            <div class="meta-item"><span>Stok grubu</span><strong>{{ stok.StokGrupAdi or '-' }}</strong></div>
+            <div class="meta-item"><span>Ölçü birimi</span><strong>{{ stok.BirimAdi or stok.BirimKodu or '-' }}{% if stok.BirimKodu %} ({{ stok.BirimKodu }}){% endif %}</strong></div>
+            <div class="meta-item"><span>KDV oranı</span><strong>{% if stok.StokKdvOrani is not none %}%{{ ('%.2f'|format(stok.StokKdvOrani|float)).replace('.', ',') }}{% else %}-{% endif %}</strong></div>
+            <div class="meta-item"><span>Min. / Maks. miktar</span><strong>{{ stok.MinMiktar if stok.MinMiktar is not none else '-' }} / {{ stok.MaxMiktar if stok.MaxMiktar is not none else '-' }}</strong></div>
+            <div class="meta-item"><span>Perakende / toptan iskonto</span><strong>%{{ ('%.2f'|format((stok.PerakendeIskonto or 0)|float)).replace('.', ',') }} / %{{ ('%.2f'|format((stok.ToptanIskonto or 0)|float)).replace('.', ',') }}</strong></div>
+            <div class="meta-item"><span>Fiyatlandırma</span><strong>{{ stok.FiyatlandirmaKodu or 'Fiyat tablosu bekleniyor' }}</strong></div>
+            <div class="meta-item"><span>Renk takibi</span><strong>{{ 'Evet' if stok.RenkTakibi|int == 1 else 'Hayır' }}</strong></div>
+            <div class="meta-item"><span>Lot takibi</span><strong>{{ 'Evet' if stok.LotTakibi|int == 1 else 'Hayır' }}</strong></div>
+            <div class="meta-item"><span>Kalite kontrol</span><strong>{{ 'Gerekli' if stok.KaliteKontrolGerekli|int == 1 else 'Gerekli değil' }}</strong></div>
+        </div>
+        {% if stok.Aciklama %}<p style="margin:18px 0 0;color:var(--text-light);">{{ stok.Aciklama }}</p>{% endif %}
+    </div>
+
+    <div class="detail-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;"><i class="fas fa-truck-field" style="color:var(--secondary-color);"></i> Tedarikçiler</h3><span class="badge badge-primary">{{ tedarikciler|length }} ilişki</span></div>
+
+    </div>
+
+    <div class="detail-card" id="variant-matrix-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><h3 style="margin:0;"><i class="fas fa-th-large" style="color:var(--secondary-color);"></i> Varyant Matrisi / Toplu Oluşturma</h3></div>
+        <p style="font-size:13px;color:var(--text-light);margin:10px 0 0;">Beden grubu seçip renk satırları ekleyerek toplu varyant oluşturabilirsiniz. Kaydetme sonrası tekil varyantlar veri tabanına eklenir.</p>
+        <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end">
+            <div class="form-group"><label>Beden grubu</label><select id="vm_beden_grup" class="form-control-pro"><option value="">Seçiniz...</option></select></div>
+            <div class="form-group"><label>Varsayılan birim fiyat</label><input id="vm_unit_price" class="form-control-pro" type="number" step="0.01" min="0" value="0"></div>
+            <div class="form-group"><label>&nbsp;</label><div style="display:flex;gap:8px"><button id="vm_add_row" class="btn btn-primary">Renk Satırı Ekle</button><button id="vm_bulk_save" class="btn btn-success">Toplu Varyant Oluştur</button></div></div>
+        </div>
+        <div id="vm_matrix" class="table-wrapper" style="margin-top:14px;overflow:auto"></div>
+
+        <hr>
+        <h4>Kavala (Asorti) Oluştur</h4>
+        <p style="font-size:13px;color:var(--text-light);">Kavala oluşturmak için beden başına koli içi adetleri girin ve Kaydet'e basın.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;margin-top:8px">
+            <div class="form-group"><label>Kavala adı</label><input id="kavala_name" class="form-control-pro" type="text"></div>
+            <div class="form-group"><label>Koli barkodu (ITF-14)</label><input id="kavala_barcode" class="form-control-pro" type="text"></div>
+        </div>
+        <div id="kavala_matrix_holder" style="margin-top:8px"></div>
+        <div style="margin-top:8px"><button id="kavala_save" class="btn btn-primary">Kavala Oluştur</button></div>
+    </div>
+        <p style="font-size:13px;color:var(--text-light);margin:10px 0 0;">Aynı hammadde birden fazla cari tedarikçiye bağlanabilir. Bu bölüm stok miktarı oluşturmaz; satın alma karşılaştırması için master data tutar.</p>
+        {% if can_add %}<form class="supplier-form" action="{{ url_for('stok.tedarikci_ekle', id=stok.StokKartID) }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="supplier-grid">
+                <div class="form-group"><label>Tedarikçi cari *</label><select class="form-control-pro" name="cari_id" required><option value="">Seçiniz...</option>{% for cari in supplier_options %}<option value="{{ cari.cariID }}">{{ cari.CariAdi }} ({{ cari.cariKod }})</option>{% endfor %}</select></div>
+                <div class="form-group"><label>Tedarikçi stok kodu *</label><input class="form-control-pro" name="tedarikci_stok_kodu" required maxlength="120"></div>
+                <div class="form-group"><label>Tedarikçi ürün adı</label><input class="form-control-pro" name="tedarikci_urun_adi" maxlength="255"></div>
+                <div class="form-group"><label>Öncelik</label><select class="form-control-pro" name="oncelik"><option>BIRINCIL</option><option selected>ALTERNATIF</option><option>ACIL</option></select></div>
+                <div class="form-group"><label>Satın alma birimi</label><select class="form-control-pro" name="satin_alma_birimi"><option>MT</option><option>KG</option><option selected>ADET</option><option>TOP</option><option>KOLI</option></select></div>
+                <div class="form-group"><label>Minimum sipariş</label><input class="form-control-pro" type="number" name="minimum_siparis" value="0" min="0" step="0.0001"></div>
+                <div class="form-group"><label>Top/rulo ölçüsü</label><input class="form-control-pro" type="number" name="top_olcusu" min="0" step="0.0001"></div>
+                <div class="form-group"><label>Ortalama termin (gün)</label><input class="form-control-pro" type="number" name="ortalama_termin_gun" value="0" min="0"></div>
+                <div class="form-group"><label>Birim fiyat</label><input class="form-control-pro" type="number" name="birim_fiyat" value="0" min="0" step="0.000001"></div>
+                <div class="form-group"><label>Para birimi</label><select class="form-control-pro" name="para_birimi"><option selected>TRY</option><option>EUR</option><option>USD</option><option>GBP</option></select></div>
+                <div class="form-group"><label>Fiyat başlangıç</label><input class="form-control-pro" type="date" name="fiyat_baslangic"></div>
+                <div class="form-group"><label>Fiyat bitiş</label><input class="form-control-pro" type="date" name="fiyat_bitis"></div>
+                <div class="form-group"><label>Kalite / sertifika</label><input class="form-control-pro" name="kalite_sertifika" maxlength="255"></div>
+                <div class="form-group" style="grid-column:span 3;"><label>Not</label><input class="form-control-pro" name="notlar" maxlength="1000"></div>
+                <div style="display:flex;align-items:end;"><button class="btn btn-primary" type="submit"><i class="fas fa-link"></i> İlişkiyi kaydet</button></div>
+            </div>
+        </form>{% endif %}
+        <div class="table-wrapper"><table><thead><tr><th>Cari</th><th>Tedarikçi kodu</th><th>Öncelik</th><th>Birim</th><th>Min. sipariş</th><th>Termin</th><th>Fiyat</th><th>Durum</th></tr></thead><tbody>
+        {% for tedarikci in tedarikciler %}<tr><td><strong>{{ tedarikci.CariAdi }}</strong><br><small>{{ tedarikci.cariKod }}</small></td><td>{{ tedarikci.TedarikciStokKodu }}</td><td>{{ tedarikci.Oncelik }}</td><td>{{ tedarikci.SatinAlmaBirimi }}</td><td>{{ tedarikci.MinimumSiparis or 0 }}</td><td>{{ tedarikci.OrtalamaTerminGun or 0 }} gün</td><td>{{ tedarikci.BirimFiyat or 0 }} {{ tedarikci.ParaBirimi }}</td><td>{% if tedarikci.AktifMi|int == 1 %}<span class="badge badge-success">Aktif</span>{% else %}<span class="badge badge-danger">Pasif</span>{% endif %}</td></tr>{% else %}<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-light);">Bu hammaddeye henüz tedarikçi bağlanmamış.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+{% endif %}
+</div>
+
+<script>
+(function(){
+    const stokId = {{ id }};
+    // Server-side helper payload (fallback when AJAX helper endpoints are blocked or empty)
+    const SERVER_HELPERS = {{ helpers|tojson | safe }} || {};
+    function fetchJson(u){return fetch(u,{credentials:'same-origin'}).then(r=>r.ok? r.json():Promise.reject(r.statusText));}
+    // load beden gruplari
+    const bedenSelect = document.getElementById('vm_beden_grup');
+    let currentSizes = []; // array of {BedenID,BedenKodu,BedenAdi}
+    let renkList = SERVER_HELPERS.renkler || [];
+
+    function loadBedenGruplari(){
+        // populate from server-rendered helpers first (if available)
+        try{
+            const seed = SERVER_HELPERS.beden_gruplari || [];
+            seed.forEach(g=>{ const o=document.createElement('option'); o.value=g.BedenGrupID; o.textContent=g.BedenGrupAdi; bedenSelect.appendChild(o); });
+        }catch(e){}
+        // then attempt to refresh from API
+        fetchJson('/stok/api/helper/beden-gruplari').then(d=>{
+            const list = d.beden_gruplari||[];
+            // clear existing non-default options
+            Array.from(bedenSelect.querySelectorAll('option')).forEach(opt=>{ if(opt.value) opt.remove(); });
+            list.forEach(g=>{ const o=document.createElement('option'); o.value=g.BedenGrupID; o.textContent=g.BedenGrupAdi; bedenSelect.appendChild(o); });
+        }).catch(()=>{});
+    }
+    function loadRenkler(){
+        // use server helpers first
+        renkList = SERVER_HELPERS.renkler || [];
+        // try to refresh from API
+        fetchJson('/stok/api/helper/renkler').then(d=>{ renkList = d.renkler||[]; }).catch(()=>{});
+    }
+
+    function loadSizesForGroup(gid){
+        currentSizes = [];
+        if(!gid) { renderMatrix(); renderKavala(); return; }
+        fetchJson('/stok/api/helper/bedenler/'+gid).then(d=>{ currentSizes = d.bedenler||[]; renderMatrix(); renderKavala(); }).catch(()=>{ currentSizes=[]; renderMatrix(); renderKavala(); });
+    }
+
+    // matrix state: rows = [{id, renk_id, renk_text, quantities: {bedenId:qty,...}, unit_price}]
+    let rows = [];
+    let rowCounter = 1;
+
+    function renderMatrix(){
+        const holder = document.getElementById('vm_matrix');
+        if(!holder) return;
+        if(!currentSizes.length){ holder.innerHTML='<div class="muted">Önce beden grubu seçin veya beden tanımı yok.</div>'; return; }
+        let html = '<table class="stock-table" style="width:100%;border-collapse:collapse;"><thead><tr><th>Renk / Beden</th>';
+        currentSizes.forEach(s=> html += `<th style="min-width:60px;text-align:center">${s.BedenKodu}</th>`);
+        html += '<th style="min-width:80px">Toplam</th></tr></thead><tbody>';
+        rows.forEach(r=>{
+            html += `<tr data-rowid="${r.id}"><td><select class="vm_color_select">`;
+            html += '<option value="">Renk seçin...</option>';
+            renkList.forEach(rc=> html += `<option value="${rc.RenkID}" ${rc.RenkID==r.renk_id? 'selected':''}>${rc.RenkKodu} - ${rc.RenkAdi}</option>`);
+            html += `</select></td>`;
+            let total = 0;
+            currentSizes.forEach(s=>{
+                const val = r.quantities[s.BedenID]||'';
+                html += `<td><input type="number" min="0" class="vm_qty" data-bid="${s.BedenID}" value="${val}" style="width:64px"></td>`;
+                total += Number(val)||0;
+            });
+            html += `<td class="vm_row_total">${total}</td></tr>`;
+        });
+        html += '</tbody></table>';
+        holder.innerHTML = html;
+        // attach events
+        holder.querySelectorAll('.vm_qty').forEach(inp=>{ inp.addEventListener('input', onQtyChange); });
+        holder.querySelectorAll('.vm_color_select').forEach(sel=>{ sel.addEventListener('change', onColorChange); });
+    }
+
+    function onQtyChange(ev){
+        const inp = ev.currentTarget; const tr = inp.closest('tr'); const rid = tr.getAttribute('data-rowid'); const bid = inp.getAttribute('data-bid'); const val = Number(inp.value)||0;
+        const row = rows.find(x=>String(x.id)===String(rid)); if(!row) return; row.quantities[bid]=val; // update
+        // update total cell
+        const total = Object.values(row.quantities).reduce((a,b)=>a+(Number(b)||0),0);
+        tr.querySelector('.vm_row_total').textContent = total;
+    }
+    function onColorChange(ev){ const sel=ev.currentTarget; const tr=sel.closest('tr'); const rid=tr.getAttribute('data-rowid'); const row=rows.find(x=>String(x.id)===String(rid)); if(row){ row.renk_id = sel.value;} }
+
+    document.getElementById('vm_add_row').addEventListener('click', ()=>{
+        if(!currentSizes.length){ alert('Önce beden grubu seçin.'); return; }
+        rows.push({ id: rowCounter++, renk_id: '', quantities: {}, unit_price: Number(document.getElementById('vm_unit_price').value)||0 });
+        renderMatrix();
+    });
+
+    document.getElementById('vm_bulk_save').addEventListener('click', ()=>{
+        if(!rows.length){ alert('Eklenmiş satır yok.'); return; }
+        const payloadRows = [];
+        rows.forEach(r=>{
+            const renk_id = r.renk_id;
+            for(const bid in r.quantities){ const qty = Number(r.quantities[bid]||0); if(qty>0){ payloadRows.push({ renk_id: renk_id, beden_id: Number(bid), miktar: qty, birim_fiyat: Number(r.unit_price)||Number(document.getElementById('vm_unit_price').value)||0 }); } }
+        });
+        if(!payloadRows.length){ alert('Herhangi bir miktar girilmedi.'); return; }
+        fetchJson('/stok/api/variants/bulk_add').then(()=>{}).catch(()=>{});
+        fetch('/stok/api/variants/bulk_add', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ stok_id: stokId, rows: payloadRows }) }).then(r=>r.json()).then(resp=>{
+            if(resp.success){ alert('Varyantlar eklendi.'); location.reload(); } else { alert('Hata: '+(resp.errors? resp.errors.join('\n') : resp.error || 'Beklenmeyen hata')); }
+        }).catch(e=>{ alert('İstek sırasında hata: '+e); });
+    });
+
+    // Kavala rendering
+    function renderKavala(){
+        const holder = document.getElementById('kavala_matrix_holder'); if(!holder) return;
+        if(!currentSizes.length){ holder.innerHTML='Önce beden grubu seçin.'; return; }
+        let html = '<table class="stock-table" style="width:100%;border-collapse:collapse;"><thead><tr><th>Beden</th>';
+        currentSizes.forEach(s=> html += `<th style="min-width:60px;text-align:center">${s.BedenKodu}</th>`);
+        html += '</tr></thead><tbody><tr><td>Koli içi adet</td>';
+        currentSizes.forEach(s=> html += `<td><input type="number" min="0" class="kav_qty" data-bid="${s.BedenID}" value="0" style="width:64px"></td>`);
+        html += '</tr></tbody></table>';
+        holder.innerHTML = html;
+    }
+
+    document.getElementById('kavala_save').addEventListener('click', ()=>{
+        const name = document.getElementById('kavala_name').value || 'Asorti';
+        const barcode = document.getElementById('kavala_barcode').value || null;
+        const totalQty = Array.from(document.querySelectorAll('.kav_qty')).reduce((a,i)=>a+Number(i.value||0),0);
+        const items = Array.from(document.querySelectorAll('.kav_qty')).map(i=>({ beden_id: Number(i.getAttribute('data-bid')), quantity: Number(i.value||0) }));
+        if(totalQty<=0){ alert('Lütfen en az bir beden için koli içi adet girin.'); return; }
+        fetch('/stok/api/kavala/add', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ stok_id: stokId, ratio_name: name, carton_barcode: barcode, total_qty: totalQty, items: items }) }).then(r=>r.json()).then(resp=>{
+            if(resp.success){ alert('Kavala oluşturuldu.'); location.reload(); } else { alert('Hata: '+(resp.error||'Beklenmeyen hata')); }
+        }).catch(e=>{ alert('İstek hatası: '+e); });
+    });
+
+    // events
+    bedenSelect.addEventListener('change', ()=> loadSizesForGroup(bedenSelect.value));
+
+    loadBedenGruplari(); loadRenkler();
+
+})();
+</script>
+
+{% endblock %}

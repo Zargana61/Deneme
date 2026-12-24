@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block title %}Sipariş Yönetimi | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-file-invoice{% endblock %}
+{% block page_title %}Sipariş Yönetimi{% endblock %}
+{% block page_description %}Müşteri talebi ile tedarikçi siparişini ayrı belge türleri olarak yönetin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .order-page { display:grid; gap:20px; }
+    .order-note { background:#f4f8fb; border-left:4px solid var(--secondary-color); padding:13px 16px; border-radius:6px; font-size:13px; color:var(--text-light); }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+    .toolbar-links { display:flex; gap:8px; flex-wrap:wrap; }
+    .table-container { background:#fff; border-radius:10px; box-shadow:var(--shadow); overflow:auto; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { padding:12px 14px; border-bottom:1px solid #edf0f2; text-align:left; white-space:nowrap; }
+    th { background:#f8fafc; color:var(--text-light); font-size:12px; }
+    td { font-size:13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="order-page">
+    <div class="order-note"><strong>İş akışı ayrımı:</strong> Alınan Sipariş müşteri talebidir ve Model/SKU’ya bağlanır. Verilen Sipariş tedarikçiye verilen satın alma talebidir ve hammadde stok kartı ile tedarikçi cariye bağlanır. Bu kayıtlar tek başına stok hareketi veya kesin maliyet üretmez.</div>
+    <div class="toolbar">
+        <div class="toolbar-links"><a href="{{ url_for('siparis.alinan') }}" class="btn" style="background:#eef4f8;color:var(--secondary-color);"><i class="fas fa-arrow-down"></i> Alınan Siparişler</a><a href="{{ url_for('siparis.verilen') }}" class="btn" style="background:#fff4e6;color:#a65d00;"><i class="fas fa-arrow-up"></i> Verilen Siparişler</a></div>
+        {% if can_add %}<a href="{{ url_for('siparis.yeni') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Yeni Sipariş</a>{% endif %}
+    </div>
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Sipariş no</th><th>Tür</th><th>Karşı taraf</th><th>Belge tarihi</th><th>Teslim tarihi</th><th>Toplam</th><th>Durum</th><th>İşlem</th></tr></thead>
+            <tbody>
+            {% for item in siparisler %}
+            <tr><td><strong>{{ item.siparis_no }}</strong></td><td>{{ item.tip }}</td><td>{{ item.karsi_taraf }}</td><td>{{ item.tarih }}</td><td>{{ item.teslim_tarihi or '-' }}</td><td>{{ '%.2f'|format(item.toplam|float) }} {{ item.para_birimi }}</td><td><span class="badge {% if item.durum == 'ONAYLANDI' %}badge-success{% elif item.durum == 'IPTAL' %}badge-danger{% else %}badge-warning{% endif %}">{{ item.durum }}</span></td><td><a href="{{ url_for('siparis.detay', siparis_id=item.id) }}" class="btn btn-sm btn-primary">Detay</a></td></tr>
+            {% else %}<tr><td colspan="8" style="text-align:center;padding:38px;color:var(--text-light);">Kalıcı sipariş kaydı bulunmuyor.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

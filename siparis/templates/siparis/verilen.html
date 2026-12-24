@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}
+{% block title %}Verilen Siparişler | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-arrow-up{% endblock %}
+{% block page_title %}Verilen Siparişler{% endblock %}
+{% block page_description %}Tedarikçiye verilen ve hammadde teslimatına bağlanacak siparişler{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3"><div><a href="{{ url_for('siparis.index') }}" class="btn btn-sm btn-light">Sipariş yönetimi</a></div>{% if can_add %}<a href="{{ url_for('siparis.yeni') }}?tip=VERILEN" class="btn btn-primary">Yeni Verilen Sipariş</a>{% endif %}</div>
+    <div class="card shadow"><div class="card-body"><p class="text-muted">Bu belgeler tedarikçi carisine ve hammadde stok kartına bağlanır. Teslim alma gerçekleşmeden stok bakiyesi veya fatura hareketi oluşturmaz.</p><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Sipariş no</th><th>Tedarikçi</th><th>Belge tarihi</th><th>Teslim</th><th>Toplam</th><th>Durum</th><th></th></tr></thead><tbody>{% for item in siparisler %}<tr><td>{{ item.siparis_no }}</td><td>{{ item.karsi_taraf }}</td><td>{{ item.tarih }}</td><td>{{ item.teslim_tarihi or '-' }}</td><td>{{ '%.2f'|format(item.toplam|float) }} {{ item.para_birimi }}</td><td>{{ item.durum }}</td><td><a href="{{ url_for('siparis.detay', siparis_id=item.id) }}" class="btn btn-sm btn-info">Detay</a></td></tr>{% else %}<tr><td colspan="7" class="text-center py-4">Verilen Sipariş kaydı bulunmuyor.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

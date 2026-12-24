@@ -1,0 +1,292 @@
+{% extends 'layout.html' %}
+{% block title %}Yeni Sipariş | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-file-circle-plus{% endblock %}
+{% block page_title %}Yeni Sipariş{% endblock %}
+{% block page_description %}Alınan müşteri talebi veya verilen tedarikçi siparişi oluşturun{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .form-card { max-width:1100px; margin:0 auto; background:#fff; border-radius:10px; box-shadow:var(--shadow); padding:24px; }
+    .decision-note { background:#f4f8fb; border-left:4px solid var(--secondary-color); border-radius:6px; padding:13px 15px; color:var(--text-light); font-size:13px; margin-bottom:20px; }
+    .form-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+    .form-group.full { grid-column:1/-1; }
+    .form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+    .conditional { display:none; }
+    .conditional.active { display:block; }
+    .conditional-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; background:#f8fafc; border-radius:8px; padding:16px; margin:18px 0; }
+    .order-variant-grid { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(360px,1.2fr); gap:14px; grid-column:1/-1; }
+    .order-field-label { display:block; margin-bottom:6px; color:#526176; font-size:12px; font-weight:700; }
+    .order-size-matrix { overflow:auto; max-height:300px; border:1px solid #dce5ee; border-radius:8px; background:#fff; }
+    .order-size-table { width:100%; min-width:540px; border-collapse:collapse; }
+    .order-size-table th, .order-size-table td { padding:8px 9px; border-bottom:1px solid #edf0f3; color:#526176; font-size:11px; text-align:center; white-space:nowrap; }
+    .order-size-table th { color:#718096; background:#f8fafc; font-weight:700; }
+    .order-size-table th:first-child, .order-size-table td:first-child { text-align:left; }
+    .order-size-option { display:flex; align-items:center; gap:7px; justify-content:center; }
+    .order-size-option input[type="checkbox"] { width:17px; height:17px; margin:0; accent-color:#3498db; }
+    .order-size-option input[type="number"] { width:72px; height:30px; padding:0 7px; border:1px solid #dce5ee; border-radius:5px; color:#526176; background:#fff; }
+    .order-size-option input[type="number"]:disabled { color:#a0aec0; background:#f1f5f9; }
+    .order-size-empty { padding:18px; color:#8290a1; font-size:12px; text-align:center; }
+    .order-selection-summary { grid-column:1/-1; margin-top:2px; padding:9px 11px; border:1px dashed #b8cde3; border-radius:7px; color:#526176; background:#f5f9fe; font-size:12px; }
+    .order-selection-summary strong { color:#1f4d7a; }
+    @media(max-width:850px){ .order-variant-grid{grid-template-columns:1fr;} }
+    @media(max-width:850px){ .form-grid,.conditional-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+    @media(max-width:560px){ .form-grid,.conditional-grid{grid-template-columns:1fr;} .form-group.full{grid-column:auto;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="decision-note"><strong>Belge bağlantısı:</strong> Alınan Sipariş müşteri carisine ve model/SKU’ya; Verilen Sipariş tedarikçi carisine ve hammadde stok kartına bağlanır. Kaydetme işlemi fiziksel stok hareketi veya kesin maliyet oluşturmaz.</div>
+    <form method="POST" id="orderForm">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tedarikci_cari_id" id="supplierCariId">
+        <div class="form-grid">
+            <div class="form-group"><label for="siparis_tipi">Sipariş türü *</label><select class="form-control-pro" id="siparis_tipi" name="siparis_tipi" required><option value="ALINAN" {% if request.args.get('tip') != 'VERILEN' %}selected{% endif %}>Alınan Sipariş — müşteri</option><option value="VERILEN" {% if request.args.get('tip') == 'VERILEN' %}selected{% endif %}>Verilen Sipariş — tedarikçi</option></select></div>
+            <div class="form-group"><label for="cari_id" id="cariLabel">Müşteri cari *</label><select class="form-control-pro" id="cari_id" name="cari_id" required><option value="">Seçiniz...</option>{% for cari in cari_options %}<option value="{{ cari.cariID }}">{{ cari.CariAdi }} ({{ cari.cariKod }})</option>{% endfor %}</select></div>
+            <div class="form-group"><label for="belge_tarihi">Belge tarihi *</label><input class="form-control-pro" type="date" id="belge_tarihi" name="belge_tarihi" required></div>
+            <div class="form-group"><label for="teslim_tarihi">Teslim tarihi</label><input class="form-control-pro" type="date" id="teslim_tarihi" name="teslim_tarihi"></div>
+            <div class="form-group"><label for="durum">Durum</label><select class="form-control-pro" id="durum" name="durum"><option selected>TASLAK</option><option>ONAY_BEKLIYOR</option><option>ONAYLANDI</option><option>IPTAL</option></select></div>
+            <div class="form-group"><label for="para_birimi">Para birimi</label><select class="form-control-pro" id="para_birimi" name="para_birimi"><option selected>TRY</option><option>EUR</option><option>USD</option><option>GBP</option></select></div>
+            <div class="form-group full"><label for="aciklama">Belge açıklaması</label><textarea class="form-control-pro" id="aciklama" name="aciklama" rows="3" maxlength="2000"></textarea></div>
+        </div>
+
+        <div id="receivedFields" class="conditional active">
+            <h3>Alınan Sipariş satırı</h3>
+            <div class="conditional-grid">
+                <div class="order-variant-grid">
+                    <div class="form-group">
+                        <label for="modelId">Model *</label>
+                        <select class="form-control-pro" name="model_id" id="modelId"><option value="">Seçiniz...</option>{% set model_ids = namespace(values=[]) %}{% for sku in model_sku_options %}{% if sku.model_id not in model_ids.values %}<option value="{{ sku.model_id }}">{{ sku.ModelKodu }} — {{ sku.ModelAdi }}</option>{% set _ = model_ids.values.append(sku.model_id) %}{% endif %}{% endfor %}</select>
+                        <p class="form-note" style="margin-top:7px;">Müşteri siparişinde tek model seçin; aşağıda o modele ait renk ve beden SKU’ları açılır.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="orderColorFilter">Model + Renk</label>
+                        <select class="form-control-pro" id="orderColorFilter"><option value="">Önce model seçin...</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="orderSizeGroup">Beden skalası</label>
+                        <select class="form-control-pro" id="orderSizeGroup"><option value="">Önce model ve renk seçin...</option></select>
+                    </div>
+                    <div class="form-group" style="grid-column:1/-1;">
+                        <span class="order-field-label">Müşterinin istediği bedenler ve miktarlar</span>
+                        <div class="order-size-matrix" id="orderSizeMatrix"><div class="order-size-empty">Model seçildiğinde renk–beden seçim matrisi burada açılır.</div></div>
+                    </div>
+                    <div class="order-selection-summary" id="orderSelectionSummary"><strong>Seçim özeti:</strong> Henüz beden seçilmedi.</div>
+                    <div id="orderSkuData" hidden>
+                        {% for sku in model_sku_options %}<span data-sku-id="{{ sku.sku_id }}" data-model-id="{{ sku.model_id }}" data-model-code="{{ sku.ModelKodu }}" data-model-name="{{ sku.ModelAdi }}" data-color-code="{{ sku.ModelRenkKodu }}" data-color-name="{{ sku.RenkAdi or '' }}" data-size-code="{{ sku.BedenKodu }}" data-size-group="{{ sku.BedenGrupKodu or 'GENEL' }}" data-sku="{{ sku.SKU }}"></span>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="issuedFields" class="conditional">
+            <h3>Verilen Sipariş satırı</h3>
+            <div class="conditional-grid">
+                <div class="form-group" style="grid-column:span 2;"><label>Hammadde stok kartı *</label><select class="form-control-pro" name="stok_id" id="stokId"><option value="">Seçiniz...</option>{% for stok in stok_options %}<option value="{{ stok.stok_id }}">{{ stok.StokKodu }} — {{ stok.StokAdi }}{% if stok.Hammadde_Tipi %} ({{ stok.Hammadde_Tipi }}){% endif %}</option>{% endfor %}</select></div>
+                <div class="form-group"><label>Tedarikçi cari</label><p class="form-note" style="margin-top:8px;">Başlıktaki cari aynı zamanda satır tedarikçisi olarak kaydedilir.</p></div>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group"><label for="satir_aciklama">Satır açıklaması</label><input class="form-control-pro" id="satir_aciklama" name="satir_aciklama" maxlength="500"></div>
+            <div class="form-group"><label for="miktar">Miktar *</label><input class="form-control-pro" type="number" id="miktar" name="miktar" min="0.0001" step="0.0001"></div>
+            <div class="form-group"><label for="birim">Birim</label><select class="form-control-pro" id="birim" name="birim"><option selected>ADET</option><option>MT</option><option>KG</option><option>TOP</option><option>KOLI</option></select></div>
+            <div class="form-group"><label for="birim_fiyat">Birim fiyat</label><input class="form-control-pro" type="number" id="birim_fiyat" name="birim_fiyat" min="0" step="0.000001" value="0"></div>
+            <div class="form-group"><label for="satir_teslim_tarihi">Satır teslim tarihi</label><input class="form-control-pro" type="date" id="satir_teslim_tarihi" name="satir_teslim_tarihi"></div>
+        </div>
+        <div class="form-actions"><a href="{{ url_for('siparis.index') }}" class="btn" style="background:#95a5a6;color:#fff;">İptal</a><button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Siparişi Kaydet</button></div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const type = document.getElementById('siparis_tipi');
+    const received = document.getElementById('receivedFields');
+    const issued = document.getElementById('issuedFields');
+    const label = document.getElementById('cariLabel');
+    const model = document.getElementById('modelId');
+    const colorFilter = document.getElementById('orderColorFilter');
+    const sizeGroup = document.getElementById('orderSizeGroup');
+    const sizeMatrix = document.getElementById('orderSizeMatrix');
+    const selectionSummary = document.getElementById('orderSelectionSummary');
+    const stock = document.getElementById('stokId');
+    const supplier = document.getElementById('supplierCariId');
+    const orderForm = document.getElementById('orderForm');
+    const skuData = Array.from(document.querySelectorAll('#orderSkuData [data-sku-id]')).map(item => ({
+        skuId: item.dataset.skuId,
+        modelId: item.dataset.modelId,
+        modelCode: item.dataset.modelCode,
+        modelName: item.dataset.modelName,
+        colorCode: item.dataset.colorCode,
+        colorName: item.dataset.colorName,
+        sizeCode: item.dataset.sizeCode,
+        sizeGroup: item.dataset.sizeGroup,
+        sku: item.dataset.sku,
+    }));
+
+    const clearElement = element => { if (element) element.replaceChildren(); };
+    const option = (value, labelText) => new Option(labelText, value);
+    const selectedRows = () => Array.from(sizeMatrix?.querySelectorAll('input[name="sku_ids"]:checked') || []);
+
+    const renderSelectionSummary = () => {
+        const rows = selectedRows();
+        clearElement(selectionSummary);
+        const strong = document.createElement('strong');
+        strong.textContent = 'Seçim özeti:';
+        selectionSummary.appendChild(strong);
+        const text = document.createElement('span');
+        text.textContent = rows.length
+            ? ` ${rows.length} beden seçildi: ${rows.map(row => `${row.dataset.colorCode} / ${row.dataset.sizeCode}`).join(', ')}`
+            : ' Henüz beden seçilmedi.';
+        selectionSummary.appendChild(text);
+    };
+
+    const renderSizeMatrix = () => {
+        clearElement(sizeMatrix);
+        const modelId = model.value;
+        const colorCode = colorFilter.value;
+        const groupCode = sizeGroup.value;
+        const rows = skuData.filter(item => item.modelId === modelId && (!colorCode || item.colorCode === colorCode) && (!groupCode || item.sizeGroup === groupCode));
+        if (!modelId || !colorCode || !groupCode || !rows.length) {
+            const empty = document.createElement('div');
+            empty.className = 'order-size-empty';
+            empty.textContent = !modelId ? 'Model seçildiğinde renk–beden matrisi burada açılır.' : 'Bu renk ve beden skalası için aktif SKU bulunamadı.';
+            sizeMatrix.appendChild(empty);
+            renderSelectionSummary();
+            return;
+        }
+
+        const table = document.createElement('table');
+        table.className = 'order-size-table';
+        const thead = document.createElement('thead');
+        const header = document.createElement('tr');
+        ['Beden', 'SKU', 'Seç', 'Miktar'].forEach(text => {
+            const th = document.createElement('th');
+            th.textContent = text;
+            header.appendChild(th);
+        });
+        thead.appendChild(header);
+        table.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        rows.forEach(item => {
+            const row = document.createElement('tr');
+            const sizeCell = document.createElement('td');
+            sizeCell.textContent = item.sizeCode;
+            row.appendChild(sizeCell);
+            const skuCell = document.createElement('td');
+            skuCell.textContent = item.sku;
+            row.appendChild(skuCell);
+            const selectCell = document.createElement('td');
+            const selectLabel = document.createElement('label');
+            selectLabel.className = 'order-size-option';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.name = 'sku_ids';
+            checkbox.value = item.skuId;
+            checkbox.dataset.colorCode = item.colorCode;
+            checkbox.dataset.sizeCode = item.sizeCode;
+            checkbox.dataset.sku = item.sku;
+            const quantityCell = document.createElement('td');
+            const quantity = document.createElement('input');
+            quantity.type = 'number';
+            quantity.name = `sku_qty_${item.skuId}`;
+            quantity.min = '0.0001';
+            quantity.step = '0.0001';
+            quantity.value = '1';
+            quantity.disabled = true;
+            checkbox.addEventListener('change', () => {
+                quantity.disabled = !checkbox.checked;
+                renderSelectionSummary();
+            });
+            selectLabel.appendChild(checkbox);
+            selectCell.appendChild(selectLabel);
+            quantityCell.appendChild(quantity);
+            row.appendChild(selectCell);
+            row.appendChild(quantityCell);
+            tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        sizeMatrix.appendChild(table);
+        renderSelectionSummary();
+    };
+
+    const renderColors = () => {
+        clearElement(colorFilter);
+        colorFilter.appendChild(option('', model.value ? 'Seçiniz...' : 'Önce model seçin...'));
+        const modelRows = skuData.filter(item => item.modelId === model.value);
+        const seen = new Set();
+        modelRows.forEach(item => {
+            if (seen.has(item.colorCode)) return;
+            seen.add(item.colorCode);
+            colorFilter.appendChild(option(item.colorCode, `${item.colorCode} — ${item.colorName || 'Renk adı yok'}`));
+        });
+        colorFilter.disabled = !model.value || !modelRows.length;
+        clearElement(sizeGroup);
+        sizeGroup.appendChild(option('', model.value && colorFilter.value ? 'Seçiniz...' : 'Önce model ve renk seçin...'));
+        const groupRows = modelRows.filter(item => !colorFilter.value || item.colorCode === colorFilter.value);
+        const groups = new Set();
+        groupRows.forEach(item => {
+            if (groups.has(item.sizeGroup)) return;
+            groups.add(item.sizeGroup);
+            sizeGroup.appendChild(option(item.sizeGroup, item.sizeGroup));
+        });
+        sizeGroup.disabled = !model.value || !colorFilter.value || !groups.size;
+        renderSizeMatrix();
+    };
+
+    const renderGroups = () => {
+        clearElement(sizeGroup);
+        sizeGroup.appendChild(option('', model.value && colorFilter.value ? 'Seçiniz...' : 'Önce model ve renk seçin...'));
+        const groupRows = skuData.filter(item => item.modelId === model.value && (!colorFilter.value || item.colorCode === colorFilter.value));
+        const groups = new Set();
+        groupRows.forEach(item => {
+            if (groups.has(item.sizeGroup)) return;
+            groups.add(item.sizeGroup);
+            sizeGroup.appendChild(option(item.sizeGroup, item.sizeGroup));
+        });
+        sizeGroup.disabled = !model.value || !colorFilter.value || !groups.size;
+        renderSizeMatrix();
+    };
+
+    const refresh = () => {
+        const isReceived = type.value === 'ALINAN';
+        received.classList.toggle('active', isReceived);
+        issued.classList.toggle('active', !isReceived);
+        label.textContent = isReceived ? 'Müşteri cari *' : 'Tedarikçi cari *';
+        model.disabled = !isReceived;
+        colorFilter.disabled = !isReceived || !model.value;
+        sizeGroup.disabled = !isReceived || !model.value || !colorFilter.value;
+        stock.required = !isReceived;
+        stock.disabled = isReceived;
+        if (!isReceived) {
+            clearElement(sizeMatrix);
+            clearElement(selectionSummary);
+        } else {
+            renderColors();
+        }
+    };
+
+    model.addEventListener('change', () => { colorFilter.value = ''; sizeGroup.value = ''; renderColors(); });
+    colorFilter.addEventListener('change', renderGroups);
+    sizeGroup.addEventListener('change', renderSizeMatrix);
+    orderForm.addEventListener('submit', event => {
+        supplier.value = document.getElementById('cari_id').value;
+        if (type.value === 'ALINAN' && !model.value) {
+            model.setCustomValidity('Alınan siparişte model seçilmelidir.');
+            colorFilter.setCustomValidity('');
+        } else if (type.value === 'ALINAN' && !selectedRows().length) {
+            model.setCustomValidity('');
+            colorFilter.setCustomValidity('En az bir beden seçilmelidir.');
+        } else {
+            model.setCustomValidity('');
+            colorFilter.setCustomValidity('');
+        }
+    });
+    type.addEventListener('change', refresh);
+    refresh();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'layout.html' %}
+{% set header = siparis.header %}
+{% block title %}{{ header.SiparisNo }} | Sipariş Detayı{% endblock %}
+{% block page_icon %}fas fa-file-invoice{% endblock %}
+{% block page_title %}Sipariş Detayı{% endblock %}
+{% block page_description %}{{ header.SiparisNo }} — {{ header.TipAdi }}{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .detail-page{display:grid;gap:18px}.header-card,.line-card{background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:22px}.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.meta-grid span{display:block;color:var(--text-light);font-size:12px;margin-bottom:4px}.meta-grid strong{color:var(--text-dark)}table{width:100%;border-collapse:collapse}th,td{padding:12px 14px;border-bottom:1px solid #edf0f2;text-align:left;font-size:13px}th{background:#f8fafc;color:var(--text-light);font-size:12px}@media(max-width:800px){.meta-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}@media(max-width:500px){.meta-grid{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="detail-page">
+    <div><a href="{{ url_for('siparis.index') }}" class="btn btn-sm btn-light"><i class="fas fa-arrow-left"></i> Sipariş yönetimi</a></div>
+    <div class="header-card">
+        <div class="meta-grid">
+            <div><span>Sipariş no</span><strong>{{ header.SiparisNo }}</strong></div>
+            <div><span>Tür</span><strong>{{ header.TipAdi }}</strong></div>
+            <div><span>Karşı taraf</span><strong>{{ header.KarsiTarafAdi }} ({{ header.cariKod }})</strong></div>
+            <div><span>Belge tarihi</span><strong>{{ header.BelgeTarihi }}</strong></div>
+            <div><span>Teslim tarihi</span><strong>{{ header.TeslimTarihi or '-' }}</strong></div>
+            <div><span>Durum</span><strong><span class="badge {% if header.Durum == 'ONAYLANDI' %}badge-success{% elif header.Durum == 'IPTAL' %}badge-danger{% else %}badge-warning{% endif %}">{{ header.Durum }}</span></strong></div>
+            <div><span>Toplam</span><strong>{{ '%.2f'|format(header.ToplamTutar|float) }} {{ header.ParaBirimi }}</strong></div>
+            <div><span>Stok etkisi</span><strong>Henüz yok</strong></div>
+        </div>
+        {% if header.Aciklama %}<p style="margin:18px 0 0;color:var(--text-light);">{{ header.Aciklama }}</p>{% endif %}
+    </div>
+    <div class="line-card">
+        <h3>Satırlar</h3>
+        <div style="overflow:auto;"><table><thead><tr><th>Satır</th><th>Bağlantı</th><th>Açıklama</th><th>Miktar</th><th>Birim fiyat</th><th>Teslim</th></tr></thead><tbody>
+        {% for line in siparis.lines %}
+            <tr>
+                <td>{{ line.SatirNo }}</td>
+                <td>{% if line.SKU %}<strong>{{ line.SKU }}</strong><br><small>{{ line.ModelKodu }} / {{ line.ModelRenkKodu }} / {{ line.BedenKodu }}</small>{% elif line.StokKodu %}<strong>{{ line.StokKodu }}</strong><br><small>{{ line.StokAdi }}</small>{% else %}-{% endif %}</td>
+                <td>{{ line.SatirAciklama }}</td>
+                <td>{{ line.Miktar }} {{ line.Birim }}</td>
+                <td>{{ '%.2f'|format(line.BirimFiyat|float) }} {{ line.ParaBirimi }}</td>
+                <td>{{ line.TeslimTarihi or '-' }}</td>
+            </tr>
+        {% else %}<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-light);">Sipariş satırı bulunmuyor.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+</div>
+{% endblock %}

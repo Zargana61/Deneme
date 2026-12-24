@@ -1,0 +1,338 @@
+/*
+ * ERP module components
+ *
+ * Stok ve cari ekranları normal ERP layout'u içinde kullanılır. Bu dosya,
+ * admin panel CSS'inden bağımsız olarak ortak form, tablo, buton, rozet ve
+ * modal bileşenlerini sağlar.
+ */
+:root {
+    --module-primary: #3498db;
+    --module-primary-dark: #2980b9;
+    --module-danger: #e74c3c;
+    --module-success: #27ae60;
+    --module-warning: #f39c12;
+    --module-text: #2c3e50;
+    --module-muted: #7f8c8d;
+    --module-border: #d9dee3;
+    --module-surface: #ffffff;
+    --module-shadow: 0 2px 8px rgba(0, 0, 0, .10);
+    --module-shadow-lg: 0 4px 16px rgba(0, 0, 0, .15);
+
+    /* Existing module templates use the original admin variable names. */
+    --primary-color: var(--module-text);
+    --secondary-color: var(--module-primary);
+    --accent-color: var(--module-danger);
+    --success-color: var(--module-success);
+    --warning-color: var(--module-warning);
+    --light-bg: #ecf0f1;
+    --white: var(--module-surface);
+    --text-dark: var(--module-text);
+    --text-light: var(--module-muted);
+    --border-color: var(--module-border);
+    --shadow: var(--module-shadow);
+    --shadow-lg: var(--module-shadow-lg);
+}
+
+.content .btn,
+.content a.btn,
+.admin-content .btn,
+.admin-content a.btn,
+button.btn,
+a.btn,
+.modal-footer .btn,
+.stock-form-actions .btn {
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 16px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 600;
+    text-decoration: none;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative;
+    z-index: 1;
+    transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.content .btn:hover {
+    box-shadow: var(--module-shadow);
+}
+
+.content .btn:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+.content .btn-primary {
+    background: var(--module-primary);
+    color: #fff;
+}
+
+.content .btn-primary:hover {
+    background: var(--module-primary-dark);
+}
+
+.content .btn-secondary {
+    background: #95a5a6;
+    color: #fff;
+}
+
+.content .btn-secondary:hover {
+    background: #7f8c8d;
+}
+
+.content .btn-success {
+    background: var(--module-success);
+    color: #fff;
+}
+
+.content .btn-success:hover {
+    background: #229954;
+}
+
+.content .btn-warning {
+    background: var(--module-warning);
+    color: #fff;
+}
+
+.content .btn-warning:hover {
+    background: #d68910;
+}
+
+.content .btn-danger {
+    background: var(--module-danger);
+    color: #fff;
+}
+
+.content .btn-danger:hover {
+    background: #c0392b;
+}
+
+.content .btn-sm {
+    min-height: 32px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.content .table-container,
+.content .table-wrapper {
+    overflow-x: auto;
+    margin-top: 20px;
+    border-radius: 8px;
+    background: var(--module-surface);
+    box-shadow: var(--module-shadow);
+}
+
+.content table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.content thead {
+    background: #ecf0f1;
+    border-bottom: 2px solid var(--module-border);
+}
+
+.content th {
+    padding: 14px 16px;
+    color: var(--module-text);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.content td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #ecf0f1;
+    vertical-align: middle;
+}
+
+.content tbody tr:hover {
+    background: #f9fbfc;
+}
+
+.content .form-control-pro,
+.content input[type='text'],
+.content input[type='email'],
+.content input[type='password'],
+.content input[type='number'],
+.content input[type='search'],
+.content select,
+.content textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--module-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--module-text);
+    font-family: 'Roboto', sans-serif;
+    font-size: 14px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.content .form-control-pro,
+.content select,
+.content input[type='text'],
+.content input[type='email'],
+.content input[type='password'],
+.content input[type='number'],
+.content input[type='search'] {
+    height: 40px;
+}
+
+.content textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.content .form-control-pro:focus,
+.content input:focus,
+.content select:focus,
+.content textarea:focus {
+    outline: none;
+    border-color: var(--module-primary);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, .12);
+}
+
+.content label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--module-text);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.content .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.content .badge-primary {
+    background: rgba(52, 152, 219, .1);
+    color: var(--module-primary);
+}
+
+.content .badge-success {
+    background: rgba(39, 174, 96, .1);
+    color: var(--module-success);
+}
+
+.content .badge-danger {
+    background: rgba(231, 76, 60, .1);
+    color: var(--module-danger);
+}
+
+.content .badge-warning {
+    background: rgba(243, 156, 18, .1);
+    color: var(--module-warning);
+}
+
+.content .modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .5);
+}
+
+.content .modal.show {
+    display: flex;
+}
+
+.content .modal-content {
+    width: min(90%, 500px);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: var(--module-shadow-lg);
+}
+
+.content .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.content .modal-header h3 {
+    color: var(--module-text);
+    font-size: 18px;
+}
+
+.content .modal-close {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--module-muted);
+    cursor: pointer;
+    font-size: 24px;
+}
+
+.content .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #ecf0f1;
+}
+
+@media (max-width: 768px) {
+    .content .table-container,
+    .content .table-wrapper {
+        margin-right: -20px;
+        margin-left: -20px;
+        border-radius: 0;
+    }
+
+    .content .modal-content {
+        padding: 20px;
+    }
+}
+
+
+/* Veri giriş alanları: sidebar ile uyumlu okunabilir ölçüler. */
+.content .form-control-pro,
+.content input[type='text'],
+.content input[type='email'],
+.content input[type='password'],
+.content input[type='number'],
+.content input[type='search'],
+.content select,
+.content textarea {
+    min-height: 44px;
+    padding: 11px 13px;
+    font-size: 15px;
+    line-height: 1.35;
+}
+
+.content .form-control-pro,
+.content select,
+.content input[type='text'],
+.content input[type='email'],
+.content input[type='password'],
+.content input[type='number'],
+.content input[type='search'] {
+    height: 44px;
+}
+
+.content label {
+    font-size: 14px;
+    line-height: 1.35;
+}

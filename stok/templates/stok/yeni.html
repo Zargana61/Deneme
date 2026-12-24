@@ -1,0 +1,138 @@
+{% extends "layout.html" %}
+{% block title %}Yeni Hammadde Kartı | Parazit ERP{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .stock-form-page{max-width:1120px;margin:0 auto}.stock-form-card{background:#fff;border:1px solid #e1eaf0;border-radius:18px;box-shadow:0 14px 36px rgba(24,55,76,.09);overflow:hidden}.stock-form-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:13px 24px;background:linear-gradient(135deg,#173d56,#2a7386);color:#fff}.stock-form-hero-copy{display:flex;gap:15px;align-items:flex-start}.stock-form-hero-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,.16);font-size:20px}.stock-form-hero h2{margin:0 0 6px;color:#fff !important;font-size:23px;line-height:1.2;letter-spacing:-.3px}.stock-form-hero p{margin:0;color:rgba(255,255,255,.82);font-size:13px;line-height:1.55}.stock-form-badge{white-space:nowrap;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:8px 12px;color:#fff;font-size:12px;font-weight:700}.stock-form-body{padding:13px 24px 16px}.stock-form-note{display:flex;gap:11px;align-items:flex-start;background:#f3f8fa;border:1px solid #dbeaf0;border-left:4px solid #3186a0;border-radius:10px;padding:8px 11px;margin-bottom:11px;color:#49616e;font-size:13px;line-height:1.55}.stock-form-note i{color:#3186a0;margin-top:3px}.stock-form-section{border:1px solid #e3ebef;border-radius:13px;padding:11px 14px 2px;margin-bottom:9px}.stock-form-section:last-of-type{margin-bottom:0}.stock-form-section-head{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding-bottom:7px;border-bottom:1px solid #edf2f4}.stock-form-section-head i{color:#3186a0}.stock-form-section-head h3{margin:0;color:#294454;font-size:15px}.stock-form-section-head span{margin-left:auto;color:#81939e;font-size:12px}.stock-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.stock-form-grid .full{grid-column:1/-1}.stock-form-group{display:flex;flex-direction:column;gap:3px;min-width:0}.stock-form-group label{color:#294454;font-size:12px;font-weight:700;line-height:1.2}.stock-form-group label a{color:#5b3fa3;text-decoration:none;font-weight:800;margin-left:4px}.stock-form-group label a:hover{text-decoration:underline}.stock-form-control{width:100%;min-height:36px;border:1px solid #cbd9e1;box-sizing:border-box;border-radius:9px;background:#fff;color:#253d4d;padding:0 11px;font-size:13px;line-height:1.35;transition:border-color .18s,box-shadow .18s,background .18s}.stock-form-control:hover{border-color:#aabfc9}.stock-form-control:focus{outline:0;border-color:#3186a0;box-shadow:0 0 0 3px rgba(49,134,160,.13);background:#fcfeff}.stock-form-control::placeholder{color:#a0adb5}.stock-form-group textarea.stock-form-control{min-height:54px;padding:7px 11px;resize:vertical}.stock-form-help{color:#82929b;font-size:11px;margin-top:-2px}.stock-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:11px;margin-top:10px;padding-top:9px;border-top:1px solid #e6eef2}.stock-form-actions .btn{min-width:108px;min-height:36px;border-radius:8px;font-size:13px;font-weight:700}.definition-link{font-size:12px;color:#5b3fa3;text-decoration:none;font-weight:800}.definition-link:hover{text-decoration:underline}@media(max-width:760px){.stock-form-hero{padding:16px 16px}.stock-form-badge{display:none}.stock-form-body{padding:14px 16px 18px}.stock-form-grid{grid-template-columns:1fr}.stock-form-grid .full{grid-column:auto}.stock-form-section{padding:17px 15px 3px}.stock-form-section-head span{display:none}}
+</style>
+{% endblock %}
+{% block page_icon %}fas fa-boxes-stacked{% endblock %}
+{% block page_title %}Yeni Hammadde Kartı{% endblock %}
+{% block page_description %}Tbl_200_Stoklar üzerinde fiziksel hammadde kimliği oluşturun{% endblock %}
+{% block content %}
+<div class="stock-form-page">
+    <div class="stock-form-card">
+        <div class="stock-form-hero">
+            <div class="stock-form-hero-copy"><div class="stock-form-hero-icon"><i class="fas fa-boxes-stacked"></i></div><div><h2>Yeni Hammadde Kartı</h2><p>Hammadde kimliğini, sınıflandırmasını ve fatura varsayılanlarını tek ekrandan tanımlayın.</p></div></div>
+            <span class="stock-form-badge"><i class="fas fa-database"></i> Tbl_200_Stoklar</span>
+        </div>
+        <div class="stock-form-body">
+            <div class="stock-form-note"><i class="fas fa-circle-info"></i><div><strong>Tanım ve fatura bağlantısı</strong><br>Ürün türü serbest metin olarak girilebilir; stok tipi, stok grubu, ölçü birimi ve KDV tanımları Admin Paneli → Merkezi Tanımlar ekranından gelir. Stok seçildiğinde KDV ve fiyatlandırma koduna bağlı iskonto faturaya varsayılan olarak aktarılır; fatura girişinde değiştirebilirsiniz.</div></div>
+            <form method="POST"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <section class="stock-form-section"><div class="stock-form-section-head"><i class="fas fa-tag"></i><h3>Kimlik ve sınıflandırma</h3><span>Temel stok bilgileri</span></div><div class="stock-form-grid">
+                    <div class="stock-form-group"><label for="stok_kodu">Stok kodu *</label><input class="stock-form-control" type="text" id="stok_kodu" name="stok_kodu" required maxlength="100" placeholder="Örn: KMS-001"></div>
+                    <div class="stock-form-group"><label for="stok_adi">Stok adı *</label><input class="stock-form-control" type="text" id="stok_adi" name="stok_adi" required maxlength="255" placeholder="Örn: Pamuklu kumaş"></div>
+                    <div class="stock-form-group"><label for="stok_kart_tipi">Stok kart tipi</label><select class="stock-form-control" id="stok_kart_tipi" name="stok_kart_tipi"><option value="">Seçiniz...</option><option value="1">1 - Düz stok</option><option value="2">2 - Model + Renk</option><option value="3">3 - Model + Renk + Beden</option><option value="4">4 - Model + Renk + Beden + Kavala</option></select></div>
+                    <div class="stock-form-group"><label for="beden_grup_id">Beden grubu</label><select class="stock-form-control" id="beden_grup_id" name="beden_grup_id"><option value="">Seçiniz...</option>{% for item in helpers.beden_gruplari %}<option value="{{ item.BedenGrupID }}">{{ item.BedenGrupAdi }} ({{ item.BedenGrupKodu }})</option>{% endfor %}</select></div>
+                    <div class="stock-form-group"><label for="urun_turu">Ürün türü <a class="definition-link" href="{{ url_for('admin.admin_definitions', key='urun_turleri') }}" target="_blank">...</a></label><input class="stock-form-control" id="urun_turu" name="urun_turu" list="urunTuruOptions" maxlength="100" placeholder="Örn: HAMMADDE"><datalist id="urunTuruOptions">{% for item in helpers.urun_turleri %}<option value="{{ item.UrunTuru }}">{{ item.UrunTuru }}</option>{% endfor %}</datalist></div>
+                    <div class="stock-form-group"><label for="stok_tip_id">Stok tipi <a class="definition-link" href="{{ url_for('admin.admin_definitions', key='stok_tipleri') }}" target="_blank">...</a></label><select class="stock-form-control" id="stok_tip_id" name="stok_tip_id"><option value="">Seçiniz...</option>{% for item in helpers.stok_tipleri %}<option value="{{ item.StokTipID }}">{{ item.StokTipAdi }}</option>{% endfor %}</select></div>
+                    <div class="stock-form-group"><label for="stok_grup_id">Stok grubu <a class="definition-link" href="{{ url_for('admin.admin_definitions', key='stok_gruplari') }}" target="_blank">...</a></label><select class="stock-form-control" id="stok_grup_id" name="stok_grup_id"><option value="">Seçiniz...</option>{% for item in helpers.stok_gruplari %}<option value="{{ item.StokGrupID }}">{{ item.StokGrupAdi }}</option>{% endfor %}</select></div>
+                    <div class="stock-form-group"><label for="olcu_birim_id">Ölçü birimi <a class="definition-link" href="{{ url_for('admin.admin_definitions', key='olcu_birimleri') }}" target="_blank">...</a></label><select class="stock-form-control" id="olcu_birim_id" name="olcu_birim_id"><option value="">Seçiniz...</option>{% for item in helpers.olcu_birimleri %}<option value="{{ item.OlcuBirimID }}">{{ item.BirimAdi }} ({{ item.BirimKodu }})</option>{% endfor %}</select></div>
+                </div></section>
+                <section class="stock-form-section" id="stok-tip-dinamik-bolumu" data-stock-type-panel>
+                    <div class="stock-form-section-head"><i class="fas fa-layer-group"></i><h3>Tekstil kart yapısı</h3><span>İsteğe bağlı</span></div>
+                    <div class="stock-form-grid">
+                        <div class="stock-form-group full">
+                            <label>Seçili kart tipi</label>
+                            <div class="stock-form-note" id="stok-tip-ozet" style="margin:0;border-left-color:#7e6cc9;background:#f8f5ff;border-color:#e7defc;color:#4f3e7d;">Kart tipi seçilmedi. Düz stok olarak çalıştırabilirsiniz.</div>
+                        </div>
+                    </div>
+
+                    <!-- Model / Renk / Beden workflow -->
+                    <div id="model-workflow-panel" style="display:none;margin-top:8px;">
+                        <div class="stock-form-grid">
+                            <div class="stock-form-group"><label for="model_select">Model</label>
+                                <select id="model_select" class="stock-form-control"><option value="">Model seçin...</option></select>
+                            </div>
+                            <div class="stock-form-group"><label for="model_renk_select">Model / Renk</label>
+                                <select id="model_renk_select" class="stock-form-control"><option value="">Renk seçin...</option></select>
+                            </div>
+                            <div id="beden-matrix-container" class="stock-form-group full" style="display:none;">
+                                <label>Beden matrisi</label>
+                                <div id="beden-matrix" style="padding:8px;border:1px solid #e6eef2;border-radius:8px;background:#fff;max-height:240px;overflow:auto"></div>
+                                <div style="margin-top:8px"><button id="open-modelhane-btn" type="button" class="btn btn-primary">Modelhane / Varyant Oluştur</button></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="stock-form-section"><div class="stock-form-section-head"><i class="fas fa-sliders"></i><h3>Fatura varsayılanları ve stok seviyeleri</h3><span>İsteğe bağlı</span></div><div class="stock-form-grid">
+                    <div class="stock-form-group"><label for="kdv_id">KDV oranı</label><select class="stock-form-control" id="kdv_id" name="kdv_id"><option value="">Seçiniz...</option>{% for item in helpers.kdv_tanimlari %}<option value="{{ item.KdvID }}">%{{ ('%.2f'|format(item.KdvOrani|float)).replace('.', ',') }}</option>{% endfor %}</select></div>
+                    <div class="stock-form-group"><label for="fiyatlandirma_kodu">Fiyatlandırma kodu</label><input class="stock-form-control" type="text" id="fiyatlandirma_kodu" name="fiyatlandirma_kodu" maxlength="50" placeholder="Örn: PERAKENDE"><span class="stock-form-help">İleride kurulacak fiyat tablosu için bağlantı anahtarıdır.</span></div>
+                    <div class="stock-form-group"><label for="min_miktar">Minimum miktar</label><input class="stock-form-control" type="text" inputmode="decimal" id="min_miktar" name="min_miktar" placeholder="Örn: 10,00"></div>
+                    <div class="stock-form-group"><label for="max_miktar">Maksimum miktar</label><input class="stock-form-control" type="text" inputmode="decimal" id="max_miktar" name="max_miktar" placeholder="Örn: 100,00"></div>
+                    <div class="stock-form-group"><label for="perakende_iskonto">Perakende iskonto (%)</label><input class="stock-form-control" type="text" inputmode="decimal" id="perakende_iskonto" name="perakende_iskonto" placeholder="0,00"></div>
+                    <div class="stock-form-group"><label for="toptan_iskonto">Toptan iskonto (%)</label><input class="stock-form-control" type="text" inputmode="decimal" id="toptan_iskonto" name="toptan_iskonto" placeholder="0,00"></div>
+                    <div class="stock-form-group full"><label for="aciklama">Açıklama</label><textarea class="stock-form-control" id="aciklama" name="aciklama" rows="4" maxlength="2000" placeholder="Stok kartıyla ilgili not veya açıklama"></textarea></div>
+                </div></section>
+                <div class="stock-form-actions"><a href="{{ url_for('stok.index') }}" class="btn" style="background:#edf2f4;color:#49616e;">İptal</a><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Kaydet</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        const typeSelect = document.getElementById('stok_kart_tipi');
+        const summary = document.getElementById('stok-tip-ozet');
+        const typeMap = {
+            '1': '1 - Düz stok: tek bir kart, tek ürün ve sabit ölçü birimi kullanılır.',
+            '2': '2 - Model + Renk: ürün kodu, renk takibi ve model/renk kombinasyonları yönetilir.',
+            '3': '3 - Model + Renk + Beden: beden matrisi ve beden bazlı planlama eklenir.',
+            '4': '4 - Model + Renk + Beden + Kavala: en gelişmiş tekstil kartı; beden ve kavala detayları birlikte yönetilir.'
+        };
+
+        function updateTypeSummary() {
+            const selected = typeSelect && typeSelect.value;
+            if (!selected || !typeMap[selected]) {
+                summary.textContent = 'Kart tipi seçilmedi. Düz stok olarak çalıştırabilirsiniz.';
+                return;
+            }
+            summary.textContent = typeMap[selected];
+        }
+
+        if (typeSelect) {
+            typeSelect.addEventListener('change', updateTypeSummary);
+            updateTypeSummary();
+        }
+
+        // Load beden gruplari from helper API (if present) and override the server-side options
+        (function(){
+            const bedenSelect = document.getElementById('beden_grup_id');
+            function fetchJson(u){return fetch(u,{credentials:'same-origin'}).then(r=>r.ok? r.json():Promise.reject(r.statusText));}
+            function loadBedenGruplari(){
+                if(!bedenSelect) return;
+                fetchJson('/stok/api/helper/beden-gruplari').then(data=>{
+                    const list = data.beden_gruplari || [];
+                    if(!list.length) return; // keep server-side rendered options
+                    bedenSelect.innerHTML = '<option value="">Seçiniz...</option>';
+                    list.forEach(g=>{
+                        const o = document.createElement('option');
+                        o.value = g.BedenGrupID; o.textContent = g.BedenGrupAdi + (g.BedenGrupKodu? (' ('+g.BedenGrupKodu+')') : '');
+                        bedenSelect.appendChild(o);
+                    });
+                }).catch(err=>{
+                    // ignore, leave server-side options
+                    console.debug('Beden gruplari yüklenemedi:', err);
+                });
+            }
+            loadBedenGruplari();
+        })();
+
+        // Model / Renk / Beden workflow (yeni.html)
+        (function(){
+            const base='/stok';
+            const panel = document.getElementById('model-workflow-panel');
+            const modelSelect = document.getElementById('model_select');
+            const modelRenkSelect = document.getElementById('model_renk_select');
+            const bedenContainer = document.getElementById('beden-matrix-container');
+            const bedenMatrix = document.getElementById('beden-matrix');
+            function fetchJson(u){return fetch(u,{credentials:'same-origin'}).then(r=>r.ok? r.json():Promise.reject(r.statusText));}
+            function showOrHide(){const val=typeSelect.value; if(['2','3','4'].includes(val)){ if(panel) panel.style.display=''; if(modelSelect && modelSelect.options.length<=1) loadModels(); } else { if(panel) panel.style.display='none'; clearFlow(); }}
+            function loadModels(){ if(!modelSelect) return; modelSelect.disabled = true; modelSelect.innerHTML='<option value="">Yükleniyor...</option>'; fetchJson(base+'/api/helper/modeller').then(d=>{ modelSelect.disabled = false; modelSelect.innerHTML='<option value="">Model seçin...</option>'; (d.modeller||[]).forEach(m=>{const o=document.createElement('option'); o.value=m.ModelID; o.textContent=(m.ModelKodu?m.ModelKodu+' - ':'')+(m.ModelAdi||'---'); modelSelect.appendChild(o);}); }).catch(e=>{ modelSelect.disabled = false; modelSelect.innerHTML='<option value="">Hata: modeller yüklenemedi</option>';});}
+            function onModelChange(){ const id=modelSelect.value; if(!id){ modelRenkSelect.innerHTML='<option value="">Önce model seçin</option>'; return;} modelRenkSelect.disabled = true; modelRenkSelect.innerHTML='<option value="">Yükleniyor...</option>'; fetchJson(base+'/api/helper/model-renkleri/'+id).then(d=>{ modelRenkSelect.disabled = false; modelRenkSelect.innerHTML='<option value="">Renk seçin...</option>'; (d.model_renkleri||[]).forEach(r=>{const o=document.createElement('option');o.value=r.ModelRenkID;o.textContent=(r.ModelRenkKodu? r.ModelRenkKodu+' - ':'')+(r.RenkAdi||'---'); modelRenkSelect.appendChild(o);}); }).catch(()=>{modelRenkSelect.disabled = false; modelRenkSelect.innerHTML='<option value="">Hata: renkler yüklenemedi</option>';}); }
+            function onModelRenkChange(){ const id=modelRenkSelect.value; bedenMatrix.innerHTML=''; if(!id) return; bedenMatrix.innerHTML='<div class="muted">Bedenler yükleniyor...</div>'; fetchJson(base+'/api/helper/model-renk-bedenleri/'+id).then(d=>{ const rows=d.model_renk_bedenleri||[]; if(!rows.length){ bedenMatrix.innerHTML='<div class="muted">Bu model/renk için beden tanımı yok.</div>'; bedenContainer.style.display=''; return;} let html='<table class="stock-table" style="width:100%;border-collapse:collapse;"><thead><tr><th>Beden</th><th>Kavala</th><th>Oluştur</th></tr></thead><tbody>'; rows.forEach(r=>{const kav=r.KavalaAdi||'-'; html += `<tr><td>${r.BedenKodu} (${r.BedenAdi})</td><td>${kav}</td><td><button class="btn btn-sm" data-mrbid="${r.ModelRenkBedenID}">Varyant Oluştur</button></td></tr>`;}); html+='</tbody></table>'; bedenMatrix.innerHTML=html; bedenContainer.style.display=''; bedenMatrix.querySelectorAll('button[data-mrbid]').forEach(b=>b.addEventListener('click',ev=>{ const id=ev.currentTarget.getAttribute('data-mrbid'); window.open('/modelhane/detay/'+id, '_blank'); })); }).catch(()=>{bedenMatrix.innerHTML='<div class="muted">Bedenler alınamadı.</div>'; bedenContainer.style.display='';}); }
+            function clearFlow(){ if(modelSelect) modelSelect.innerHTML='<option value="">Model seçin...</option>'; if(modelRenkSelect) modelRenkSelect.innerHTML='<option value="">Renk seçin...</option>'; if(bedenMatrix) bedenMatrix.innerHTML=''; if(bedenContainer) bedenContainer.style.display='none'; }
+            if(typeSelect) typeSelect.addEventListener('change', showOrHide); if(modelSelect) modelSelect.addEventListener('change', onModelChange); if(modelRenkSelect) modelRenkSelect.addEventListener('change', onModelRenkChange);
+        })();
+    })();
+</script>
+{% endblock %}
