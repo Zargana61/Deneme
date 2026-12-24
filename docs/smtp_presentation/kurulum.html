@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Üretim Kurulumu: Güvenli sırayla ilerleyin</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@300&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #333; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background-color: #F0F4F8;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #D9381E;
+            border-bottom: 8px solid #D9381E;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 40px; /* reduced gap */
+            padding-top: 100px; /* keep title top padding */
+            padding-left: 60px; /* reduced side padding to give more text width */
+            padding-right: 60px;
+        }
+        .left-col { display: flex; flex-direction: column; border-right: 2px solid rgba(15, 76, 129, 0.2); padding-right: 20px; }
+        h1 { font-family: 'Merriweather', serif; font-weight: 700; color: #0F4C81; font-size: 48px; line-height: 1.2; }
+        .right-col { display: flex; flex-direction: column; justify-content: center; padding-top: 10px; }
+        .step { display: flex; align-items: flex-start; margin-bottom: 18px; /* reduced spacing between steps */ }
+        .step:last-child { margin-bottom: 0; }
+        .step-label { font-family: 'Merriweather', serif; font-weight: 700; color: #D9381E; font-size: 24px; width: 120px; flex-shrink: 0; padding-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        .step-text { font-family: 'Open Sans', sans-serif; font-weight: 300; color: #334E68; font-size: 26px; line-height: 1.5; }
+        .highlight { font-weight: 700; color: #0F4C81; }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="left-col">
+            <h1>Üretim Kurulumu: Güvenli sırayla ilerleyin</h1>
+        </div>
+        <div class="right-col">
+            <div class="step">
+                <div class="step-label">Adım 01</div>
+                <div class="step-text">Önce staging: migration’ları iki kez çalıştırın, <span class="highlight">idempotency</span> ve lock etkisini ölçün.</div>
+            </div>
+            <div class="step">
+                <div class="step-label">Adım 02</div>
+                <div class="step-text">Üretimde 007 sonra 008 migration’ını uygulayın; <span class="highlight">schema preflight</span> ile kolon ve indeksleri doğrulayın.</div>
+            </div>
+            <div class="step">
+                <div class="step-label">Adım 03</div>
+                <div class="step-text">Fernet key’i <span class="highlight">secret manager</span> veya işletim sistemi secret store ile tanımlayın; kod/DB/backup içine koymayın.</div>
+            </div>
+            <div class="step">
+                <div class="step-label">Adım 04</div>
+                <div class="step-text">Admin bağlantı testi → tek test e-postası → worker=1 → <span class="highlight">kademeli outbox açılışı</span> sırasını izleyin.</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,289 @@
+
+USE parazit_erp;
+
+SET FOREIGN_KEY_CHECKS=0;
+
+DROP TABLE IF EXISTS Tbl_206_SiparisSatirlari;
+DROP TABLE IF EXISTS Tbl_205_Siparisler;
+DROP TABLE IF EXISTS Tbl_200_StokTedarikcileri;
+DROP TABLE IF EXISTS Tbl_204_Barkodlar;
+DROP TABLE IF EXISTS Tbl_204_SKU;
+DROP TABLE IF EXISTS Tbl_203_ModelRenkBedenleri;
+DROP TABLE IF EXISTS Tbl_203_ModelRenkleri;
+DROP TABLE IF EXISTS Tbl_203_Modeller;
+DROP TABLE IF EXISTS Tbl_202_Renkler;
+DROP TABLE IF EXISTS Tbl_202_Kavalalar;
+DROP TABLE IF EXISTS Tbl_202_Bedenler;
+DROP TABLE IF EXISTS Tbl_202_BedenGruplari;
+DROP TABLE IF EXISTS Tbl_201_StokGruplari;
+DROP TABLE IF EXISTS Tbl_201_StokTipleri;
+DROP TABLE IF EXISTS Tbl_201_OlcuBirimleri;
+DROP TABLE IF EXISTS Tbl_200_Stoklar;
+
+SET FOREIGN_KEY_CHECKS=1;
+
+CREATE TABLE Tbl_201_OlcuBirimleri (
+    OlcuBirimID INT NOT NULL AUTO_INCREMENT,
+    BirimKodu VARCHAR(20) NOT NULL,
+    BirimAdi VARCHAR(80) NOT NULL,
+    OndalikHassasiyet TINYINT NOT NULL DEFAULT 2,
+    TemelBirimMi TINYINT(1) NOT NULL DEFAULT 0,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    SiraNo INT NOT NULL DEFAULT 0,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (OlcuBirimID),
+    UNIQUE KEY uq_201_olcu_birim_kodu (BirimKodu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_201_StokTipleri (
+    StokTipID INT NOT NULL AUTO_INCREMENT,
+    StokTipKodu VARCHAR(30) NOT NULL,
+    StokTipAdi VARCHAR(100) NOT NULL,
+    Aciklama VARCHAR(500) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    SiraNo INT NOT NULL DEFAULT 0,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (StokTipID),
+    UNIQUE KEY uq_201_stok_tip_kodu (StokTipKodu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_201_StokGruplari (
+    StokGrupID INT NOT NULL AUTO_INCREMENT,
+    StokGrupKodu VARCHAR(30) NOT NULL,
+    StokGrupAdi VARCHAR(100) NOT NULL,
+    StokTipID INT DEFAULT NULL,
+    Aciklama VARCHAR(500) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    SiraNo INT NOT NULL DEFAULT 0,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (StokGrupID),
+    UNIQUE KEY uq_201_stok_grup_kodu (StokGrupKodu),
+    KEY ix_201_stok_grup_tip (StokTipID),
+    CONSTRAINT fk_201_stok_grup_tip FOREIGN KEY (StokTipID)
+        REFERENCES Tbl_201_StokTipleri(StokTipID)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_200_Stoklar (
+    StokID INT NOT NULL AUTO_INCREMENT,
+    StokKodu VARCHAR(100) NOT NULL,
+    StokAdi VARCHAR(255) NOT NULL,
+    UrunTuru VARCHAR(100) DEFAULT NULL,
+    StokTipID INT DEFAULT NULL,
+    StokGrupID INT DEFAULT NULL,
+    OlcuBirimID INT DEFAULT NULL,
+    RenkTakibi TINYINT(1) NOT NULL DEFAULT 0,
+    LotTakibi TINYINT(1) NOT NULL DEFAULT 0,
+    KaliteKontrolGerekli TINYINT(1) NOT NULL DEFAULT 0,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    Aciklama VARCHAR(2000) DEFAULT NULL,
+    OlusturanKullaniciID INT DEFAULT NULL,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    GuncellemeTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (StokID),
+    UNIQUE KEY uq_200_stok_kodu (StokKodu),
+    KEY ix_200_stok_tip (StokTipID),
+    KEY ix_200_stok_grup (StokGrupID),
+    KEY ix_200_stok_birim (OlcuBirimID),
+    CONSTRAINT fk_200_stok_tip FOREIGN KEY (StokTipID)
+        REFERENCES Tbl_201_StokTipleri(StokTipID)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT fk_200_stok_grup FOREIGN KEY (StokGrupID)
+        REFERENCES Tbl_201_StokGruplari(StokGrupID)
+        ON UPDATE CASCADE ON DELETE SET NULL,
+    CONSTRAINT fk_200_stok_birim FOREIGN KEY (OlcuBirimID)
+        REFERENCES Tbl_201_OlcuBirimleri(OlcuBirimID)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_202_BedenGruplari (
+    BedenGrupID INT NOT NULL AUTO_INCREMENT,
+    BedenGrupKodu VARCHAR(40) NOT NULL,
+    BedenGrupAdi VARCHAR(100) NOT NULL,
+    Aciklama VARCHAR(500) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    SiraNo INT NOT NULL DEFAULT 0,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (BedenGrupID),
+    UNIQUE KEY uq_202_beden_grup_kodu (BedenGrupKodu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_202_Bedenler (
+    BedenID INT NOT NULL AUTO_INCREMENT,
+    BedenKodu VARCHAR(40) NOT NULL,
+    BedenAdi VARCHAR(100) NOT NULL,
+    BedenGrupID INT NOT NULL,
+    SiraNo INT NOT NULL DEFAULT 0,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (BedenID),
+    UNIQUE KEY uq_202_beden_grup_kodu (BedenGrupID, BedenKodu),
+    KEY ix_202_beden_grup (BedenGrupID),
+    CONSTRAINT fk_202_beden_grup FOREIGN KEY (BedenGrupID)
+        REFERENCES Tbl_202_BedenGruplari(BedenGrupID)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_202_Kavalalar (
+    KavalaID INT NOT NULL AUTO_INCREMENT,
+    KavalaKodu VARCHAR(40) NOT NULL,
+    KavalaAdi VARCHAR(100) NOT NULL,
+    Aciklama VARCHAR(500) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (KavalaID),
+    UNIQUE KEY uq_202_kavala_kodu (KavalaKodu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_202_Renkler (
+    RenkID INT NOT NULL AUTO_INCREMENT,
+    RenkKodu VARCHAR(40) NOT NULL,
+    RenkAdi VARCHAR(120) NOT NULL,
+    RenkGrubu VARCHAR(80) DEFAULT NULL,
+    PantoneKodu VARCHAR(40) DEFAULT NULL,
+    MusteriRenkKodu VARCHAR(80) DEFAULT NULL,
+    RenkAilesi VARCHAR(80) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    SiraNo INT NOT NULL DEFAULT 0,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (RenkID),
+    UNIQUE KEY uq_202_renk_kodu (RenkKodu)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_203_Modeller (
+    ModelID INT NOT NULL AUTO_INCREMENT,
+    ModelKodu VARCHAR(80) NOT NULL,
+    ModelAdi VARCHAR(255) NOT NULL,
+    StokGrupID INT DEFAULT NULL,
+    Marka VARCHAR(120) DEFAULT NULL,
+    Sezon VARCHAR(40) DEFAULT NULL,
+    Koleksiyon VARCHAR(120) DEFAULT NULL,
+    Cinsiyet VARCHAR(40) DEFAULT NULL,
+    UrunSinifi VARCHAR(100) DEFAULT NULL,
+    UretimTipi VARCHAR(100) DEFAULT NULL,
+    SatisaAcikMi TINYINT(1) NOT NULL DEFAULT 0,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    Aciklama VARCHAR(2000) DEFAULT NULL,
+    OlusturanKullaniciID INT DEFAULT NULL,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    GuncellemeTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    TeknikDosyaAdi VARCHAR(255) DEFAULT NULL,
+    TeknikDosyaVersiyonu VARCHAR(50) DEFAULT NULL,
+    StandartBeden VARCHAR(40) DEFAULT NULL,
+    Durum VARCHAR(30) NOT NULL DEFAULT 'TASLAK',
+    PRIMARY KEY (ModelID),
+    UNIQUE KEY uq_203_model_kodu (ModelKodu),
+    KEY ix_203_model_stok_grup (StokGrupID),
+    CONSTRAINT fk_203_model_stok_grup FOREIGN KEY (StokGrupID)
+        REFERENCES Tbl_201_StokGruplari(StokGrupID)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_203_ModelRenkleri (
+    ModelRenkID INT NOT NULL AUTO_INCREMENT,
+    ModelID INT NOT NULL,
+    RenkID INT DEFAULT NULL,
+    ModelRenkKodu VARCHAR(80) NOT NULL,
+    Sezon VARCHAR(40) DEFAULT NULL,
+    RenkTipi VARCHAR(40) DEFAULT NULL,
+    TonGrubu VARCHAR(40) DEFAULT NULL,
+    Desen VARCHAR(120) DEFAULT NULL,
+    ZeminRengi VARCHAR(120) DEFAULT NULL,
+    ReceteIstisnasi VARCHAR(500) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (ModelRenkID),
+    UNIQUE KEY uq_203_model_renk_kodu (ModelID, ModelRenkKodu),
+    KEY ix_203_model_renk_renk (RenkID),
+    CONSTRAINT fk_203_model_renk_model FOREIGN KEY (ModelID)
+        REFERENCES Tbl_203_Modeller(ModelID)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_203_model_renk_renk FOREIGN KEY (RenkID)
+        REFERENCES Tbl_202_Renkler(RenkID)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_203_ModelRenkBedenleri (
+    ModelRenkBedenID INT NOT NULL AUTO_INCREMENT,
+    ModelRenkID INT NOT NULL,
+    BedenID INT NOT NULL,
+    KavalaID INT DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (ModelRenkBedenID),
+    UNIQUE KEY uq_203_model_renk_beden_kavala (ModelRenkID, BedenID, KavalaID),
+    KEY ix_203_model_renk_beden_beden (BedenID),
+    KEY ix_203_model_renk_beden_kavala (KavalaID),
+    CONSTRAINT fk_203_model_renk_beden_renk FOREIGN KEY (ModelRenkID)
+        REFERENCES Tbl_203_ModelRenkleri(ModelRenkID)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_203_model_renk_beden_beden FOREIGN KEY (BedenID)
+        REFERENCES Tbl_202_Bedenler(BedenID)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_203_model_renk_beden_kavala FOREIGN KEY (KavalaID)
+        REFERENCES Tbl_202_Kavalalar(KavalaID)
+        ON UPDATE CASCADE ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_204_SKU (
+    SKU_ID INT NOT NULL AUTO_INCREMENT,
+    ModelRenkBedenID INT NOT NULL,
+    SKU_Kodu VARCHAR(160) NOT NULL,
+    SatisaAcikMi TINYINT(1) NOT NULL DEFAULT 0,
+    UretilebilirMi TINYINT(1) NOT NULL DEFAULT 1,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (SKU_ID),
+    UNIQUE KEY uq_204_sku_kodu (SKU_Kodu),
+    UNIQUE KEY uq_204_sku_model_renk_beden (ModelRenkBedenID),
+    CONSTRAINT fk_204_sku_model_renk_beden FOREIGN KEY (ModelRenkBedenID)
+        REFERENCES Tbl_203_ModelRenkBedenleri(ModelRenkBedenID)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_204_Barkodlar (
+    BarkodID INT NOT NULL AUTO_INCREMENT,
+    SKU_ID INT NOT NULL,
+    BarkodTipi VARCHAR(30) NOT NULL DEFAULT 'SKU',
+    Barkod VARCHAR(80) NOT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (BarkodID),
+    UNIQUE KEY uq_204_barkod (Barkod),
+    KEY ix_204_barkod_sku (SKU_ID),
+    CONSTRAINT fk_204_barkod_sku FOREIGN KEY (SKU_ID)
+        REFERENCES Tbl_204_SKU(SKU_ID)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE Tbl_200_StokTedarikcileri (
+    StokTedarikciID INT NOT NULL AUTO_INCREMENT,
+    StokID INT NOT NULL,
+    CariID INT NOT NULL,
+    TedarikciStokKodu VARCHAR(120) NOT NULL,
+    TedarikciUrunAdi VARCHAR(255) DEFAULT NULL,
+    Oncelik VARCHAR(30) NOT NULL DEFAULT 'ALTERNATIF',
+    SatinAlmaBirimi VARCHAR(20) NOT NULL DEFAULT 'ADET',
+    MinimumSiparis DECIMAL(18,4) NOT NULL DEFAULT 0,
+    TopOlcusu DECIMAL(18,4) DEFAULT NULL,
+    OrtalamaTerminGun INT NOT NULL DEFAULT 0,
+    BirimFiyat DECIMAL(18,6) NOT NULL DEFAULT 0,
+    ParaBirimi VARCHAR(10) NOT NULL DEFAULT 'TRY',
+    FiyatBaslangic DATE DEFAULT NULL,
+    FiyatBitis DATE DEFAULT NULL,
+    KaliteSertifika VARCHAR(255) DEFAULT NULL,
+    AktifMi TINYINT(1) NOT NULL DEFAULT 1,
+    Notlar VARCHAR(1000) DEFAULT NULL,
+    OlusturmaTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    GuncellemeTarihi DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (StokTedarikciID),
+    UNIQUE KEY uq_200_stok_tedarikci (StokID, CariID, TedarikciStokKodu),
+    KEY ix_200_stok_tedarikci_cari (CariID, AktifMi),
+    KEY ix_200_stok_tedarikci_stok (StokID, Oncelik, AktifMi),
+    CONSTRAINT fk_200_stok_tedarikci_stok FOREIGN KEY (StokID)
+        REFERENCES Tbl_200_Stoklar(StokID)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_200_stok_tedarikci_cari FOREIGN KEY (CariID)
+        REFERENCES Tbl_100_Cari(cariID)
+        ON UPDATE CASCADE ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

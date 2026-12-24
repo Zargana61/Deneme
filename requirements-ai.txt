@@ -1,0 +1,4 @@
+# Opsiyonel AI/RAG bağımlılıkları. Ana ERP modu için gerekli değildir.
+chromadb>=0.4.0
+sentence-transformers>=2.2.2
+pypdf>=3.10.0

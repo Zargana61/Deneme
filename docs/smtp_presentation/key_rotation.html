@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Key Rotation: MultiFernet ile güvenli geçiş</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@300&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background-color: #F0F4F8;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #D9381E;
+            border-bottom: 8px solid #D9381E;
+            padding-top: 100px;
+            padding-left: 100px;
+            padding-right: 100px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            margin-bottom: 80px;
+            border-bottom: 2px solid rgba(217, 56, 30, 0.3);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #0F4C81;
+            font-size: 48px;
+            line-height: 1.2;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            flex-grow: 1;
+        }
+
+        .grid-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step-number {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            font-size: 64px;
+            color: #D9381E;
+            margin-bottom: 24px;
+            border-bottom: 4px solid #0F4C81;
+            display: inline-block;
+            padding-bottom: 8px;
+            align-self: flex-start;
+        }
+
+        .grid-item p {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 300;
+            color: #334E68;
+            font-size: 22px;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            font-weight: 700;
+            color: #0F4C81;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h1>Key Rotation: MultiFernet ile güvenli geçiş</h1>
+        </div>
+        <div class="content-grid">
+            <div class="grid-item">
+                <div class="step-number">01</div>
+                <p>Yeni anahtar <span class="highlight">ilk sıraya</span> alınır; yeni secret’lar yeni key ile şifrelenir.</p>
+            </div>
+            <div class="grid-item">
+                <div class="step-number">02</div>
+                <p>Eski anahtarlar yalnızca kontrollü <span class="highlight">deşifre/rotation</span> penceresinde tutulur.</p>
+            </div>
+            <div class="grid-item">
+                <div class="step-number">03</div>
+                <p>Mevcut ciphertext’ler yeni key ile <span class="highlight">re-wrap</span> edilir; ardından eski key retire edilir.</p>
+            </div>
+            <div class="grid-item">
+                <div class="step-number">04</div>
+                <p>Rotation; talep, onay, test, audit ve <span class="highlight">rollback</span> adımlarıyla işletilmelidir.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

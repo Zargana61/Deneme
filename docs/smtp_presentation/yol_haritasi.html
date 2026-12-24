@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Önceliklendirilmiş Yol Haritası</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@300&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background-color: #F0F4F8;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #D9381E;
+            border-bottom: 8px solid #D9381E;
+            padding-top: 80px;
+            padding-left: 80px;
+            padding-right: 80px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #0F4C81;
+            font-size: 48px;
+            line-height: 1.2;
+            margin-bottom: 50px;
+            border-bottom: 2px solid rgba(217, 56, 30, 0.3);
+            padding-bottom: 20px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            flex-grow: 1;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid #0F4C81;
+            padding-top: 20px;
+        }
+
+        .column:nth-child(1) { border-top-color: #D9381E; }
+        .column:nth-child(2) { border-top-color: #0F4C81; }
+        .column:nth-child(3) { border-top-color: #334E68; }
+
+        .col-header {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            font-size: 36px;
+            margin-bottom: 24px;
+        }
+
+        .column:nth-child(1) .col-header { color: #D9381E; }
+        .column:nth-child(2) .col-header { color: #0F4C81; }
+        .column:nth-child(3) .col-header { color: #334E68; }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-list li {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 300;
+            color: #334E68;
+            font-size: 20px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            position: relative;
+            padding-left: 24px;
+        }
+
+        .task-list li::before {
+            content: "■";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: rgba(15, 76, 129, 0.5);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .column:nth-child(1) .task-list li::before { color: rgba(217, 56, 30, 0.5); }
+
+        .footer-note {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(15, 76, 129, 0.2);
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 300;
+            color: #0F4C81;
+            font-size: 22px;
+            font-style: italic;
+            text-align: center;
+        }
+        
+        .highlight {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <h1>Önceliklendirilmiş Yol Haritası</h1>
+        
+        <div class="grid-container">
+            <div class="column">
+                <div class="col-header">P0</div>
+                <ul class="task-list">
+                    <li><span class="highlight">MultiFernet key ring</span> entegrasyonu</li>
+                    <li>Re-auth ve çift onay mekanizması</li>
+                    <li>DNS çözümleme ve egress allowlist</li>
+                    <li>Merkezi rate limit uygulaması</li>
+                </ul>
+            </div>
+            
+            <div class="column">
+                <div class="col-header">P1</div>
+                <ul class="task-list">
+                    <li>Health dashboard (Sağlık kartı)</li>
+                    <li>Config rollback (Güvenli geri alma)</li>
+                    <li>Emergency disable (Acil durdurma)</li>
+                    <li>DLQ ve retry operasyon ekranı</li>
+                </ul>
+            </div>
+            
+            <div class="column">
+                <div class="col-header">P2</div>
+                <ul class="task-list">
+                    <li>SPF/DKIM/DMARC teşhisi</li>
+                    <li>OAuth/Graph provider entegrasyonu</li>
+                    <li>Bounce ve webhook lifecycle</li>
+                    <li>Güvenli link paylaşımı</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-note">
+            Sonuç: Mevcut tasarım güvenli çekirdektir; sonraki değer artışı operasyon ve key lifecycle olgunluğundan gelir.
+        </div>
+    </div>
+</body>
+</html>

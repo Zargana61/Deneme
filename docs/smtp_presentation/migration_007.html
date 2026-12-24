@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Migration 007: SMTP profilini tek kaynakta toplar</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@300&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background-color: #F0F4F8;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #D9381E;
+            border-bottom: 8px solid #D9381E;
+            display: flex;
+            flex-direction: column;
+            padding-top: 80px;
+            padding-left: 100px;
+            padding-right: 100px;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #0F4C81;
+            font-size: 48px;
+            line-height: 1.2;
+            margin-bottom: 60px;
+            text-align: center;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px 80px;
+            flex-grow: 1;
+        }
+
+        .grid-item {
+            display: flex;
+            flex-direction: column;
+            border-top: 3px solid rgba(15, 76, 129, 0.2);
+            padding-top: 20px;
+        }
+
+        .item-number {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #D9381E;
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+
+        .item-text {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 300;
+            color: #334E68;
+            font-size: 24px;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            font-weight: 700;
+            color: #0F4C81;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <h1>Migration 007: SMTP profilini tek kaynakta toplar</h1>
+        
+        <div class="grid-container">
+            <div class="grid-item">
+                <div class="item-number">01</div>
+                <div class="item-text">
+                    <span class="highlight">Tbl_900_MailProviderConfig</span>; provider, host, port, TLS modu, sender ve test metadata’sını saklar.
+                </div>
+            </div>
+            
+            <div class="grid-item">
+                <div class="item-number">02</div>
+                <div class="item-text">
+                    <span class="highlight">encryptedSecret</span> ile parola ayrı tutulur; <span class="highlight">secretVersion</span> gelecekteki rotation için metadata temelidir.
+                </div>
+            </div>
+            
+            <div class="grid-item">
+                <div class="item-number">03</div>
+                <div class="item-text">
+                    <span class="highlight">aktifMi</span> merkezi profil seçimini; son test alanları operasyon görünürlüğünü sağlar.
+                </div>
+            </div>
+            
+            <div class="grid-item">
+                <div class="item-number">04</div>
+                <div class="item-text">
+                    DB profili yoksa eski <span class="highlight">MAIL_*</span> environment yapısı geriye uyumlu fallback olarak devam eder.
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "project_info": {
+    "title": "Parazit Mail Desk",
+    "created": 1787225212.17,
+    "last_updated": 1787225428.576,
+    "total_slides": 12
+  },
+  "slides": [
+    {
+      "id": "cover",
+      "state": "edited",
+      "pageNum": 1
+    },
+    {
+      "id": "karar",
+      "state": "edited",
+      "pageNum": 2
+    },
+    {
+      "id": "control_plane",
+      "state": "edited",
+      "pageNum": 3
+    },
+    {
+      "id": "migration_007",
+      "state": "edited",
+      "pageNum": 4
+    },
+    {
+      "id": "migration_008",
+      "state": "edited",
+      "pageNum": 5
+    },
+    {
+      "id": "fernet",
+      "state": "edited",
+      "pageNum": 6
+    },
+    {
+      "id": "key_rotation",
+      "state": "edited",
+      "pageNum": 7
+    },
+    {
+      "id": "admin_dashboard",
+      "state": "edited",
+      "pageNum": 8
+    },
+    {
+      "id": "teslimat",
+      "state": "edited",
+      "pageNum": 9
+    },
+    {
+      "id": "kurulum",
+      "state": "edited",
+      "pageNum": 10
+    },
+    {
+      "id": "yol_haritasi",
+      "state": "edited",
+      "pageNum": 11
+    },
+    {
+      "id": "kapanis",
+      "state": "edited",
+      "pageNum": 12
+    }
+  ],
+  "outline": [
+    {
+      "id": "cover",
+      "title": "Parazit Mail Desk",
+      "summary": "Parazit Mail Desk SMTP Admin Yönetimi, Fernet Güvenliği ve Üretim Kurulumu kapak sayfası"
+    },
+    {
+      "id": "karar",
+      "title": "Karar: SMTP yönetimi doğru temele oturdu",
+      "summary": "Admin Dashboard merkezi profili, şifreli parola ve outbox claim akışının mevcut durumu"
+    },
+    {
+      "id": "control_plane",
+      "title": "SMTP Control Plane: Güvenlik sınırları net",
+      "summary": "Config API, Fernet Key Ring ve outbox worker arasındaki güvenli iletişim mimarisi",
+      "image_plan": "/home/ubuntu/parazit_erp_work/docs/assets/smtp_control_plane.png - Control plane architecture diagram showing admin, API, worker, and database interactions"
+    },
+    {
+      "id": "migration_007",
+      "title": "Migration 007: SMTP profilini tek kaynakta toplar",
+      "summary": "Tbl_900_MailProviderConfig tablosunun özellikleri, şifreli secret ve fallback uyumluluğu"
+    },
+    {
+      "id": "migration_008",
+      "title": "Migration 008: Outbox yarış koşulunu çözer",
+      "summary": "Claim token, retry backoff, stuck lease recovery ve idempotent ALTER TABLE etkisi",
+      "image_plan": "/home/ubuntu/parazit_erp_work/docs/assets/outbox_lifecycle.png - Outbox worker state machine diagram showing claim/lease, PROCESSING, SENT, RETRY, and FAILED states"
+    },
+    {
+      "id": "fernet",
+      "title": "Fernet: Parolayı şifreler, yaşam döngüsünü yönetmez",
+      "summary": "Fernet authenticated encryption yeteneği, metadata görünürlüğü ve key rotation gereksinimi"
+    },
+    {
+      "id": "key_rotation",
+      "title": "Key Rotation: MultiFernet ile güvenli geçiş",
+      "summary": "Yeni anahtarla şifreleme, eski anahtarla deşifre, re-wrap ve rollback süreçleri"
+    },
+    {
+      "id": "admin_dashboard",
+      "title": "Admin Dashboard: Formdan Control Plane'e geçiş",
+      "summary": "Sağlık kartı, change history, emergency disable ve re-auth/SA onayı iyileştirmeleri"
+    },
+    {
+      "id": "teslimat",
+      "title": "SMTP Bağlantısı ≠ Alıcı Teslimatı",
+      "summary": "SPF, DKIM, DMARC alignment gereksinimleri ve bounce görünürlüğünün önemi"
+    },
+    {
+      "id": "kurulum",
+      "title": "Üretim Kurulumu: Güvenli sırayla ilerleyin",
+      "summary": "Staging, schema preflight, secret manager kullanımı ve kademeli outbox açılışı"
+    },
+    {
+      "id": "yol_haritasi",
+      "title": "Önceliklendirilmiş Yol Haritası",
+      "summary": "P0 (MultiFernet, re-auth), P1 (Health, DLQ), P2 (DMARC, OAuth) geliştirme sıralaması"
+    },
+    {
+      "id": "kapanis",
+      "title": "Teşekkürler",
+      "summary": "Parazit Mail Desk güvenli konfigürasyon, izlenebilir gönderim ve kaynak referansları kapanış sayfası"
+    }
+  ]
+}

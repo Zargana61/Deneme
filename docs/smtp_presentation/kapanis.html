@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Teşekkürler</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@300;400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background-color: #F0F4F8;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #D9381E;
+            border-bottom: 8px solid #D9381E;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 120px;
+            text-align: center;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #0F4C81;
+            font-size: 72px;
+            line-height: 1.2;
+            margin-bottom: 30px;
+        }
+
+        .closing-statement {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 400;
+            color: #D9381E;
+            font-size: 32px;
+            line-height: 1.4;
+            margin-bottom: 80px;
+            max-width: 900px;
+        }
+
+        .references-container {
+            text-align: left;
+            width: 100%;
+            max-width: 800px;
+            border-top: 1px solid rgba(15, 76, 129, 0.2);
+            padding-top: 30px;
+        }
+
+        .references-title {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #0F4C81;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .references-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px 40px;
+        }
+
+        .references-list li {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 300;
+            color: #334E68;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .ref-number {
+            color: #D9381E;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <h1>Teşekkürler</h1>
+        <div class="closing-statement">
+            Parazit Mail Desk: güvenli konfigürasyon, izlenebilir gönderim, kontrollü büyüme.
+        </div>
+        
+        <div class="references-container">
+            <div class="references-title">Kaynaklar</div>
+            <ul class="references-list">
+                <li><span class="ref-number">[1]</span> Cryptography Fernet Documentation</li>
+                <li><span class="ref-number">[2]</span> OWASP Secrets Management Cheat Sheet</li>
+                <li><span class="ref-number">[3]</span> Google Email Sender Guidelines</li>
+                <li><span class="ref-number">[4]</span> Microsoft Graph sendMail Documentation</li>
+                <li><span class="ref-number">[5]</span> MariaDB ALTER TABLE Documentation</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

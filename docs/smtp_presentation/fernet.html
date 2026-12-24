@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Fernet: Parolayı şifreler, yaşam döngüsünü yönetmez</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@300&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            background-color: #F0F4F8;
+            position: relative;
+            overflow: hidden;
+            border-top: 8px solid #D9381E;
+            border-bottom: 8px solid #D9381E;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 60px;
+            padding-top: 100px;
+            padding-left: 100px;
+            padding-right: 100px;
+        }
+
+        .left-col {
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid rgba(15, 76, 129, 0.2);
+            padding-right: 40px;
+        }
+
+        .icon-container {
+            font-size: 80px;
+            color: #D9381E;
+            margin-bottom: 20px; /* slightly reduced */
+            opacity: 0.8;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #0F4C81;
+            font-size: 42px;
+            line-height: 1.2;
+        }
+
+        .right-col {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 0; /* reduced from 10px -> moves list slightly up */
+        }
+
+        .numbered-list {
+            list-style: none;
+            counter-reset: custom-counter;
+        }
+
+        .numbered-list li {
+            font-family: 'Open Sans', sans-serif;
+            font-weight: 300;
+            color: #334E68;
+            font-size: 26px;
+            line-height: 1.5;
+            margin-bottom: 20px; /* reduced from 35px */
+            position: relative;
+            padding-left: 70px;
+        }
+
+        .numbered-list li::before {
+            counter-increment: custom-counter;
+            content: "0" counter(custom-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+            color: #D9381E;
+            font-size: 28px;
+            line-height: 1.5;
+        }
+
+        .highlight { font-weight: 700; color: #0F4C81; }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="left-col">
+            <div class="icon-container">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h1>Fernet: Parolayı şifreler, yaşam döngüsünü yönetmez</h1>
+        </div>
+        <div class="right-col">
+            <ul class="numbered-list">
+                <li>Fernet <span class="highlight">authenticated symmetric encryption</span> sağlar; değiştirilmiş ciphertext deşifreyi bozar.</li>
+                <li>Anahtar <code>MAIL_SMTP_ENCRYPTION_KEY</code> olarak uygulama ortamında tutulur, veritabanına yazılmaz.</li>
+                <li>Token oluşturulma zamanı plaintext metadata olarak görünür; SMTP parolası görünmez.</li>
+                <li>Tek key modeli başlangıç için uygundur; kurumsal için <span class="highlight">key ring ve rotation</span> gerekir.</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

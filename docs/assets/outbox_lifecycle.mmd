@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> DRAFT
+    DRAFT --> QUEUED: Kuyruğa al
+    QUEUED --> PROCESSING: Claim + lease
+    RETRY --> PROCESSING: nextAttemptAt geldi
+    PROCESSING --> SENT: SMTP kabul etti
+    PROCESSING --> RETRY: Geçici hata
+    PROCESSING --> FAILED: 3. hata / kalıcı hata
+    PROCESSING --> PROCESSING: Stuck lease recovery
+    RETRY --> FAILED: Retry limiti
+    FAILED --> QUEUED: Yetkili yeniden kuyruğa alır
+    SENT --> [*]
+
+    note right of PROCESSING
+      claimToken
+      claimWorkerID
+      claimBaslangicTarihi
+    end note

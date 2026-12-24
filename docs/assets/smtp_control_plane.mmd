@@ -1,0 +1,23 @@
+flowchart LR
+    A[Admin Dashboard] -->|CSRF + re-auth| B[SMTP Config API]
+    B --> C[Validation]
+    C -->|Host / Port / TLS| D[SMTP Provider]
+    B -->|Encrypt| E[Fernet Key Ring]
+    E --> F[(Tbl_900_MailProviderConfig)]
+    F -->|Masked config| A
+    G[Outbox Worker] -->|Decrypt secret| E
+    G -->|Claim / Lease| H[(Tbl_106_CariMesaj)]
+    G -->|Send| D
+    D --> I[Recipient Domains]
+    G --> J[(Attempt + Audit Logs)]
+    K[DNS Health Check] --> L[SPF / DKIM / DMARC]
+    A --> K
+
+    classDef control fill:#0B3A5B,color:#FFFFFF,stroke:#0B3A5B;
+    classDef secret fill:#2C7A7B,color:#FFFFFF,stroke:#2C7A7B;
+    classDef data fill:#EEF5FA,color:#16324F,stroke:#4C7799;
+    classDef external fill:#FFF4DD,color:#7A4A00,stroke:#DAA520;
+    class A,B,C,K control;
+    class E secret;
+    class F,H,J data;
+    class D,I,L external;

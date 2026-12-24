@@ -1,0 +1,4 @@
+USE parazit_erp;
+
+ALTER TABLE Tbl_200_Stoklar
+    ADD COLUMN IF NOT EXISTS AktifMi TINYINT(1) NOT NULL DEFAULT 1;
