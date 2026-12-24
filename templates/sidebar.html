@@ -106,18 +106,15 @@
 ============================================================ #}
 
         {% if session.get('kullanici_adi', '')|trim|lower in ['admin', 'sa'] %}
-
-        <li class="menu-section-title">
-            Yönetici Paneli
-        </li>
-
-        <li class="sidebar-item">
-            <a href="{{ url_for('admin.admin_dashboard') }}" class="sidebar-link">
-                <i class="fa-solid fa-user-shield"></i>
-                <span>Yönetici Paneli</span>
-            </a>
-        </li>
-
+        <ul class="sidebar-menu sidebar-menu-admin">
+            <li class="menu-section-title">Yönetici Paneli</li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="sidebar-link">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Yönetici Paneli</span>
+                </a>
+            </li>
+        </ul>
         {% endif %}
 
     <div class="sidebar-account-actions">
