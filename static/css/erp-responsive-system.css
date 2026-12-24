@@ -428,3 +428,19 @@
     .admin-content .table-container,
     .admin-content .table-wrapper { margin-right: 0; margin-left: 0; }
 }
+
+/* Tablo hücreleri varsayılan olarak tek satırdır; özel sınıflar (ör. uzun açıklama)
+   daha yüksek özgüllükle white-space:normal vererek iptal edebilir. */
+:where(.content, .admin-content) :where(.table-container, .table-wrapper, .table-responsive) td {
+    white-space: nowrap;
+}
+
+/* Geniş ekranlarda çözünürlüğe göre tipografi/ölçü büyür. */
+@media (min-width: 1600px) {
+    :root {
+        --erp-ui-font: 15px;
+        --erp-ui-small-font: 13px;
+        --erp-ui-label-font: 14px;
+        --erp-ui-control-height: 42px;
+    }
+}
