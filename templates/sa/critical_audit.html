@@ -1,0 +1,13 @@
+{% extends "sa/layout.html" %}
+{% block title %}Kritik İşlem Denetimi | SA{% endblock %}
+{% block page_title %}Kritik İşlem Denetimi{% endblock %}
+{% block page_description %}Yüksek riskli sistem işlemlerinin değiştirilemez kayıt görünümü{% endblock %}
+{% block content %}
+<section class="sa-card" style="margin-top:0">
+    <div class="sa-card-header"><div><h2>Kritik İşlem Kayıtları</h2><p>Her kayıt talep eden kullanıcıyı, hedefi, risk seviyesini ve sonucu içerir.</p></div><span class="sa-badge">Salt okunur</span></div>
+    <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>Kayıt</th><th>Talep Tarihi</th><th>İşlem</th><th>Talep Eden</th><th>Hedef</th><th>Durum</th><th>Onaylayan</th></tr></thead><tbody>
+    {% for item in critical_actions %}<tr><td>#{{ item.KritikLogID }}</td><td>{{ item.TalepTarihi.strftime('%d.%m.%Y %H:%M:%S') if item.TalepTarihi else '-' }}</td><td><strong>{{ item.IslemAdi }}</strong><small style="display:block;color:#94a3b8;margin-top:3px">{{ item.IslemKodu }} · {{ item.RiskSeviyesi }}</small></td><td>{{ item.TalepEdenAdi }}<small style="display:block;color:#94a3b8;margin-top:3px">User ID: {{ item.TalepEdenUserID }}</small></td><td>{{ item.HedefTipi or '-' }}{% if item.HedefID %} / {{ item.HedefID }}{% endif %}</td><td><span class="sa-badge sa-badge--{{ 'pending' if item.Durum == 'BEKLIYOR' else 'failed' if item.Durum in ['HATA','RED'] else 'success' }}">{{ item.Durum }}</span></td><td>{{ item.OnaylayanAdi or '-' }}</td></tr>
+    {% else %}<tr><td colspan="7" class="sa-empty"><i class="fas fa-inbox"></i>Kritik işlem kaydı bulunamadı.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

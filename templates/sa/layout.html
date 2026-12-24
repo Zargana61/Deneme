@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Sistem Yöneticisi | Parazit ERP{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-panel-pro.css') }}">
+    <style>
+        :root { --sa-navy:#15243a; --sa-blue:#2563eb; --sa-bg:#f4f7fb; }
+        body.sa-shell { margin:0; min-height:100vh; background:var(--sa-bg); color:#1e293b; font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+        .sa-shell-layout { display:grid; grid-template-columns:250px 1fr; min-height:100vh; }
+        .sa-sidebar { background:linear-gradient(180deg,#15243a 0%,#203653 100%); color:#e2e8f0; padding:20px 14px; }
+        .sa-brand { display:flex; align-items:center; gap:11px; padding:4px 10px 24px; border-bottom:1px solid rgba(255,255,255,.12); }
+        .sa-brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:9px; color:#fff; background:#2563eb; }
+        .sa-brand strong { display:block; color:#fff; font-size:15px; }
+        .sa-brand small { display:block; margin-top:3px; color:#93c5fd; font-size:11px; }
+        .sa-nav { margin-top:20px; display:flex; flex-direction:column; gap:5px; }
+        .sa-nav a { display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:7px; color:#cbd5e1; text-decoration:none; font-size:13px; font-weight:600; }
+        .sa-nav a:hover,.sa-nav a.is-active { color:#fff; background:rgba(37,99,235,.75); }
+        .sa-nav i { width:18px; text-align:center; color:#93c5fd; }
+        .sa-nav-divider { height:1px; margin:14px 8px 9px; background:rgba(255,255,255,.12); }
+        .sa-main { min-width:0; }
+        .sa-topbar { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:18px 28px; background:#fff; border-bottom:1px solid #e2e8f0; }
+        .sa-topbar h1 { margin:0; font-size:21px; color:#0f172a; }
+        .sa-topbar p { margin:4px 0 0; color:#64748b; font-size:13px; }
+        .sa-user { display:flex; align-items:center; gap:10px; color:#475569; font-size:13px; font-weight:600; }
+        .sa-user i { color:#2563eb; }
+        .sa-content { padding:28px; }
+        .sa-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+        .sa-metric { padding:20px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; box-shadow:0 3px 10px rgba(15,23,42,.04); }
+        .sa-metric-label { color:#64748b; font-size:12px; font-weight:700; }
+        .sa-metric-value { margin-top:8px; color:#0f172a; font-size:29px; font-weight:800; }
+        .sa-card { margin-top:20px; border:1px solid #e2e8f0; border-radius:11px; background:#fff; overflow:hidden; box-shadow:0 3px 10px rgba(15,23,42,.04); }
+        .sa-card-header { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:17px 20px; border-bottom:1px solid #e2e8f0; }
+        .sa-card-header h2 { margin:0; font-size:16px; color:#0f172a; }
+        .sa-card-header p { margin:4px 0 0; color:#64748b; font-size:12px; }
+        .sa-table-wrap { overflow-x:auto; }
+        .sa-table { width:100%; min-width:760px; border-collapse:collapse; }
+        .sa-table th,.sa-table td { padding:12px 16px; border-bottom:1px solid #f1f5f9; text-align:left; font-size:12px; vertical-align:top; }
+        .sa-table th { color:#64748b; background:#f8fafc; font-size:11px; text-transform:uppercase; letter-spacing:.03em; }
+        .sa-badge { display:inline-flex; padding:4px 8px; border-radius:999px; background:#dbeafe; color:#1d4ed8; font-size:11px; font-weight:700; }
+        .sa-badge--pending { background:#fef3c7; color:#92400e; }
+        .sa-badge--success { background:#dcfce7; color:#166534; }
+        .sa-badge--failed { background:#fee2e2; color:#991b1b; }
+        .sa-empty { padding:42px; text-align:center; color:#64748b; }
+        .sa-empty i { display:block; margin-bottom:9px; font-size:26px; }
+        .sa-link { color:#1d4ed8; text-decoration:none; font-weight:700; font-size:12px; }
+        @media (max-width:900px) { .sa-shell-layout { grid-template-columns:1fr; } .sa-sidebar { min-height:0; } .sa-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+        @media (max-width:560px) { .sa-content { padding:16px; } .sa-topbar { padding:16px; align-items:flex-start; flex-direction:column; } .sa-grid { grid-template-columns:1fr; } }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="sa-shell">
+<div class="sa-shell-layout">
+    <aside class="sa-sidebar">
+        <div class="sa-brand"><span class="sa-brand-mark"><i class="fas fa-shield-halved"></i></span><div><strong>Parazit ERP</strong><small>Sistem Yöneticisi</small></div></div>
+        <nav class="sa-nav">
+            <a href="{{ url_for('sa.dashboard') }}" class="{% if request.endpoint == 'sa.dashboard' %}is-active{% endif %}"><i class="fas fa-gauge-high"></i> SA Dashboard</a>
+            <a href="{{ url_for('sa.critical_audit') }}" class="{% if request.endpoint == 'sa.critical_audit' %}is-active{% endif %}"><i class="fas fa-file-shield"></i> Kritik İşlem Denetimi</a>
+            <div class="sa-nav-divider"></div>
+            <a href="{{ url_for('admin.admin_dashboard') }}"><i class="fas fa-user-gear"></i> Admin Paneli</a>
+            <a href="{{ url_for('dashboard.dashboard') }}"><i class="fas fa-th-large"></i> ERP Modülleri</a>
+            <a href="{{ url_for('auth.logout') }}"><i class="fas fa-right-from-bracket"></i> Çıkış</a>
+        </nav>
+    </aside>
+    <main class="sa-main">
+        <header class="sa-topbar"><div><h1>{% block page_title %}Sistem Yöneticisi{% endblock %}</h1><p>{% block page_description %}Kritik sistem ve güvenlik yönetimi{% endblock %}</p></div><div class="sa-user"><i class="fas fa-user-shield"></i>{{ session.adsoyad or session.kullanici_adi }} <span class="sa-badge">SA</span></div></header>
+        <div class="sa-content">{% block content %}{% endblock %}</div>
+    </main>
+</div>
+</body>
+</html>

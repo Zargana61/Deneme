@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Fatura Detayı</h2>
+        <a href="{{ url_for('fatura.index') }}" class="btn btn-secondary">Geri</a>
+    </div>
+
+    {% if fatura %}
+    <div class="card shadow">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3"><strong>Fatura No:</strong> {{ fatura.fatura_no }}</div>
+                <div class="col-md-3"><strong>Tip:</strong> {{ fatura.tip }}</div>
+                <div class="col-md-3"><strong>Cari:</strong> {{ fatura.cari }}</div>
+                <div class="col-md-3"><strong>Tarih:</strong> {{ fatura.tarih }}</div>
+                <div class="col-md-3"><strong>Toplam:</strong> {{ '%.2f'|format(fatura.toplam) }} ₺</div>
+                <div class="col-md-3"><strong>Durum:</strong> {{ fatura.durum }}</div>
+                {% if fatura.fatura_adresi %}
+                <div class="col-12 mt-3"><strong>Fatura Adresi:</strong> {{ fatura.fatura_adresi.adresDetay }}{% if fatura.fatura_adresi.il %}, {{ fatura.fatura_adresi.il }}{% endif %}{% if fatura.fatura_adresi.pk %} / {{ fatura.fatura_adresi.pk }}{% endif %}</div>
+                {% endif %}
+                {% if fatura.cari_snapshot %}
+                {% set snap = fatura.cari_snapshot.cari or {} %}
+                {% set snap_address = fatura.cari_snapshot.faturaAdresi or {} %}
+                <div class="col-12 mt-4"><div class="alert alert-info mb-2"><strong>Belge Anındaki Cari Bilgileri</strong> <small>(Cari kart sonradan değişse de bu bilgiler korunur.)</small></div></div>
+                <div class="col-md-3"><strong>Unvan:</strong> {{ snap.cariUnvan or '-' }}</div>
+                <div class="col-md-3"><strong>Vergi Dairesi:</strong> {{ snap.vergiDairesi or '-' }}</div>
+                <div class="col-md-3"><strong>Vergi No:</strong> {{ snap.vergiNo or '-' }}</div>
+                <div class="col-md-3"><strong>Döviz:</strong> {{ snap.dovizCinsi or '-' }}</div>
+                <div class="col-12"><strong>Snapshot Adresi:</strong> {{ snap_address.adresDetay or '-' }}{% if snap_address.il %}, {{ snap_address.il }}{% endif %}{% if snap_address.pk %} / {{ snap_address.pk }}{% endif %}</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">Fatura bulunamadı.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}Yeni Model | Modelhane{% endblock %}
+{% block page_icon %}fas fa-shirt{% endblock %}
+{% block page_title %}Yeni Model{% endblock %}
+{% block page_description %}Mamul tasarımının üst kimliğini oluşturun; fiziksel stok miktarı bu ekranda oluşmaz{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .form-card { max-width:1000px; margin:0 auto; background:#fff; border-radius:10px; box-shadow:var(--shadow); padding:24px; }
+    .form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .form-group.full { grid-column:1/-1; }
+    .form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+    .decision-note { background:#f4f8fb; border-left:4px solid var(--secondary-color); border-radius:6px; padding:13px 15px; color:var(--text-light); font-size:13px; margin-bottom:20px; }
+    @media(max-width:800px){ .form-grid{grid-template-columns:1fr 1fr;} }
+    @media(max-width:560px){ .form-grid{grid-template-columns:1fr;} .form-group.full{grid-column:auto;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="decision-note"><strong>Kimlik ayrımı:</strong> Model kartı tasarımı tanımlar. Miktar, satın alma fiyatı ve mevcut stok bakiyesi bu kayda yazılmaz; üretilebilir seçenekler sonraki Model–Renk ve Model–Renk–Beden adımlarında oluşturulur.</div>
+    <form method="POST">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+            <div class="form-group"><label for="model_kodu">Model kodu *</label><input class="form-control-pro" id="model_kodu" name="model_kodu" required maxlength="80"></div>
+            <div class="form-group"><label for="model_adi">Model adı *</label><input class="form-control-pro" id="model_adi" name="model_adi" required maxlength="255"></div>
+            <div class="form-group"><label for="marka">Marka</label><input class="form-control-pro" id="marka" name="marka" maxlength="120"></div>
+            <div class="form-group"><label for="sezon">Sezon</label><input class="form-control-pro" id="sezon" name="sezon" maxlength="80" placeholder="2026 İlkbahar/Yaz"></div>
+            <div class="form-group"><label for="koleksiyon">Koleksiyon</label><input class="form-control-pro" id="koleksiyon" name="koleksiyon" maxlength="120"></div>
+            <div class="form-group"><label for="cinsiyet">Cinsiyet / ürün ailesi</label><select class="form-control-pro" id="cinsiyet" name="cinsiyet"><option value="">Seçiniz...</option><option>Kadın</option><option>Erkek</option><option>Çocuk</option><option>Unisex</option></select></div>
+            <div class="form-group"><label for="urun_sinifi">Ürün sınıfı</label><input class="form-control-pro" id="urun_sinifi" name="urun_sinifi" maxlength="100" placeholder="Pantolon, ceket, gömlek..."></div>
+            <div class="form-group"><label for="uretim_tipi">Üretim tipi</label><select class="form-control-pro" id="uretim_tipi" name="uretim_tipi"><option value="">Seçiniz...</option><option>İç üretim</option><option>Fason</option><option>Karma</option><option>Numune</option></select></div>
+            <div class="form-group"><label for="standart_beden">Standart beden</label><input class="form-control-pro" id="standart_beden" name="standart_beden" maxlength="40" placeholder="38"></div>
+            <div class="form-group"><label for="teknik_dosya_adi">Modelhane dosyası</label><input class="form-control-pro" id="teknik_dosya_adi" name="teknik_dosya_adi" maxlength="255"></div>
+            <div class="form-group"><label for="teknik_dosya_versiyonu">Dosya versiyonu</label><input class="form-control-pro" id="teknik_dosya_versiyonu" name="teknik_dosya_versiyonu" maxlength="50" placeholder="v1.0"></div>
+            <div class="form-group"><label for="durum">Durum</label><select class="form-control-pro" id="durum" name="durum"><option selected>TASLAK</option><option>ONAY_BEKLIYOR</option><option>AKTIF</option><option>REVIZE</option><option>KAPALI</option></select></div>
+            <div class="form-group full"><label for="aciklama">Açıklama</label><textarea class="form-control-pro" id="aciklama" name="aciklama" rows="4" maxlength="2000"></textarea></div>
+        </div>
+        <div class="form-actions"><a href="{{ url_for('modelhane.index') }}" class="btn" style="background:#95a5a6;color:#fff;">İptal</a><button class="btn btn-primary" type="submit"><i class="fas fa-save"></i> Modeli Kaydet</button></div>
+    </form>
+</div>
+{% endblock %}

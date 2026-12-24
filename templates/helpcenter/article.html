@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ article.title }} | Yardım Merkezi{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/helpcenter.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="help-page help-article-page" aria-labelledby="article-title">
+    <nav class="help-breadcrumb" aria-label="Sayfa yolu">
+        <a class="help-back-link" href="{{ url_for('helpcenter.index') }}"><i class="fa-solid fa-arrow-left"></i><span>Yardım Merkezi’ne dön</span></a>
+        <span class="help-breadcrumb-separator" aria-hidden="true">/</span>
+        <span class="help-breadcrumb-current">{{ article.category }}</span>
+    </nav>
+    <header class="help-article-header">
+        <div class="help-article-heading">
+            <div class="help-article-meta" aria-label="Makale bilgileri">
+                <span class="help-meta-chip"><i class="fa-solid fa-folder-open" aria-hidden="true"></i>{{ article.category }}</span>
+                <span class="help-meta-chip"><i class="fa-solid fa-user-check" aria-hidden="true"></i>{{ article.audience }}</span>
+            </div>
+            <h1 id="article-title">{{ article.title }}</h1>
+            <p class="help-article-summary">{{ article.summary }}</p>
+        </div>
+        <div class="help-article-mark" aria-hidden="true"><i class="fa-solid fa-arrows-rotate"></i></div>
+        {% if is_admin and article.admin_only %}<span class="help-admin-badge"><i class="fa-solid fa-shield-halved"></i> Yönetici konusu</span>{% endif %}
+    </header>
+
+    <div class="help-article-layout">
+        <article class="help-article-content">
+            {% if article.sections %}
+                {% for section in article.sections %}
+                <section class="help-guide-section" aria-labelledby="guide-section-{{ loop.index }}">
+                    <h2 id="guide-section-{{ loop.index }}">{{ section.title }}</h2>
+                    {% if section.text %}<p>{{ section.text }}</p>{% endif %}
+                    {% if section["items"] %}
+                    <div class="help-guide-list">
+                        {% for item in section["items"] %}<div class="help-guide-item"><i class="fa-solid fa-check" aria-hidden="true"></i><p>{{ item }}</p></div>{% endfor %}
+                    </div>
+                    {% endif %}
+                </section>
+                {% endfor %}
+            {% else %}
+                {% for paragraph in article.body %}<p>{{ paragraph }}</p>{% endfor %}
+            {% endif %}
+            <section class="help-points" aria-labelledby="points-title">
+                <h2 id="points-title">Bilmeniz gerekenler</h2>
+                {% for point in article.points %}<div class="help-point"><span>{{ '%02d'|format(loop.index) }}</span><p>{{ point }}</p></div>{% endfor %}
+            </section>
+        </article>
+        <aside class="help-article-aside">
+            <section class="help-aside-block"><h2>Bu konu neyi açıklar?</h2><p>Bu makale, ekrandaki seçimin veya alanın arkasındaki iş amacını ve bağlantılı işlemleri anlatır.</p></section>
+            {% if related %}<section class="help-aside-block"><h2>İlgili konular</h2><div class="help-related-list">{% for item in related %}<a href="{{ url_for('helpcenter.article', slug=item.slug) }}"><span>{{ item.category }}</span><strong>{{ item.title }}</strong><i class="fa-solid fa-chevron-right"></i></a>{% endfor %}</div></section>{% endif %}
+            <section class="help-aside-block help-feedback"><h2>Bu açıklama yeterli oldu mu?</h2><p>İçerik paketi geliştirilirken eksik gördüğünüz alanları yöneticinize iletin.</p><span><i class="fa-regular fa-thumbs-up"></i> Yararlı</span><span><i class="fa-regular fa-comment"></i> Geliştirilmeli</span></section>
+        </aside>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "sa/layout.html" %}
+{% block title %}SA Dashboard | Parazit ERP{% endblock %}
+{% block page_title %}Sistem Yöneticisi Dashboard{% endblock %}
+{% block page_description %}Sistem, güvenlik ve kritik işlem kontrol merkezi{% endblock %}
+{% block content %}
+<div class="sa-grid">
+    <div class="sa-metric"><span class="sa-metric-label">Aktif Kullanıcı</span><div class="sa-metric-value">{{ metrics.users }}</div></div>
+    <div class="sa-metric"><span class="sa-metric-label">Aktif ADMIN / SA</span><div class="sa-metric-value">{{ metrics.admins }}</div></div>
+    <div class="sa-metric"><span class="sa-metric-label">Bekleyen Kritik İşlem</span><div class="sa-metric-value">{{ metrics.pending }}</div></div>
+    <div class="sa-metric"><span class="sa-metric-label">Kritik Audit Kaydı</span><div class="sa-metric-value">{{ metrics.audit }}</div></div>
+</div>
+<section class="sa-card">
+    <div class="sa-card-header"><div><h2>Son Kritik İşlemler</h2><p>Rol, güvenlik, yedek ve diğer yüksek riskli işlemlerin son kayıtları.</p></div><a class="sa-link" href="{{ url_for('sa.critical_audit') }}">Tümünü Gör <i class="fas fa-arrow-right"></i></a></div>
+    <div class="sa-table-wrap"><table class="sa-table"><thead><tr><th>Tarih</th><th>İşlem</th><th>Talep Eden</th><th>Hedef</th><th>Durum</th><th>Risk</th></tr></thead><tbody>
+    {% for item in critical_actions %}<tr><td>{{ item.TalepTarihi.strftime('%d.%m.%Y %H:%M:%S') if item.TalepTarihi else '-' }}</td><td><strong>{{ item.IslemAdi }}</strong><small style="display:block;color:#94a3b8;margin-top:3px">{{ item.IslemKodu }}</small></td><td>{{ item.TalepEdenAdi }}</td><td>{{ item.HedefTipi or '-' }}{% if item.HedefID %} / {{ item.HedefID }}{% endif %}</td><td><span class="sa-badge sa-badge--{{ 'pending' if item.Durum == 'BEKLIYOR' else 'failed' if item.Durum in ['HATA','RED'] else 'success' }}">{{ item.Durum }}</span></td><td>{{ item.RiskSeviyesi }}</td></tr>
+    {% else %}<tr><td colspan="6" class="sa-empty"><i class="fas fa-circle-check"></i>Henüz kritik işlem kaydı yok.</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+<section class="sa-card"><div class="sa-card-header"><div><h2>SA Kontrol İlkeleri</h2><p>Bu katman günlük operasyon yerine sistem bütünlüğünü korur.</p></div></div><div style="padding:18px 20px;color:#475569;font-size:13px;line-height:1.65"><p style="margin:0">SA; ADMIN hesaplarını, sistem rollerini, kritik güvenlik ayarlarını ve yüksek riskli işlemleri denetler. ADMIN günlük kullanıcı ve operasyon yönetimini yürütür; SA hesabını veya SA yetkisini değiştiremez.</p></div></section>
+{% endblock %}

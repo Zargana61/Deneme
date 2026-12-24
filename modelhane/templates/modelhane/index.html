@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+
+{% block title %}Modelhane | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-shirt{% endblock %}
+{% block page_title %}Modelhane{% endblock %}
+{% block page_description %}Model kimliği ile model–renk–beden–SKU akışını ayrı yönetin{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .model-page { display:grid; gap:20px; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+    .summary-card { background:#fff; border-radius:10px; padding:18px 20px; box-shadow:var(--shadow); border-left:4px solid var(--secondary-color); }
+    .summary-card.success { border-left-color:var(--success-color); }
+    .summary-card.warning { border-left-color:var(--warning-color); }
+    .summary-card .label { display:block; color:var(--text-light); font-size:12px; margin-bottom:5px; }
+    .summary-card .value { display:block; color:var(--text-dark); font-size:25px; font-weight:700; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .toolbar input { height:40px; min-width:280px; border:1px solid var(--border-color); border-radius:6px; padding:0 12px; }
+    .empty-state { text-align:center; padding:44px 20px; color:var(--text-light); }
+    .model-brand-season { display:inline; white-space:normal; }
+    @media(max-width:700px){ .summary-grid{grid-template-columns:1fr;} .toolbar input{min-width:100%;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="model-page">
+    <div class="summary-grid">
+        <div class="summary-card"><span class="label">Toplam model</span><span class="value">{{ modeller|length }}</span></div>
+        <div class="summary-card success"><span class="label">Model–renk bağlantısı</span><span class="value">{{ modeller|sum(attribute='RenkSayisi') }}</span></div>
+        <div class="summary-card warning"><span class="label">Üretilebilir SKU</span><span class="value">{{ modeller|sum(attribute='SKUSayisi') }}</span></div>
+    </div>
+    <div class="toolbar">
+        <input type="search" id="modelSearch" placeholder="Model kodu, adı, sezon veya koleksiyon ara..." aria-label="Model ara">
+        <a href="{{ url_for('modelhane.yeni_model') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Yeni Model</a>
+    </div>
+    <div class="table-container">
+        <table id="modelsTable">
+            <thead><tr><th>Model kodu</th><th>Model adı</th><th>Marka / sezon</th><th>Üretim tipi</th><th>Model + Renk</th><th>Model + Renk + Beden / SKU</th><th>Durum</th><th>İşlemler</th></tr></thead>
+            <tbody>
+            {% for model in modeller %}
+            <tr class="model-row" data-search="{{ (model.ModelKodu ~ ' ' ~ model.ModelAdi ~ ' ' ~ (model.Sezon or '') ~ ' ' ~ (model.Koleksiyon or ''))|lower }}">
+                <td><strong>{{ model.ModelKodu }}</strong></td>
+                <td>{{ model.ModelAdi }}</td>
+                {% set marka = model.Marka or '' %}
+                {% set sezon = model.Sezon or '' %}
+                {% set koleksiyon = model.Koleksiyon or '' %}
+                <td><span class="model-brand-season">{% if marka %}{{ marka }}{% endif %}{% if marka and sezon %} - {% endif %}{% if sezon %}{{ sezon }}{% endif %}{% if koleksiyon %}{% if marka or sezon %} / {% endif %}{{ koleksiyon }}{% endif %}{% if not marka and not sezon and not koleksiyon %}-{% endif %}</span></td>
+                <td>{{ model.UretimTipi or '-' }}</td>
+                <td>{{ model.RenkSayisi or 0 }}</td>
+                <td>{{ model.SKUSayisi or 0 }}</td>
+                <td><span class="badge {% if model.Durum == 'AKTIF' %}badge-success{% elif model.Durum == 'KAPALI' %}badge-danger{% else %}badge-warning{% endif %}">{{ model.Durum }}</span></td>
+                <td><a class="btn btn-sm btn-primary" href="{{ url_for('modelhane.detay', model_id=model.ModelID) }}"><i class="fas fa-sitemap"></i> Renk / SKU</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8"><div class="empty-state"><i class="fas fa-shirt" style="font-size:32px;margin-bottom:10px;"></i><p>Henüz model kartı oluşturulmamış.</p><a class="btn btn-primary" href="{{ url_for('modelhane.yeni_model') }}">İlk modeli oluştur</a></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const input = document.getElementById('modelSearch');
+    input?.addEventListener('input', () => {
+        const term = input.value.toLowerCase().trim();
+        document.querySelectorAll('.model-row').forEach(row => {
+            row.style.display = !term || row.dataset.search.includes(term) ? '' : 'none';
+        });
+    });
+})();
+</script>
+{% endblock %}

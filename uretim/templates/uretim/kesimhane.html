@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+
+{% block title %}Kesimhane | Üretim{% endblock %}
+{% block page_icon %}fas fa-scissors{% endblock %}
+{% block page_title %}Kesimhane{% endblock %}
+{% block page_description %}Onaylı üretim planının renk–beden dağılımını kesim hazırlığına taşıyın{% endblock %}
+
+{% block extra_css %}
+<style>
+    .production-page { max-width: 1380px; margin: 0 auto; }
+    .production-page-card { padding: 22px; border: 1px solid #dce7f2; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(30,41,59,.06); }
+    .production-page-card h2 { margin: 0 0 7px; color: #26354b; font-size: 20px; }
+    .production-page-card > p { margin: 0 0 18px; color: #718096; font-size: 13px; line-height: 1.55; }
+    .cutting-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .cutting-card { padding: 14px; border: 1px solid #e7edf3; border-radius: 9px; background: #f8fafc; }
+    .cutting-card i { margin-bottom: 9px; color: #5b86b2; font-size: 18px; }
+    .cutting-card strong { display: block; margin-bottom: 5px; color: #526176; font-size: 13px; }
+    .cutting-card span { color: #8290a1; font-size: 11px; line-height: 1.45; }
+    .production-placeholder { margin-top: 16px; padding: 14px 16px; border: 1px dashed #e0c984; border-radius: 9px; color: #806b3d; background: #fffaf0; font-size: 12px; line-height: 1.55; }
+    @media (max-width: 800px) { .cutting-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="production-page">
+    <section class="production-page-card">
+        <h2>Kesimhane hazırlığı</h2>
+        <p>Planlama tarafından onaylanan model üretim kartı, seçilen renk ve beden kombinasyonlarına göre kesim emrine hazırlanır.</p>
+        <div class="cutting-grid">
+            <div class="cutting-card"><i class="fas fa-layer-group"></i><strong>Serim planı</strong><span>Renk bazında kumaş serim ve kat planı hazırlanır.</span></div>
+            <div class="cutting-card"><i class="fas fa-table-cells"></i><strong>Renk–beden dağılımı</strong><span>SKU matrisi üzerindeki üretim miktarları kesim dağılımına aktarılır.</span></div>
+            <div class="cutting-card"><i class="fas fa-barcode"></i><strong>Kesim emri</strong><span>Kesim emri, model/SKU ve stok bağlantısı doğrulandıktan sonra açılır.</span></div>
+        </div>
+        <div class="production-placeholder"><strong>Hazırlık durumu:</strong> Kesim emri ve miktar kayıt tabloları henüz bu proje kapsamına eklenmedi. Bu ekran mevcut Model + Renk + Beden/SKU tasarımının kesimhane adımına hazırlanmış başlangıç görünümüdür.</div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Yeni Fatura</h2>
+        <a href="{{ url_for('fatura.index') }}" class="btn btn-secondary">Geri</a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="post" id="faturaForm">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="faturaNo">Fatura No</label>
+                        <input id="faturaNo" class="form-control" name="fatura_no" value="FAT-2026-NEW" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="faturaTipi">Tip</label>
+                        <select id="faturaTipi" class="form-select" name="tip">
+                            <option>Alış</option>
+                            <option selected>Satış</option>
+                            <option>Alınan Hizmet</option>
+                            <option>Verilen Hizmet</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="cariID">Cari</label>
+                        <select class="form-select" id="cariID" name="cari_id" required>
+                            <option value="">Cari seçiniz...</option>
+                            {% for cari in cariler or [] %}
+                            <option value="{{ cari.cariID }}" {% if selected_cari_id|string == cari.cariID|string %}selected{% endif %}>
+                                {% if cari.firmaAdi %}{{ cari.firmaAdi }}{% else %}{{ cari.ad or '' }} {{ cari.soyad or '' }}{% endif %} — {{ cari.cariKod }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label" for="adresID">Fatura Adresi</label>
+                        <select class="form-select" id="adresID" name="adresID" required disabled>
+                            <option value="">Önce cari seçiniz...</option>
+                        </select>
+                        <div class="form-text">Cari kartta “Genel Adres → Fatura Adresi olarak kullan” seçiliyse bu adres otomatik burada kullanılır.</div>
+                        <div id="faturaAdresPreview" class="alert alert-light border mt-2 mb-0" hidden></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="tarih">Tarih</label>
+                        <input type="date" class="form-control" id="tarih" name="tarih">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="toplam">Toplam</label>
+                        <input type="number" step="0.01" class="form-control" id="toplam" name="toplam" value="0">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="durum">Durum</label>
+                        <select class="form-select" id="durum" name="durum">
+                            <option selected>Beklemede</option>
+                            <option>Ödendi</option>
+                            <option>Kısmen Ödendi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary" id="faturaSaveButton" disabled>Kaydet</button>
+                    <a href="{{ url_for('fatura.index') }}" class="btn btn-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const cariSelect = document.getElementById('cariID');
+    const addressSelect = document.getElementById('adresID');
+    const preview = document.getElementById('faturaAdresPreview');
+    const saveButton = document.getElementById('faturaSaveButton');
+    const addressApi = {{ url_for('fatura.cari_fatura_adresleri', cari_id=0)|tojson }};
+
+    const addressText = address => [address.adresDetay, address.il, address.pk].filter(Boolean).join(' — ');
+    const showPreview = address => {
+        if (!address) { preview.hidden = true; preview.textContent = ''; return; }
+        preview.hidden = false;
+        preview.textContent = 'Kullanılacak adres: ' + addressText(address);
+    };
+    const loadAddresses = async cariId => {
+        addressSelect.replaceChildren(new Option('Fatura adresleri yükleniyor...', ''));
+        addressSelect.disabled = true;
+        saveButton.disabled = true;
+        showPreview(null);
+        if (!cariId) {
+            addressSelect.replaceChildren(new Option('Önce cari seçiniz...', ''));
+            return;
+        }
+        try {
+            const response = await fetch(addressApi.replace('/0', '/' + encodeURIComponent(cariId)));
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.success) throw new Error(data.error || 'Fatura adresleri alınamadı.');
+            const addresses = Array.isArray(data.addresses) ? data.addresses : [];
+            if (!addresses.length) {
+                addressSelect.replaceChildren(new Option('Kayıtlı Fatura Adresi yok', ''));
+                throw new Error('Bu cari için Fatura Adresi bulunamadı. Cari karttan adresi kaydedin.');
+            }
+            addressSelect.replaceChildren(...addresses.map(address => {
+                const option = new Option(address.adresBaslik + ' — ' + addressText(address), String(address.adresID));
+                option.selected = Number(address.varsayilanMi) === 1;
+                return option;
+            }));
+            addressSelect.disabled = false;
+            saveButton.disabled = false;
+            showPreview(addresses.find(address => String(address.adresID) === addressSelect.value) || addresses[0]);
+        } catch (error) {
+            addressSelect.disabled = true;
+            saveButton.disabled = true;
+            const option = addressSelect.options[0];
+            if (option) option.textContent = error.message;
+            showPreview(null);
+        }
+    };
+    cariSelect.addEventListener('change', () => loadAddresses(cariSelect.value));
+    addressSelect.addEventListener('change', () => {
+        const selected = addressSelect.options[addressSelect.selectedIndex];
+        showPreview(selected ? { adresDetay: selected.textContent } : null);
+    });
+    if (cariSelect.value) loadAddresses(cariSelect.value);
+})();
+</script>
+{% endblock %}

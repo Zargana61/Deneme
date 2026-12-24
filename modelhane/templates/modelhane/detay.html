@@ -1,0 +1,379 @@
+{% extends "layout.html" %}
+
+{% set model = detail.model %}
+{% set marka = model.Marka or '' %}
+{% set sezon = model.Sezon or '' %}
+{% set koleksiyon = model.Koleksiyon or '' %}
+{% block title %}{{ model.ModelKodu }} | Model Detayı{% endblock %}
+{% block page_icon %}fas fa-sitemap{% endblock %}
+{% block page_title %}Model Detayı{% endblock %}
+{% block page_description %}{{ model.ModelKodu }} — {{ model.ModelAdi }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<style>
+    .model-detail { display: grid; gap: 16px; width: 100%; max-width: 1780px; margin: 0 auto; }
+    .model-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .model-detail-header h2 { margin: 0 0 5px; color: #172033; font-size: clamp(20px, 1.5vw, 28px); }
+    .model-detail-header p { margin: 0; color: #718096; font-size: 13px; }
+    .back-link { display: inline-flex; align-items: center; gap: 7px; color: var(--secondary-color); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .back-link:hover { color: var(--primary-color); }
+
+    .detail-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .meta-card, .panel, .media-panel { min-width: 0; border: 1px solid #e4e9ef; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px rgba(30, 41, 59, .06); }
+    .meta-card { padding: 15px 16px; }
+    .meta-card > span { display: block; margin-bottom: 5px; color: #718096; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .meta-card strong { display: block; min-width: 0; overflow-wrap: anywhere; color: #26354b; font-size: 14px; line-height: 1.35; }
+    .model-brand-season { white-space: normal; }
+
+    .model-flow { display: none; }
+    .variant-selector { padding: 18px; border: 1px solid #dce7f2; border-radius: 12px; background: #f8fbff; }
+    .variant-selector h3 { margin: 0 0 5px; color: #26354b; font-size: 17px; }
+    .variant-selector > p { margin: 0 0 14px; color: #718096; font-size: 12px; line-height: 1.5; }
+    .variant-mode-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .variant-mode-card { position: relative; display: flex; align-items: flex-start; gap: 11px; min-width: 0; padding: 14px; border: 1px solid #d7e3ef; border-radius: 10px; background: #fff; cursor: pointer; transition: border-color .18s ease, box-shadow .18s ease, background .18s ease; }
+    .variant-mode-card:hover { border-color: #8ab7dc; box-shadow: 0 4px 12px rgba(52, 152, 219, .10); }
+    .variant-mode-card:has(input:checked) { border-color: #3498db; background: #f1f8ff; box-shadow: 0 0 0 2px rgba(52, 152, 219, .12); }
+    .variant-mode-card input { flex: 0 0 auto; width: 17px; height: 17px; margin-top: 2px; accent-color: #3498db; }
+    .variant-mode-card strong { display: block; margin-bottom: 4px; color: #26354b; font-size: 13px; }
+    .variant-mode-card span { display: block; color: #718096; font-size: 11px; line-height: 1.45; }
+    .variant-panel { display: none; }
+    .variant-panel.is-active { display: block; }
+
+    .matrix-form-grid { display: grid; grid-template-columns: minmax(260px, 1.15fr) minmax(240px, .85fr); gap: 16px; align-items: start; }
+    .matrix-field { min-width: 0; }
+    .matrix-field > label { display: block; margin-bottom: 7px; color: #526176; font-size: 12px; font-weight: 700; }
+    .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+    .checkbox-option { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 9px 10px; border: 1px solid #dce5ee; border-radius: 7px; color: #526176; background: #fff; cursor: pointer; font-size: 12px; }
+    .checkbox-option:hover { border-color: #8ab7dc; background: #f8fbff; }
+    .checkbox-option:has(input:checked) { border-color: #80b997; color: #286645; background: #f2fbf5; }
+    .checkbox-option input { width: 16px; height: 16px; margin: 0; accent-color: #3498db; }
+    .checkbox-option[hidden] { display: none; }
+    .matrix-action { display: flex; justify-content: flex-end; grid-column: 1 / -1; }
+    .matrix-action .btn { min-width: 190px; }
+    .matrix-preview { grid-column: 1 / -1; margin-top: 2px; padding-top: 14px; border-top: 1px solid #e5ebf1; }
+    .matrix-preview-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; color: #526176; font-size: 12px; font-weight: 700; }
+    .matrix-preview-note { color: #8290a1; font-size: 11px; font-weight: 400; }
+    .matrix-preview-table { width: 100%; overflow-x: auto; border: 1px solid #dfe7ee; border-radius: 7px; background: #fff; }
+    .matrix-preview-table table { width: 100%; min-width: 520px; border-collapse: collapse; }
+    .matrix-preview-table th, .matrix-preview-table td { padding: 8px 9px; border-right: 1px solid #edf0f3; border-bottom: 1px solid #edf0f3; color: #526176; font-size: 11px; text-align: center; white-space: nowrap; }
+    .matrix-preview-table th { color: #718096; background: #f8fafc; font-weight: 700; }
+    .matrix-preview-table th:first-child, .matrix-preview-table td:first-child { position: sticky; left: 0; z-index: 1; background: #fff; text-align: left; }
+    .matrix-preview-table th:first-child { background: #f8fafc; }
+    .matrix-cell-ready { color: #217346 !important; background: #f2fbf5; font-weight: 700; }
+    .matrix-cell-ready::before { content: '✓'; margin-right: 3px; }
+    .matrix-empty { padding: 14px; color: #8290a1; font-size: 11px; text-align: center; }
+    .production-card-preview { margin-top: 16px; padding: 16px; border: 1px solid #dce7f2; border-radius: 9px; background: #fbfdff; }
+    .production-card-preview.is-empty { border-style: dashed; }
+    .production-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .production-card-header h4 { margin: 0 0 3px; color: #26354b; font-size: 14px; }
+    .production-card-header p { margin: 0; color: #8290a1; font-size: 11px; }
+    .production-card-status { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; color: #286645; background: #eaf7ef; font-size: 11px; font-weight: 700; }
+    .production-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+    .production-card-meta { min-width: 0; padding: 9px 10px; border-radius: 7px; background: #f1f5f9; }
+    .production-card-meta span { display: block; margin-bottom: 3px; color: #8290a1; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .production-card-meta strong { display: block; overflow-wrap: anywhere; color: #526176; font-size: 12px; }
+    .production-color-selector { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #e5ebf1; }
+    .production-color-selector > span { color: #526176; font-size: 11px; font-weight: 700; }
+    .production-color-option { display: inline-flex; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid #dce5ee; border-radius: 6px; color: #526176; background: #fff; cursor: pointer; font-size: 11px; }
+    .production-color-option:has(input:checked) { border-color: #80b997; color: #286645; background: #f2fbf5; }
+    .production-color-option input { width: 15px; height: 15px; margin: 0; accent-color: #3498db; }
+    .production-color-option[aria-disabled="true"] { opacity: .48; cursor: not-allowed; }
+    .production-color-list { display: flex; gap: 7px; flex-wrap: wrap; }
+    .production-color-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 6px; color: #1f4d7a; background: #eaf4fd; font-size: 11px; font-weight: 700; }
+    .production-color-chip::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #5b86b2; }
+    .variant-matrix { overflow: hidden; border: 1px solid #dce5ee; border-radius: 9px; background: #fff; }
+    .variant-matrix-scroll { width: 100%; overflow-x: auto; }
+    .variant-matrix-table { width: 100%; min-width: 620px; border-collapse: collapse; }
+    .variant-matrix-table th, .variant-matrix-table td { height: 48px; padding: 6px 8px; border-right: 1px solid #edf0f3; border-bottom: 1px solid #edf0f3; color: #526176; font-size: 11px; text-align: center; white-space: nowrap; }
+    .variant-matrix-table thead th { height: 38px; color: #718096; background: #f8fafc; font-weight: 700; }
+    .variant-matrix-table thead th:first-child, .variant-matrix-table tbody th { position: sticky; left: 0; z-index: 2; min-width: 128px; text-align: left; background: #fff; }
+    .variant-matrix-table thead th:first-child { z-index: 3; background: #f8fafc; }
+    .variant-matrix-table tbody th { font-size: 12px; }
+    .variant-matrix-table tbody th small { display: block; margin-top: 2px; color: #8290a1; font-size: 10px; font-weight: 400; }
+    .variant-matrix-table td[data-matrix-group][hidden], .variant-matrix-table th[data-matrix-group][hidden] { display: none; }
+    .matrix-cell-option { display: grid; place-items: center; width: 100%; height: 34px; cursor: pointer; }
+    .matrix-cell-input { position: absolute; opacity: 0; pointer-events: none; }
+    .matrix-cell-mark { display: grid; place-items: center; width: 23px; height: 23px; border: 2px solid #cbd8e5; border-radius: 6px; color: transparent; background: #fff; transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease; }
+    .matrix-cell-option:hover .matrix-cell-mark { border-color: #5b9bd5; background: #f1f8ff; }
+    .matrix-cell-input:checked + .matrix-cell-mark { border-color: #3498db; color: #fff; background: #3498db; box-shadow: 0 2px 6px rgba(52,152,219,.25); transform: scale(1.04); }
+    .matrix-cell-input:disabled + .matrix-cell-mark { border-color: #edf0f3; color: transparent; background: #f8fafc; cursor: not-allowed; }
+    .matrix-cell-option:has(.matrix-cell-input:disabled) { cursor: not-allowed; }
+    .matrix-selection-count { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; color: #526176; background: #eef4f9; font-size: 11px; font-weight: 700; }
+    .matrix-selection-count.is-ready { color: #217346; background: #eaf7ef; }
+
+    .panel, .media-panel { padding: 18px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .section-heading h3 { display: flex; align-items: center; gap: 8px; margin: 0; color: #26354b; font-size: 17px; }
+    .section-heading h3 i { color: var(--secondary-color); }
+    .form-note { margin: 0 0 12px; color: #718096; font-size: 12px; line-height: 1.5; }
+    .model-form-shell { margin-bottom: 16px; padding: 15px; border: 1px solid #e5ebf1; border-radius: 9px; background: #f8fafc; }
+    .model-form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+    .model-form-grid .field-wide { grid-column: span 2; }
+    .model-form-grid .form-group { min-width: 0; margin-bottom: 0; }
+    .model-form-grid .form-group > label { margin-bottom: 5px; color: #526176; font-size: 12px; font-weight: 700; }
+    .model-form-grid .form-control-pro { width: 100%; min-width: 0; }
+    .model-form-action { display: flex; align-items: flex-end; min-width: 0; }
+    .model-form-action .btn { width: 100%; }
+    .lookup-hint { margin: 5px 0 0; color: #8290a1; font-size: 11px; line-height: 1.35; }
+
+    .sku-preview { display: flex; align-items: center; gap: 8px; min-height: 38px; margin-top: 12px; padding: 8px 10px; border: 1px dashed #b8cde3; border-radius: 7px; color: #526176; background: #f5f9fe; font-size: 12px; }
+    .sku-preview i { color: #5b86b2; }
+    .sku-preview code { color: #1f4d7a; font-size: 13px; font-weight: 700; }
+    .sku-preview.is-ready { border-style: solid; border-color: #a8d7bd; color: #286645; background: #f2fbf5; }
+    .sku-preview.is-ready i, .sku-preview.is-ready code { color: #217346; }
+
+    .table-wrapper { width: 100%; max-width: 100%; overflow-x: auto; border: 1px solid #e8edf2; border-radius: 8px; }
+    .table-wrapper table { width: 100%; min-width: 700px; border-collapse: collapse; }
+    .table-wrapper th { padding: 9px 10px; color: #718096; background: #f8fafc; font-size: 11px; font-weight: 700; text-align: left; white-space: nowrap; }
+    .table-wrapper td { padding: 9px 10px; border-top: 1px solid #edf0f3; color: #526176; font-size: 12px; vertical-align: middle; }
+    .table-wrapper tr:hover td { background: #fbfdff; }
+    .table-wrapper th:last-child, .table-wrapper td:last-child { text-align: right; }
+    code { white-space: nowrap; }
+
+    .model-support-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 16px; }
+    .production-panel { border-color: #efdfb4; background: linear-gradient(145deg, #fffdf8, #fffaf0); }
+    .production-panel .section-heading h3 { color: #70551c; }
+    .production-panel .section-heading h3 i { color: #d59618; }
+    .production-copy { margin: 0; color: #806b3d; font-size: 12px; line-height: 1.55; }
+    .production-copy strong { color: #624a15; }
+    .production-status { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 9px; border-radius: 999px; color: #8b6413; background: #fff1c9; font-size: 11px; font-weight: 700; }
+    .media-panel { border-style: dashed; border-color: #c7d7e6; }
+    .media-placeholder { display: grid; place-items: center; min-height: 145px; padding: 18px; border: 1px dashed #bed0e0; border-radius: 9px; color: #718096; background: #f8fbfe; text-align: center; }
+    .media-placeholder i { margin-bottom: 8px; color: #7899b8; font-size: 28px; }
+    .media-placeholder strong { color: #526176; font-size: 13px; }
+    .media-placeholder p { max-width: 360px; margin: 5px 0 0; color: #8290a1; font-size: 11px; line-height: 1.45; }
+
+    @media (max-width: 1200px) {
+        .detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .model-support-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+        .model-flow { grid-template-columns: 1fr; }
+        .model-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .model-form-grid .field-wide { grid-column: span 2; }
+        .matrix-form-grid { grid-template-columns: 1fr; }
+        .matrix-action, .matrix-preview { grid-column: auto; }
+    }
+    @media (max-width: 700px) {
+        .variant-mode-options { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+        .detail-grid, .model-form-grid { grid-template-columns: 1fr; }
+        .model-form-grid .field-wide { grid-column: auto; }
+        .panel, .media-panel, .variant-selector { padding: 14px; }
+        .section-heading h3 { font-size: 15px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="model-detail">
+    <div class="model-detail-header">
+        <div>
+            <a class="back-link" href="{{ url_for('modelhane.index') }}"><i class="fas fa-arrow-left"></i> Model listesine dön</a>
+            <h2>{{ model.ModelAdi }}</h2>
+            <p>Model kodu: <strong>{{ model.ModelKodu }}</strong> · Model varyantlarını ve üretime hazırlık bilgisini bu ekrandan yönetin.</p>
+        </div>
+        <span class="badge {% if model.Durum == 'AKTIF' %}badge-success{% else %}badge-warning{% endif %}">{{ model.Durum }}</span>
+    </div>
+
+    <div class="detail-grid">
+        <div class="meta-card"><span>Model kodu</span><strong>{{ model.ModelKodu }}</strong></div>
+        <div class="meta-card"><span>Model adı</span><strong>{{ model.ModelAdi }}</strong></div>
+        <div class="meta-card"><span>Marka / sezon</span><strong class="model-brand-season">{% if marka %}{{ marka }}{% endif %}{% if marka and sezon %} - {% endif %}{% if sezon %}{{ sezon }}{% endif %}{% if koleksiyon %}{% if marka or sezon %} / {% endif %}{{ koleksiyon }}{% endif %}{% if not marka and not sezon and not koleksiyon %}-{% endif %}</strong></div>
+        <div class="meta-card"><span>Varyant özeti</span><strong>{{ detail.colors|length }} renk · {{ detail.skus|length }} SKU</strong></div>
+    </div>
+
+    <div class="variant-selector" aria-label="Varyant oluşturma yöntemi">
+        <h3>Varyant oluşturma yöntemi</h3>
+        <p>Bu model için bir seferde yalnızca bir varyant akışı açılır. Önce yalnız renk kartı oluşturabilir, daha sonra beden skalasıyla renk–beden SKU matrisi üretebilirsiniz.</p>
+        <div class="variant-mode-options">
+            <label class="variant-mode-card"><input type="radio" name="variant_mode" value="color" checked><span><strong>Model + Renk</strong><span>Tek renkli veya 2–3 renkli model için renk kartını oluşturun; her renk ayrı üretim varyantı olarak izlenir.</span></span></label>
+            <label class="variant-mode-card"><input type="radio" name="variant_mode" value="matrix"><span><strong>Model + Renk + Beden</strong><span>Beden skalasını seçin, renkleri işaretleyin ve seçilen kombinasyonlar için üretilebilir SKU matrisi oluşturun.</span></span></label>
+        </div>
+    </div>
+
+    <div class="panel variant-panel is-active" id="colorVariantPanel">
+        <div class="section-heading"><h3><i class="fas fa-palette"></i> Model + Renk</h3><span class="badge badge-primary">{{ detail.colors|length }} renk</span></div>
+        <p class="form-note">Kanonik renk tanımı seçilebilir; model renk kodu ise bu modele ait ticari varyant kodudur. Bu iki bilgi aynı amaçla kullanılmaz.</p>
+        {% if can_add %}
+        <form id="modelColorForm" class="model-form-shell" action="{{ url_for('modelhane.renk_ekle', model_id=model.ModelID) }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="model-form-grid">
+                <div class="form-group">
+                    <label for="canonicalColor">Kanonik renk</label>
+                    <select class="form-control-pro" id="canonicalColor" name="renk_id">
+                        <option value="">Seçiniz...</option>
+                        {% for renk in renkler %}<option value="{{ renk.RenkID }}" data-renk-kodu="{{ renk.RenkKodu or '' }}">{{ renk.RenkAdi }}{% if renk.RenkKodu %} ({{ renk.RenkKodu }}){% endif %}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modelColorCode">Model renk kodu *</label>
+                    <input class="form-control-pro" id="modelColorCode" name="model_renk_kodu" required maxlength="80" placeholder="R000001">
+                    <p class="lookup-hint">Kanonik renkten öneri gelir; kaydetmeden önce değiştirebilirsiniz.</p>
+                </div>
+                <div class="form-group">
+                    <label for="colorType">Renk tipi</label>
+                    <select class="form-control-pro" id="colorType" name="renk_tipi"><option value="">Seçiniz...</option><option>Düz</option><option>Melanj</option><option>Ekose</option><option>Baskı</option><option>Jakar</option></select>
+                </div>
+                <div class="form-group">
+                    <label for="toneGroup">Ton grubu</label>
+                    <select class="form-control-pro" id="toneGroup" name="ton_grubu"><option value="">Seçiniz...</option><option>Açık</option><option>Orta</option><option>Koyu</option></select>
+                </div>
+                <div class="form-group"><label for="pattern">Desen / raport</label><input class="form-control-pro" id="pattern" name="desen" maxlength="120"></div>
+                <div class="form-group"><label for="groundColor">Zemin rengi</label><input class="form-control-pro" id="groundColor" name="zemin_rengi" maxlength="120"></div>
+                <div class="form-group field-wide"><label for="recipeException">Reçete istisnası</label><input class="form-control-pro" id="recipeException" name="recete_istisnasi" maxlength="500" placeholder="Bu renkte metraj/fire/serim farkı varsa belirtin"></div>
+                <div class="model-form-action"><button class="btn btn-primary" type="submit"><i class="fas fa-plus"></i> Model rengi ekle</button></div>
+            </div>
+        </form>
+        {% endif %}
+        <div class="table-wrapper"><table><thead><tr><th>Model renk kodu</th><th>Kanonik renk</th><th>Renk tipi</th><th>Ton</th><th>Desen</th><th>Aktif</th></tr></thead><tbody>
+        {% for color in detail.colors %}<tr><td><strong>{{ color.ModelRenkKodu }}</strong></td><td>{{ color.RenkAdi or '-' }}</td><td>{{ color.RenkTipi or '-' }}</td><td>{{ color.TonGrubu or '-' }}</td><td>{{ color.Desen or '-' }}</td><td><span class="badge badge-success">Aktif</span></td></tr>{% else %}<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-light);">Bu model için henüz renk tanımlanmamış.</td></tr>{% endfor %}
+        </tbody></table></div>
+        <div class="production-card-preview {% if not detail.colors %}is-empty{% endif %}" id="productionCardPreview">
+            <div class="production-card-header"><div><h4><i class="fas fa-industry"></i> Model üretim kartı</h4><p>Model üretime hazırlanırken seçilen renk varyantları bu kartta özetlenir.</p></div><span class="production-card-status"><i class="fas fa-circle-check"></i> Tasarım hazır</span></div>
+            <div class="production-card-grid">
+                <div class="production-card-meta"><span>Model kodu</span><strong>{{ model.ModelKodu }}</strong></div>
+                <div class="production-card-meta"><span>Model</span><strong>{{ model.ModelAdi }}</strong></div>
+                <div class="production-card-meta"><span>Üretim tipi</span><strong>{{ model.UretimTipi or '-' }}</strong></div>
+                <div class="production-card-meta"><span>Renk adedi</span><strong id="productionColorCount">{{ detail.colors|length }}</strong></div>
+            </div>
+            <div class="production-color-selector"><span>Model renkleri:</span><div class="production-color-list" id="productionColorList">{% for color in detail.colors %}<span class="production-color-chip">{{ color.ModelRenkKodu }}{% if color.RenkAdi %} — {{ color.RenkAdi }}{% endif %}</span>{% else %}<span class="lookup-hint">Renk girişi yapıldığında üretim kartı burada dolacaktır.</span>{% endfor %}</div></div>
+        </div>
+    </div>
+
+    <div class="panel variant-panel" id="matrixVariantPanel">
+        <div class="section-heading"><h3><i class="fas fa-table-cells"></i> Model + Renk + Beden</h3><span class="badge badge-warning">{{ detail.skus|length }} SKU</span></div>
+        <p class="form-note">Beden skalasını seçip renk–beden hücrelerini işaretlediğinizde yalnızca gerekli kombinasyonlar <strong>ModelKodu-ModelRenkKodu-BedenKodu</strong> mantığıyla SKU olarak oluşturulur. Hücrelerde uzun SKU metni gösterilmez; seçimler sonradan değiştirilebilir.</p>
+        {% if can_add %}
+        <form id="modelSkuMatrixForm" class="model-form-shell" action="{{ url_for('modelhane.sku_matrisi_ekle', model_id=model.ModelID) }}" method="POST" data-model-code="{{ model.ModelKodu }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <div class="matrix-form-grid">
+                <div class="matrix-field" style="grid-column:1/-1;">
+                    <label for="matrixSizeGroup">Beden skalası *</label>
+                    <select class="form-control-pro" name="beden_grubu_kodu" id="matrixSizeGroup" required>
+                        <option value="">Seçiniz...</option>
+                        {% set matrix_groups = namespace(last='') %}
+                        {% for beden in bedenler %}{% set grup = beden.BedenGrupKodu or 'GENEL' %}{% if matrix_groups.last != grup %}<option value="{{ grup }}">{{ grup }}</option>{% set matrix_groups.last = grup %}{% endif %}{% endfor %}
+                    </select>
+                    <p class="lookup-hint">Önce beden skalasını seçin: örneğin 34–42, 44–48 veya XS–XL.</p>
+                </div>
+                <div class="matrix-field" style="grid-column:1/-1;">
+                    <label>Renk / beden seçim matrisi</label>
+                    <div class="variant-matrix" id="variantMatrix">
+                        {% if detail.colors and bedenler %}
+                        <div class="variant-matrix-scroll">
+                            <table class="variant-matrix-table" id="variantMatrixTable">
+                                <thead><tr><th>Renk / Beden</th>{% for beden in bedenler %}<th data-matrix-group="{{ beden.BedenGrupKodu or 'GENEL' }}" data-size-code="{{ beden.BedenKodu }}">{{ beden.BedenKodu }}</th>{% endfor %}</tr></thead>
+                                <tbody>
+                                {% for color in detail.colors %}<tr data-color-id="{{ color.ModelRenkID }}" data-color-code="{{ color.ModelRenkKodu }}"><th>{{ color.ModelRenkKodu }}{% if color.RenkAdi %}<small>{{ color.RenkAdi }}</small>{% endif %}</th>{% for beden in bedenler %}{% set existing = namespace(value=false) %}{% for saved in detail.skus %}{% if saved.ModelRenkID == color.ModelRenkID and saved.BedenKodu == beden.BedenKodu and (saved.BedenGrupKodu or 'GENEL') == (beden.BedenGrupKodu or 'GENEL') %}{% set existing.value = true %}{% endif %}{% endfor %}<td data-matrix-group="{{ beden.BedenGrupKodu or 'GENEL' }}"><label class="matrix-cell-option" title="{{ color.ModelRenkKodu }} / {{ beden.BedenKodu }}"><input class="matrix-cell-input" type="checkbox" name="matrix_pairs" value="{{ color.ModelRenkID }}::{{ beden.BedenKodu }}" data-color-code="{{ color.ModelRenkKodu }}" data-size-code="{{ beden.BedenKodu }}" data-existing="{{ 1 if existing.value else 0 }}" {% if existing.value %}checked{% endif %} disabled><span class="matrix-cell-mark" aria-hidden="true"><i class="fas fa-check"></i></span></label></td>{% endfor %}</tr>{% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% elif not detail.colors %}<div class="matrix-empty">Önce Model + Renk adımından en az bir renk oluşturun.</div>
+                        {% else %}<div class="matrix-empty">Admin Tanımlar’dan beden ve beden grubu oluşturulmadı.</div>{% endif %}
+                    </div>
+                    <p class="lookup-hint">Hücreye tıklayarak renk ile bedeni bağlayın. Mavi işaretli hücreler üretilebilir SKU olarak kaydedilir; hücrelerde uzun SKU metni gösterilmez.</p>
+                </div>
+                <div class="matrix-preview">
+                    <div class="matrix-preview-title"><span>Seçim özeti</span><span class="matrix-preview-note">İşaretli hücreler SKU olarak oluşturulur.</span></div>
+                    <div id="matrixPreview" class="matrix-preview-table"><div class="matrix-empty">Beden skalası seçildiğinde renk satırlarıyla beden sütunları aktif olur.</div></div>
+                </div>
+                <div class="matrix-action"><button class="btn btn-primary" type="submit"><i class="fas fa-table-cells"></i> Seçili hücreleri oluştur</button></div>
+            </div>
+        </form>
+        {% endif %}
+        <div class="table-wrapper"><table><thead><tr><th>SKU</th><th>Model renk</th><th>Beden grubu</th><th>Beden</th><th>Barkod</th></tr></thead><tbody>
+        {% for sku in detail.skus %}<tr><td><strong><code>{{ sku.SKU }}</code></strong></td><td>{{ sku.ModelRenkKodu }}{% if sku.RenkAdi %} — {{ sku.RenkAdi }}{% endif %}</td><td>{{ sku.BedenGrupKodu or 'GENEL' }}</td><td>{{ sku.BedenKodu }}</td><td><code>{{ sku.Barkod or sku.SKU }}</code></td></tr>{% else %}<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-light);">Bu model için henüz SKU tanımlanmamış.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </div>
+
+    <div class="model-support-grid">
+        <section class="panel production-panel">
+            <div class="section-heading"><h3><i class="fas fa-industry"></i> 3. Üretim ve stok kodu</h3><span class="production-status"><i class="fas fa-hourglass-half"></i> Bağlantı adımı bekliyor</span></div>
+            <p class="production-copy"><strong>Hedef akış:</strong> Model üretime alındığında seçilen model/SKU, mevcut hammadde stok kartındaki <strong>StokID</strong> üzerinden üretim kaydına bağlanacak ve stok kodu akışa işlenecek.</p>
+            <p class="production-copy" style="margin-top:7px;">Bu ekranda henüz otomatik stok kartı oluşturulmuyor. Yetkili şema envanterinde `Tbl_203_Modeller` veya `Tbl_204_SKU` için StokID/StokKodu bağlantısı ve görsel alanı bulunmadığından, onaysız bir tablo/kolon ya da sahte kayıt işlemi eklenmedi.</p>
+        </section>
+        <section class="media-panel">
+            <div class="section-heading"><h3><i class="fas fa-image"></i> Model görseli</h3><span class="badge badge-warning">Tasarlanmadı</span></div>
+            <div class="media-placeholder"><i class="fas fa-images"></i><strong>Görsel yükleme alanı henüz bağlı değil</strong><p>Model görseli için dosya saklama ve tablo bağlantısı onaylandığında bu alan kayıtlı önizleme/yükleme akışına dönüştürülecek.</p></div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const modeInputs = Array.from(document.querySelectorAll('input[name="variant_mode"]'));
+    const colorPanel = document.getElementById('colorVariantPanel');
+    const matrixPanel = document.getElementById('matrixVariantPanel');
+    const setMode = (mode) => {
+        const showMatrix = mode === 'matrix';
+        colorPanel?.classList.toggle('is-active', !showMatrix);
+        matrixPanel?.classList.toggle('is-active', showMatrix);
+    };
+    modeInputs.forEach(input => input.addEventListener('change', () => setMode(input.value)));
+    setMode(document.querySelector('input[name="variant_mode"]:checked')?.value || 'color');
+
+    const colorSelect = document.getElementById('canonicalColor');
+    const colorCode = document.getElementById('modelColorCode');
+    if (colorSelect && colorCode) {
+        colorSelect.addEventListener('change', () => {
+            const selected = colorSelect.options[colorSelect.selectedIndex];
+            const suggested = selected?.dataset?.renkKodu || '';
+            if (suggested && !colorCode.value.trim()) colorCode.value = suggested;
+        });
+    }
+
+    const matrixForm = document.getElementById('modelSkuMatrixForm');
+    const matrixGroup = document.getElementById('matrixSizeGroup');
+    const matrixTable = document.getElementById('variantMatrixTable');
+    const matrixInputs = matrixTable ? Array.from(matrixTable.querySelectorAll('input[name="matrix_pairs"]')) : [];
+    const matrixPreview = document.getElementById('matrixPreview');
+    if (!matrixForm || !matrixGroup || !matrixTable || !matrixPreview) return;
+
+    const updateMatrixSummary = () => {
+        const selected = matrixInputs.filter(input => input.checked && !input.disabled);
+        matrixPreview.replaceChildren();
+        const count = document.createElement('span');
+        count.className = selected.length ? 'matrix-selection-count is-ready' : 'matrix-selection-count';
+        const icon = document.createElement('i');
+        icon.className = selected.length ? 'fas fa-check-double' : 'fas fa-circle-info';
+        count.appendChild(icon);
+        const label = document.createElement('span');
+        label.textContent = selected.length
+            ? `${selected.length} renk–beden hücresi seçildi; seçilenler SKU olarak oluşturulacak.`
+            : 'Henüz renk–beden hücresi seçilmedi.';
+        count.appendChild(label);
+        matrixPreview.appendChild(count);
+    };
+    const refreshMatrix = () => {
+        const group = matrixGroup.value;
+        matrixTable.querySelectorAll('[data-matrix-group]').forEach(element => {
+            const visible = !group || element.dataset.matrixGroup === group;
+            element.hidden = !visible;
+        });
+        matrixInputs.forEach(input => {
+            const visible = Boolean(group) && input.closest('td')?.dataset?.matrixGroup === group;
+            input.disabled = !visible;
+            if (group && !visible) input.checked = false;
+        });
+        updateMatrixSummary();
+    };
+    matrixGroup.addEventListener('change', refreshMatrix);
+    matrixInputs.forEach(input => input.addEventListener('change', updateMatrixSummary));
+    matrixForm.addEventListener('submit', event => {
+        if (!matrixInputs.some(input => input.checked && !input.disabled)) {
+            event.preventDefault();
+            matrixGroup.setCustomValidity('En az bir renk–beden hücresi seçilmelidir.');
+            matrixGroup.reportValidity();
+        } else {
+            matrixGroup.setCustomValidity('');
+        }
+    });
+    refreshMatrix();
+})();
+</script>
+{% endblock %}

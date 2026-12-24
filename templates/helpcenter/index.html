@@ -1,0 +1,57 @@
+{% extends "layout.html" %}
+
+{% block title %}Yardım Merkezi | Parazit ERP{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/helpcenter.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="help-page" aria-labelledby="help-title">
+    <header class="help-hero">
+        <div>
+            <span class="help-eyebrow"><i class="fa-solid fa-circle-question"></i> Parazit ERP bilgi merkezi</span>
+            <h1 id="help-title">Yardım Merkezi</h1>
+            <p>Bir alanın ne işe yaradığını, neden zorunlu olduğunu ve hangi modüllere bağlandığını öğrenin.</p>
+        </div>
+        <div class="help-hero-mark" aria-hidden="true"><i class="fa-solid fa-compass"></i></div>
+    </header>
+
+    <form class="help-search" method="get" action="{{ url_for('helpcenter.index') }}" role="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ query }}" placeholder="Cari kodu, snapshot, alıcı, SMTP veya alan adı ara..." aria-label="Yardım makalesi ara">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <button class="help-btn help-btn-primary" type="submit">Ara</button>
+    </form>
+
+    <nav class="help-category-nav" aria-label="Yardım kategorileri">
+        <a href="{{ url_for('helpcenter.index') }}" class="{% if not selected_category %}is-active{% endif %}">Tümü</a>
+        {% for category in categories %}
+        <a href="{{ url_for('helpcenter.index', category=category) }}" class="{% if selected_category == category %}is-active{% endif %}">{{ category }}</a>
+        {% endfor %}
+    </nav>
+
+    <div class="help-results-heading">
+        <div><strong>{{ articles|length }} yardım konusu</strong><span>Alan açıklamaları ve iş akışları</span></div>
+        {% if is_admin %}<span class="help-admin-badge"><i class="fa-solid fa-shield-halved"></i> Yönetici rehberi açık</span>{% endif %}
+    </div>
+
+    <div class="help-article-grid">
+        {% for item in articles %}
+        <a class="help-article-card" href="{{ url_for('helpcenter.article', slug=item.slug) }}">
+            <div class="help-card-topline"><span>{{ item.category }}</span><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></div>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.summary }}</p>
+            <div class="help-card-footer"><span>{{ item.audience }}</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+        </a>
+        {% else %}
+        <div class="help-empty-state"><i class="fa-solid fa-magnifying-glass"></i><strong>Aradığınız yardım konusu bulunamadı.</strong><span>Farklı bir kelime veya kategori deneyin.</span></div>
+        {% endfor %}
+    </div>
+
+    <section class="help-start-panel" aria-label="Hızlı başlangıç">
+        <div><span class="help-eyebrow">Önerilen başlangıç</span><h2>Önce kavramı öğrenin, sonra alanı doldurun.</h2><p>Cari kart ve Parazit Mail Desk arasındaki ilişkiyi öğrendiğinizde aynı bilgiyi farklı ekranlarda neden tekrar kullandığımız daha anlaşılır olur.</p></div>
+        <a class="help-btn help-btn-secondary" href="{{ url_for('helpcenter.article', slug='parazit-erp-nasil-calisir') }}">Başlangıç rehberini aç</a>
+    </section>
+</section>
+{% endblock %}
