@@ -450,11 +450,12 @@
    Sol sidebar yerine alt cubukta belirgin "MENU" dugmesi;
    tiklaninca menu paneli acilir.
    ========================================================= */
-body { padding-bottom: 48px; }
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 48px; overflow: hidden; }
 
-.main-wrapper { display: block; }
-.main-wrapper > .page-area { width: 100%; margin-left: 0; min-height: calc(100vh - 108px); }
-.page-area > .footer { position: static; width: 100%; }
+.main-wrapper { display: block; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.main-wrapper > .page-area { width: 100%; margin-left: 0; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.page-area > .content { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
 .sidebar.erp-start-menu {
     position: fixed;
@@ -512,6 +513,7 @@ body { padding-bottom: 48px; }
     display: flex;
     align-items: center;
     gap: 10px;
+    justify-content: space-between;
     padding: 0 12px;
     background: linear-gradient(180deg, #22303f, #1c2836);
     border-top: 1px solid rgba(255, 255, 255, .08);
@@ -550,9 +552,30 @@ body { padding-bottom: 48px; }
     color: #e49e00 !important;
 }
 
+.erp-taskbar__right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #c9d6e2;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.erp-taskbar__item { display: inline-flex; align-items: center; gap: 6px; }
+.erp-taskbar__item i { color: #e49e00; }
+.erp-taskbar__item strong { color: #fff; font-weight: 600; }
+.erp-taskbar__sep { color: #5b7086; }
+
 @media (max-width: 680px) {
     body { padding-bottom: 44px; }
     .erp-taskbar { height: 44px; padding: 0 8px; }
-    .main-wrapper > .page-area { min-height: calc(100vh - 100px); }
     .sidebar.erp-start-menu { bottom: 52px; }
+    .erp-taskbar__right { font-size: 11px; gap: 6px; }
+}
+
+@media (max-width: 560px) {
+    .erp-taskbar__item--db,
+    .erp-taskbar__sep { display: none; }
 }

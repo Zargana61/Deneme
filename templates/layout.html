@@ -91,39 +91,24 @@
             {% block content %}{% endblock %}
         </main>
 
-        <!-- =================================================
-             FOOTER (GLOBAL)
-             ================================================= -->
-        <footer class="footer">
-        <div class="footer-left">
-            <div class="footer-item">
-                <i class="fas fa-user-circle"></i>
-                Kullanıcı: <strong>{{ session.adsoyad }}</strong>
-            </div>
-
-            <span class="footer-divider">|</span>
-
-            <div class="footer-item">
-                <i class="fas fa-database"></i>
-                DB: <strong>parazit_erp</strong>
-            </div>
-        </div>
-
-        <div class="footer-right">
-            <i class="fas fa-clock"></i>
-            Giriş: <strong>30/01/2026 21:40</strong>
-        </div>
-</footer>
+        
 
 <!-- =================================================
      Sidebar aç/kapa JS
      ================================================= -->
-<div class="erp-taskbar" role="toolbar" aria-label="Gorev cubugu">
+<div class="erp-taskbar" role="toolbar" aria-label="Görev çubuğu">
     <button id="erpStartButton" type="button" class="erp-start-button" aria-controls="erpStartMenu" aria-expanded="false" title="Menüyü aç / kapat">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
         <span class="erp-start-button__label">MENÜ</span>
         <i class="fa-solid fa-chevron-up erp-start-button__chevron" aria-hidden="true"></i>
     </button>
+    <div class="erp-taskbar__right">
+        <span class="erp-taskbar__item"><i class="fas fa-user-circle"></i> Kullanıcı: <strong>{{ session.adsoyad }}</strong></span>
+        <span class="erp-taskbar__sep">|</span>
+        <span class="erp-taskbar__item erp-taskbar__item--db"><i class="fas fa-database"></i> DB: <strong>parazit_erp</strong></span>
+        <span class="erp-taskbar__sep">|</span>
+        <span class="erp-taskbar__item"><i class="fas fa-clock"></i> Giriş: <strong>30/01/2026 21:40</strong></span>
+    </div>
 </div>
 
 <div id="contextHelpPanel" class="context-help-panel" role="dialog" aria-modal="false" aria-labelledby="contextHelpTitle" hidden>
