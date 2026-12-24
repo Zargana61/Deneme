@@ -1,0 +1,418 @@
+{% extends "layout.html" %}
+
+{% block title %}Parazit Mail Desk{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/maildesk.css') }}?v=20260820-1">
+{% endblock %}
+
+{% block content %}
+<div class="maildesk-page" data-csrf-token="{{ csrf_token() }}">
+    <header class="maildesk-header">
+        <div>
+            <div class="maildesk-eyebrow"><i class="fa-solid fa-building"></i> Firma iletişimi</div>
+            <h1>Parazit Mail Desk</h1>
+            <p>Firmalarla yapılan yazışmaları, taslakları ve belge paylaşımını tek yerde yönetin.</p>
+        </div>
+        <div class="maildesk-header-actions">
+            <a class="maildesk-btn maildesk-btn-primary" href="{{ url_for('maildesk.index', view='contacts') }}">
+                <i class="fa-solid fa-address-book"></i> Firma Kontakları
+            </a>
+            {% if can_add %}<button class="maildesk-btn maildesk-btn-primary" type="button" id="newContactTopBtn">
+                <i class="fa-solid fa-user-plus"></i> Yeni Kayıt
+            </button>
+            <button class="maildesk-btn maildesk-btn-primary" type="button" id="newMessageBtn">
+                <i class="fa-solid fa-pen-to-square"></i> Yeni İleti
+            </button>{% endif %}
+            <button class="maildesk-icon-btn" type="button" id="refreshMailDesk" title="Yenile" aria-label="Yenile">
+                <i class="fa-solid fa-rotate"></i>
+            </button>
+        </div>
+    </header>
+
+    {% if data_warnings %}
+    <div class="maildesk-alert maildesk-alert-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ data_warnings|join(' ') }}</span>
+    </div>
+    {% endif %}
+
+    {% if view == 'contacts' %}
+    <section class="maildesk-contacts-card">
+        <div class="maildesk-contacts-card-header">
+            <div><div class="maildesk-eyebrow">Firma rehberi</div><h2>Firma Kontakları</h2><p>Firma adına tıklayarak cari iletişim bilgilerini ve yetkili kişileri görüntüleyin.</p></div>
+            <div class="maildesk-contact-header-actions"><span class="maildesk-contact-count">{{ firms|length }} firma</span></div>
+        </div>
+        <div class="maildesk-contact-summary"><i class="fa-solid fa-circle-info"></i><span>Firma kartındaki genel iletişim kayıtları ve Firma Kontakları yetkili bilgileri firma detayında birlikte gösterilir. E-posta işlemleri ayrı Parazit Mail Desk ekranından yürütülür.</span></div>
+        <form method="get" action="{{ url_for('maildesk.index') }}" class="maildesk-directory-search"><input type="hidden" name="view" value="contacts"><i class="fa-solid fa-magnifying-glass"></i><input name="q" value="{{ search }}" placeholder="Firma adı, kodu veya vergi no ara"><button class="maildesk-btn maildesk-btn-secondary" type="submit">Ara</button></form>
+        <div class="maildesk-contact-table-wrap"><table class="maildesk-contact-table maildesk-firm-directory-table"><thead><tr><th>Firma</th><th>Cari Kodu</th><th>Vergi No</th><th>Yetkili</th><th>Genel İletişim</th><th>Durum</th><th></th></tr></thead><tbody>
+        {% for firm in firms %}<tr class="maildesk-firm-row" data-href="{{ url_for('maildesk.index', view='firm', cariID=firm.cariID) }}"><td><a href="{{ url_for('maildesk.index', view='firm', cariID=firm.cariID) }}"><strong>{{ firm.firmaAdi or ((firm.ad or '') ~ ' ' ~ (firm.soyad or ''))|trim or '-' }}</strong></a></td><td>{{ firm.cariKod or '-' }}</td><td>{{ firm.vergiNo or '-' }}</td><td><span class="maildesk-directory-count">{{ firm.yetkiliSayisi or 0 }}</span></td><td><span class="maildesk-directory-count">{{ firm.genelIletisimSayisi or 0 }}</span></td><td><span class="maildesk-directory-status {{ 'is-active' if firm.durum else 'is-passive' }}">{{ 'Aktif' if firm.durum else 'Pasif' }}</span></td><td><a class="maildesk-row-action" href="{{ url_for('maildesk.index', view='firm', cariID=firm.cariID) }}" title="Firma detayını aç" aria-label="Firma detayını aç"><i class="fa-solid fa-chevron-right"></i></a></td></tr>
+        {% else %}<tr><td colspan="7" class="maildesk-contact-empty">Firma bulunamadı.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+    {% elif view == 'firm' and firm_detail %}
+    <section class="maildesk-firm-detail-card">
+        <div class="maildesk-firm-detail-header"><div><a class="maildesk-back-link" href="{{ url_for('maildesk.index', view='contacts') }}"><i class="fa-solid fa-arrow-left"></i> Firma Kontaklarına dön</a><div class="maildesk-eyebrow">Firma detay kartı</div><h2>{{ firm_detail.firmaAdi or ((firm_detail.ad or '') ~ ' ' ~ (firm_detail.soyad or ''))|trim or firm_detail.cariKod }}</h2><p>{{ firm_detail.cariKod or '-' }} · {{ firm_detail.vergiNo or 'Vergi no yok' }}</p></div><div class="maildesk-firm-detail-actions"><span class="maildesk-directory-status {{ 'is-active' if firm_detail.durum else 'is-passive' }}">{{ 'Aktif' if firm_detail.durum else 'Pasif' }}</span>{% if can_add %}<a class="maildesk-btn maildesk-btn-primary" href="{{ url_for('maildesk.index', cariID=firm_detail.cariID, folder='SENT', compose='1') }}"><i class="fa-solid fa-pen-to-square"></i> Yeni İleti</a>{% endif %}</div></div>
+        <div class="maildesk-firm-summary-grid"><div><span>Vergi Dairesi</span><strong>{{ firm_detail.vergiDairesi or '-' }}</strong></div><div><span>Vergi Statüsü</span><strong>{{ firm_detail.vergiStatusu or '-' }}</strong></div><div><span>Adres</span><strong>{{ firm_detail.adres or '-' }}{% if firm_detail.il %} · {{ firm_detail.il }}{% endif %}</strong></div><div><span>Yetkili Kanalı</span><strong>{{ firm_contacts|length }} kayıt</strong></div></div>
+        <div class="maildesk-firm-panels">
+            <section class="maildesk-firm-subpanel"><header><div><div class="maildesk-eyebrow">Cari karttan gelen</div><h3>Genel İletişim Bilgileri</h3></div><span>{{ firm_general_communications|length }} kayıt</span></header><div class="maildesk-general-contact-list">{% for item in firm_general_communications %}<div><span class="maildesk-contact-type">{{ item.iletisimTipAdi or 'İletişim' }}</span><strong>{{ item.iletisimAciklama or '-' }}</strong>{% if item.varsayilanMi %}<small>Türün varsayılanı</small>{% endif %}</div>{% else %}<p class="maildesk-detail-empty">Cari kartta genel iletişim kaydı bulunmuyor.</p>{% endfor %}</div></section>
+            <section class="maildesk-firm-subpanel"><header><div><div class="maildesk-eyebrow">Firma Kontakları</div><h3>Yetkili Kişiler</h3></div><span>{{ firm_contacts|length }} kanal</span></header><div class="maildesk-firm-contact-list">{% for contact in firm_contacts %}<div class="maildesk-firm-contact-row"><div><strong>{{ ((contact.ad or '') ~ ' ' ~ (contact.soyad or ''))|trim or '-' }}</strong><small>{{ contact.unvan or contact.yetkiliRolKodu or 'Yetkili' }}{% if contact.departman %} · {{ contact.departman }}{% endif %}</small></div><div><span class="maildesk-contact-type">{{ contact.kanalTipi }}</span><strong>{{ contact.kanalDegeri }}</strong></div><a class="maildesk-row-action" href="{{ url_for('maildesk.index', view='mail', cariID=firm_detail.cariID, folder='SENT', compose='1', contactID=contact.yetkiliID) }}" title="Bu yetkiliye ileti gönder"><i class="fa-solid fa-paper-plane"></i></a></div>{% else %}<p class="maildesk-detail-empty">Firma yetkilisi bulunmuyor. Üstteki Yeni Kayıt düğmesiyle ekleyebilirsiniz.</p>{% endfor %}</div></section>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="maildesk-shell">
+        <aside class="maildesk-sidebar-panel">
+            {% if can_add %}<button type="button" class="maildesk-compose-link" id="newMessageSideBtn">
+                <i class="fa-solid fa-plus"></i><span>Yeni İleti</span>
+            </button>{% endif %}
+            <div class="maildesk-folder-title">Posta kutusu</div>
+            <nav class="maildesk-folders" aria-label="Posta klasörleri">
+                {% set folders = [
+                    ('DRAFT', 'Taslaklar', 'fa-file-pen'),
+                    ('OUTBOX', 'Giden Kutusu', 'fa-clock'),
+                    ('SENT', 'Gönderilenler', 'fa-paper-plane'),
+                    ('FAILED', 'Başarısızlar', 'fa-circle-exclamation'),
+                    ('ARCHIVED', 'Arşiv', 'fa-box-archive')
+                ] %}
+                {% for folder_code, folder_name, icon in folders %}
+                <a href="{{ url_for('maildesk.index', folder=folder_code) }}" class="maildesk-folder {% if folder == folder_code %}is-active{% endif %}">
+                    <i class="fa-solid {{ icon }}"></i><span>{{ folder_name }}</span>
+                    {% if counts.get(folder_code) %}<b>{{ counts.get(folder_code) }}</b>{% endif %}
+                </a>
+                {% endfor %}
+            </nav>
+            <div class="maildesk-folder-title maildesk-folder-title-spaced">Hızlı erişim</div>
+            <a class="maildesk-quick-link" href="{{ url_for('maildesk.index', folder=folder) }}">
+                <i class="fa-solid fa-building-user"></i><span>Firma Kontakları</span>
+            </a>
+            <div class="maildesk-sidebar-note">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Gönderimler cari ve alıcı bilgisiyle kayıt altına alınır.</span>
+            </div>
+        </aside>
+
+        <section class="maildesk-message-panel" aria-label="Mesaj listesi">
+            <div class="maildesk-list-toolbar">
+                <div>
+                    <strong>{{ {'DRAFT':'Taslaklar','OUTBOX':'Giden Kutusu','SENT':'Gönderilenler','FAILED':'Başarısızlar','ARCHIVED':'Arşiv'}.get(folder, 'Gönderilenler') }}</strong>
+                    <span>{{ messages|length }} ileti</span>
+                </div>
+                <form method="get" action="{{ url_for('maildesk.index') }}" class="maildesk-search-form">
+                    <input type="hidden" name="folder" value="{{ folder }}">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input name="q" value="{{ search }}" placeholder="Firma veya konu ara" aria-label="Firma veya konu ara">
+                </form>
+            </div>
+            <div class="maildesk-message-list" id="messageList">
+                {% if messages %}
+                    {% for message in messages %}
+                    <button type="button" class="maildesk-message-row" data-message-id="{{ message.mesajID }}">
+                        <span class="maildesk-message-dot {% if message.durum == 'FAILED' %}is-failed{% endif %}"></span>
+                        <span class="maildesk-message-main">
+                            <strong>{{ message.firmaAdi or message.cariKod or 'Firma seçilmemiş' }}</strong>
+                            <span>{{ message.konu or '(Konusuz ileti)' }}</span>
+                            <small>{{ message.aliciSayisi or 0 }} alıcı {% if message.ekSayisi %}· {{ message.ekSayisi }} ek{% endif %}</small>
+                        </span>
+                        <span class="maildesk-message-meta">
+                            <time>{{ message.guncellemeTarihi or message.olusturmaTarihi or '-' }}</time>
+                            {% if message.durum %}<em class="maildesk-status maildesk-status-{{ message.durum|lower }}">{{ message.durum }}</em>{% endif %}
+                        </span>
+                    </button>
+                    {% endfor %}
+                {% else %}
+                    <div class="maildesk-empty-list">
+                        <i class="fa-regular fa-envelope-open"></i>
+                        <strong>Bu klasörde ileti yok</strong>
+                        <span>Yeni İleti ile firmaya bağlı bir yazışma başlatabilirsiniz.</span>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="maildesk-reading-panel" id="readingPanel" aria-label="İleti detayı">
+            <div class="maildesk-reading-placeholder" id="readingPlaceholder">
+                <i class="fa-regular fa-envelope"></i>
+                <strong>Bir ileti seçin</strong>
+                <span>Mesaj içeriğini ve firma bilgilerini görmek için listeden bir ileti seçin.</span>
+            </div>
+            <article class="maildesk-message-detail is-hidden" id="messageDetail">
+                <div class="maildesk-detail-toolbar">
+                    <button type="button" class="maildesk-icon-btn" id="closeDetailBtn" title="Kapat" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="maildesk-detail-company" id="detailCompany"></div>
+                <h2 id="detailSubject"></h2>
+                <div class="maildesk-detail-recipients" id="detailRecipients"></div>
+                <div class="maildesk-detail-body" id="detailBody"></div>
+                <div class="maildesk-detail-attachments" id="detailAttachments"></div>
+            </article>
+        </section>
+    </section>
+</div>
+
+<div class="maildesk-compose-overlay is-hidden" id="contactOverlay" aria-hidden="true">
+    <section class="maildesk-contact-modal" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+        <header class="maildesk-compose-header">
+            <div><span class="maildesk-eyebrow">Firma rehberi</span><h2 id="contactModalTitle">Yeni Firma Kontağı</h2></div>
+            <button type="button" class="maildesk-icon-btn" id="closeContactBtn" title="Kapat" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+        </header>
+        <form id="contactForm" class="maildesk-contact-modal-form">
+            <div class="maildesk-contact-modal-grid">
+                <label>Firma <button type="button" class="help-inline-button" data-help-key="maildesk.contact.cariID" title="Firma bağlantısı hakkında yardım" aria-label="Firma bağlantısı hakkında yardım">?</button><select id="contactCari" required><option value="">Firma seçin</option>{% for cari in caris %}<option value="{{ cari.cariID }}">{{ cari.firmaAdi or (cari.ad ~ ' ' ~ cari.soyad) }}{% if cari.cariKod %} · {{ cari.cariKod }}{% endif %}</option>{% endfor %}</select></label>
+                <label>Ad<input id="contactFirstName" required maxlength="100" placeholder="Ayşe"></label>
+                <label>Soyad<input id="contactLastName" maxlength="100" placeholder="Yılmaz"></label>
+                <label>Görev / Unvan<input id="contactTitle" maxlength="150" placeholder="Muhasebe Yetkilisi"></label>
+                <label>Departman<input id="contactDepartment" maxlength="100" placeholder="Muhasebe"></label>
+                <label>E-posta<input id="contactEmail" type="email" maxlength="320" required placeholder="ayse@firma.com"></label>
+                <label>Cep telefonu<input id="contactMobile" maxlength="50" placeholder="05xx xxx xx xx"></label>
+            </div>
+            <div class="maildesk-contact-modal-footer"><span id="contactStatus"></span><div><button type="button" class="maildesk-btn maildesk-btn-secondary" id="cancelContactBtn">İptal</button><button type="submit" class="maildesk-btn maildesk-btn-primary"><i class="fa-solid fa-floppy-disk"></i> Kaydet</button></div></div>
+        </form>
+    </section>
+</div>
+
+<div class="maildesk-compose-overlay is-hidden" id="composeOverlay" aria-hidden="true">
+    <section class="maildesk-compose-card" role="dialog" aria-modal="true" aria-labelledby="composeTitle">
+        <header class="maildesk-compose-header">
+            <div><span class="maildesk-eyebrow">Yeni yazışma</span><h2 id="composeTitle">Yeni İleti</h2></div>
+            <button type="button" class="maildesk-icon-btn" id="closeComposeBtn" title="Kapat" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+        </header>
+        <div class="maildesk-compose-body">
+            <div class="maildesk-form-grid">
+                <label>Firma <button type="button" class="help-inline-button" data-help-key="maildesk.contact.cariID" title="Firma bağlantısı hakkında yardım" aria-label="Firma bağlantısı hakkında yardım">?</button>
+                    <select id="composeCari" required>
+                        <option value="">Firma seçin</option>
+                        {% for cari in caris %}
+                        <option value="{{ cari.cariID }}" {% if selected_cari_id|string == cari.cariID|string %}selected{% endif %}>{{ cari.firmaAdi or (cari.ad ~ ' ' ~ cari.soyad) }}{% if cari.cariKod %} · {{ cari.cariKod }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>Konu
+                    <input id="composeSubject" maxlength="500" placeholder="İleti konusu">
+                </label>
+            </div>
+            <div class="maildesk-recipient-box">
+                <div class="maildesk-recipient-toolbar">
+                    <label for="contactSelect">Alıcı ekle <button type="button" class="help-inline-button" data-help-key="maildesk.compose.recipients" title="Alıcılar hakkında yardım" aria-label="Alıcılar hakkında yardım">?</button></label>
+                    <select id="recipientType" aria-label="Alıcı türü"><option value="TO">TO</option><option value="CC">CC</option><option value="BCC">BCC</option></select>
+                    <select id="contactSelect" aria-label="Firma yetkilisi"><option value="">Firma seçince yetkililer gelir</option></select>
+                    <button type="button" class="maildesk-btn maildesk-btn-secondary" id="addRecipientBtn"><i class="fa-solid fa-plus"></i> Ekle</button>
+                </div>
+                <div class="maildesk-recipient-chips" id="recipientChips"><span class="maildesk-chip-empty">Henüz alıcı seçilmedi.</span></div>
+            </div>
+            <label class="maildesk-body-label">Mesaj
+                <textarea id="composeBody" rows="10" placeholder="Mesajınızı yazın..."></textarea>
+            </label>
+            <div class="maildesk-compose-footer">
+                <div class="maildesk-attachment-area">
+                    <label class="maildesk-attachment-picker"><i class="fa-solid fa-paperclip"></i> Dosya Ekle <button type="button" class="help-inline-button" data-help-key="maildesk.compose.attachments" title="Güvenli ek dosya hakkında yardım" aria-label="Güvenli ek dosya hakkında yardım">?</button><input type="file" id="composeAttachments" multiple accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.xlsx"></label>
+                    <div class="maildesk-attachment-list" id="composeAttachmentList"><span>PDF, PNG, JPG, TXT, CSV veya XLSX · dosya başına 15 MB</span></div>
+                </div>
+                <div class="maildesk-compose-actions">
+                    <span class="maildesk-compose-status" id="composeStatus"></span>
+                    <button type="button" class="maildesk-btn maildesk-btn-secondary" id="saveDraftBtn">Taslağı Kaydet</button>
+                    <button type="button" class="maildesk-btn maildesk-btn-primary" id="sendMessageBtn"><i class="fa-solid fa-paper-plane"></i> Gönderim Kuyruğuna Al</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(() => {
+    const root = document.querySelector('.maildesk-page');
+    if (!root) return;
+    const csrf = root.dataset.csrfToken;
+    const canAdd = {{ can_add|tojson }};
+    const canUpdate = {{ can_update|tojson }};
+    const queryParams = new URLSearchParams(window.location.search);
+    const requestedContactId = queryParams.get('contactID');
+    const shouldCompose = queryParams.get('compose') === '1';
+    const apiBase = '{{ url_for("maildesk.api_messages") }}';
+    const contactsApi = '{{ url_for("maildesk.api_contacts") }}';
+    const messageList = document.getElementById('messageList');
+    const composeOverlay = document.getElementById('composeOverlay');
+    const contactOverlay = document.getElementById('contactOverlay');
+    const composeCari = document.getElementById('composeCari');
+    const contactSelect = document.getElementById('contactSelect');
+    const recipientType = document.getElementById('recipientType');
+    const recipientChips = document.getElementById('recipientChips');
+    const recipients = [];
+    let currentMessageId = null;
+    let pendingFiles = [];
+    const attachmentInput = document.getElementById('composeAttachments');
+    const attachmentList = document.getElementById('composeAttachmentList');
+
+    const jsonFetch = (url, options = {}) => fetch(url, { credentials: 'same-origin', ...options, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, ...(options.headers || {}) } }).then(async response => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || payload.message || 'Sunucu isteği başarısız.');
+        return payload;
+    });
+
+    const openCompose = () => { if (!canAdd) { window.alert('Yeni ileti oluşturma yetkiniz yok.'); return; } composeOverlay.classList.remove('is-hidden'); composeOverlay.setAttribute('aria-hidden', 'false'); document.getElementById('composeSubject').focus(); };
+    const closeCompose = () => { composeOverlay.classList.add('is-hidden'); composeOverlay.setAttribute('aria-hidden', 'true'); };
+    document.getElementById('newMessageBtn')?.addEventListener('click', openCompose);
+    document.getElementById('newMessageSideBtn')?.addEventListener('click', openCompose);
+    document.getElementById('closeComposeBtn').addEventListener('click', closeCompose);
+    const openContact = () => { if (!canAdd) { window.alert('Firma kontağı oluşturma yetkiniz yok.'); return; } contactOverlay.classList.remove('is-hidden'); contactOverlay.setAttribute('aria-hidden', 'false'); document.getElementById('contactCari')?.focus(); };
+    const closeContact = () => { contactOverlay.classList.add('is-hidden'); contactOverlay.setAttribute('aria-hidden', 'true'); };
+    document.getElementById('newContactTopBtn')?.addEventListener('click', openContact);
+    document.getElementById('newContactBtn')?.addEventListener('click', openContact);
+    document.getElementById('closeContactBtn')?.addEventListener('click', closeContact);
+    document.getElementById('cancelContactBtn')?.addEventListener('click', closeContact);
+    document.getElementById('refreshMailDesk').addEventListener('click', () => window.location.reload());
+
+    const nameOfContact = row => `${row.ad || ''} ${row.soyad || ''}`.trim() || row.kanalDegeri;
+    const loadContacts = async () => {
+        contactSelect.innerHTML = '<option value="">Yetkili seçin</option>';
+        if (!composeCari.value) return;
+        try {
+            const payload = await fetch(`${contactsApi}?cariID=${encodeURIComponent(composeCari.value)}`, { credentials: 'same-origin' }).then(response => response.json());
+            (payload.contacts || []).filter(row => row.kanalTipi === 'EMAIL').forEach(row => {
+                const option = document.createElement('option');
+                option.value = JSON.stringify({ yetkiliID: row.yetkiliID, yetkiliIletisimID: row.yetkiliIletisimID, address: row.kanalDegeri, name: nameOfContact(row), firma: row.firmaAdi, role: row.unvan || row.yetkiliRolKodu || '' });
+                option.dataset.yetkiliId = String(row.yetkiliID);
+                option.textContent = `${nameOfContact(row)} · ${row.kanalDegeri}${row.unvan ? ` · ${row.unvan}` : ''}`;
+                contactSelect.appendChild(option);
+            });
+            if (requestedContactId) {
+                const requestedOption = Array.from(contactSelect.options).find(option => option.dataset.yetkiliId === String(requestedContactId));
+                if (requestedOption) { contactSelect.value = requestedOption.value; document.getElementById('addRecipientBtn').click(); }
+            }
+        } catch (error) { setStatus(error.message, true); }
+    };
+    composeCari.addEventListener('change', loadContacts);
+    if (composeCari.value) { loadContacts().then(() => { if (shouldCompose) openCompose(); }); }
+    else if (shouldCompose) openCompose();
+
+    const contactForm = document.getElementById('contactForm');
+    contactForm?.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!canAdd) { document.getElementById('contactStatus').textContent = 'Bu işlem için yetkiniz yok.'; return; }
+        const status = document.getElementById('contactStatus');
+        status.textContent = 'Kaydediliyor...';
+        try {
+            const channels = [{ kanalTipi: 'EMAIL', kanalDegeri: document.getElementById('contactEmail').value, birincilMi: 1 }];
+            const mobile = document.getElementById('contactMobile').value.trim();
+            if (mobile) channels.push({ kanalTipi: 'MOBILE', kanalDegeri: mobile, birincilMi: 1 });
+            const result = await jsonFetch('{{ url_for("maildesk.api_create_contact") }}', { method: 'POST', body: JSON.stringify({
+                cariID: document.getElementById('contactCari').value,
+                ad: document.getElementById('contactFirstName').value,
+                soyad: document.getElementById('contactLastName').value,
+                unvan: document.getElementById('contactTitle').value,
+                departman: document.getElementById('contactDepartment').value,
+                channels,
+            }) });
+            status.textContent = result.message || 'Kayıt tamamlandı.';
+            setTimeout(() => window.location.reload(), 500);
+        } catch (error) { status.textContent = error.message; status.className = 'is-error'; }
+    });
+
+    const renderRecipients = () => {
+        recipientChips.replaceChildren();
+        if (!recipients.length) { recipientChips.innerHTML = '<span class="maildesk-chip-empty">Henüz alıcı seçilmedi.</span>'; return; }
+        recipients.forEach((recipient, index) => {
+            const chip = document.createElement('span');
+            chip.className = 'maildesk-recipient-chip';
+            const type = document.createElement('b');
+            type.textContent = recipient.type || '';
+            const value = document.createElement('span');
+            value.textContent = recipient.name || recipient.address || '';
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.setAttribute('aria-label', 'Alıcıyı kaldır');
+            remove.textContent = '×';
+            chip.append(type, value, remove);
+            remove.addEventListener('click', () => { recipients.splice(index, 1); renderRecipients(); });
+            recipientChips.appendChild(chip);
+        });
+    };
+    document.getElementById('addRecipientBtn').addEventListener('click', () => {
+        if (!contactSelect.value) return setStatus('Önce bir firma yetkilisi seçin.', true);
+        const recipient = JSON.parse(contactSelect.value); recipient.type = recipientType.value;
+        if (!recipients.some(row => row.address.toLowerCase() === recipient.address.toLowerCase() && row.type === recipient.type)) recipients.push(recipient);
+        renderRecipients(); setStatus('Alıcı eklendi.');
+    });
+
+    const formPayload = () => ({
+        cariID: composeCari.value || null,
+        konu: document.getElementById('composeSubject').value,
+        govdeText: document.getElementById('composeBody').value,
+        recipients,
+    });
+    const setStatus = (message, error = false) => { const el = document.getElementById('composeStatus'); el.textContent = message || ''; el.className = `maildesk-compose-status ${error ? 'is-error' : 'is-ok'}`; };
+    const renderAttachments = () => {
+        attachmentList.replaceChildren();
+        if (!pendingFiles.length) { attachmentList.innerHTML = '<span>PDF, PNG, JPG, TXT, CSV veya XLSX · dosya başına 15 MB</span>'; return; }
+        pendingFiles.forEach((file, index) => {
+            const row = document.createElement('span');
+            row.className = 'maildesk-attachment-item';
+            const icon = document.createElement('i');
+            icon.className = 'fa-solid fa-paperclip';
+            const name = document.createElement('span');
+            name.textContent = ` ${file.name || ''} `;
+            const size = document.createElement('small');
+            size.textContent = `${Math.ceil(file.size / 1024)} KB`;
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.setAttribute('aria-label', 'Eki kaldır');
+            remove.textContent = '×';
+            row.append(icon, name, size, remove);
+            remove.addEventListener('click', () => { pendingFiles.splice(index, 1); renderAttachments(); });
+            attachmentList.appendChild(row);
+        });
+    };
+    attachmentInput?.addEventListener('change', event => { pendingFiles = Array.from(event.target.files || []); renderAttachments(); });
+    const uploadAttachments = async () => {
+        if (!currentMessageId || !pendingFiles.length) return;
+        const form = new FormData(); pendingFiles.forEach(file => form.append('files', file));
+        const response = await fetch(`{{ url_for('maildesk.api_messages') }}/${currentMessageId}/attachments`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf }, body: form });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || payload.success === false) throw new Error(payload.error || payload.message || 'Ek dosyalar yüklenemedi.');
+        pendingFiles = []; if (attachmentInput) attachmentInput.value = ''; renderAttachments();
+    };
+    const saveDraft = async () => {
+        if (currentMessageId ? !canUpdate : !canAdd) { setStatus('Bu işlem için yetkiniz yok.', true); return; }
+        try {
+            const payload = formPayload();
+            const result = currentMessageId ? await jsonFetch(`${apiBase}/${currentMessageId}`, { method: 'PUT', body: JSON.stringify(payload) }) : await jsonFetch(apiBase, { method: 'POST', body: JSON.stringify(payload) });
+            currentMessageId = result.messageID || currentMessageId;
+            await uploadAttachments();
+            setStatus(result.message || 'Taslak kaydedildi.');
+        } catch (error) { setStatus(error.message, true); throw error; }
+    };
+    document.getElementById('saveDraftBtn').addEventListener('click', saveDraft);
+    document.getElementById('sendMessageBtn').addEventListener('click', async () => {
+        try { if (!currentMessageId) await saveDraft(); if (!currentMessageId) return; const result = await jsonFetch(`${apiBase}/${currentMessageId}/send`, { method: 'POST', body: '{}' }); setStatus(result.message || 'Kuyruğa alındı.'); setTimeout(() => window.location.reload(), 700); }
+        catch (error) { setStatus(error.message, true); }
+    });
+
+    const showMessage = async id => {
+        try {
+            const payload = await fetch(`${apiBase}/${id}`, { credentials: 'same-origin' }).then(response => response.json());
+            if (!payload.success) throw new Error(payload.error || 'Mesaj bulunamadı.');
+            const message = payload.message || {};
+            document.getElementById('readingPlaceholder').classList.add('is-hidden');
+            document.getElementById('messageDetail').classList.remove('is-hidden');
+            document.getElementById('detailCompany').textContent = `${message.firmaAdi || message.cariKod || 'Firma'}${message.cariKod ? ` · ${message.cariKod}` : ''}`;
+            document.getElementById('detailSubject').textContent = message.konu || '(Konusuz ileti)';
+            document.getElementById('detailRecipients').textContent = (message.recipients || []).map(row => `${row.aliciTipi}: ${row.aliciAdSnapshot || ''} <${row.aliciAdresSnapshot}>`).join(' · ');
+            document.getElementById('detailBody').textContent = message.govdeText || '';
+            const attachmentContainer = document.getElementById('detailAttachments');
+            attachmentContainer.replaceChildren();
+            (message.attachments || []).forEach(attachment => {
+                const item = document.createElement('span');
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-paperclip';
+                item.append(icon, document.createTextNode(` ${attachment.gorunenDosyaAdi || ''}`));
+                attachmentContainer.appendChild(item);
+            });
+        } catch (error) { window.alert(error.message); }
+    };
+    messageList?.querySelectorAll('[data-message-id]').forEach(row => row.addEventListener('click', () => showMessage(row.dataset.messageId)));
+    document.getElementById('closeDetailBtn').addEventListener('click', () => { document.getElementById('messageDetail').classList.add('is-hidden'); document.getElementById('readingPlaceholder').classList.remove('is-hidden'); });
+})();
+</script>
+{% endblock %}

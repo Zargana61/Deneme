@@ -1,0 +1,182 @@
+.maildesk-page { color: #26394b; }
+.maildesk-header { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:18px; }
+.maildesk-eyebrow { color:#708295; font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+.maildesk-header h1 { margin:4px 0 5px; color:#203649; font-size:25px; }
+.maildesk-header p { margin:0; color:#7a8a99; font-size:12px; }
+.maildesk-header-actions, .maildesk-compose-actions { display:flex; align-items:center; gap:8px; }
+.maildesk-btn, .maildesk-icon-btn { border:1px solid transparent; border-radius:7px; cursor:pointer; font:inherit; transition:all .15s ease; }
+.maildesk-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:0 13px; border-radius:7px; text-decoration:none; font-size:12px; font-weight:700; }
+.maildesk-btn-primary { background:#2646a5; color:#fff; box-shadow:0 4px 10px rgba(38,70,165,.18); }
+.maildesk-btn-primary:hover { background:#1e3889; }
+.maildesk-btn-secondary { background:#fff; border-color:#dbe3ea; color:#3c5368; }
+.maildesk-btn-secondary:hover { background:#f3f7fa; }
+.maildesk-icon-btn { width:34px; height:34px; background:#fff; border-color:#dbe3ea; color:#526a7e; }
+.maildesk-icon-btn:hover { color:#24459c; border-color:#b8c8d8; }
+.maildesk-alert { display:flex; gap:9px; align-items:center; padding:10px 12px; margin-bottom:14px; border-radius:8px; font-size:12px; }
+.maildesk-alert-warning { color:#705711; background:#fff8dd; border:1px solid #f0df9a; }
+.maildesk-shell { display:grid; grid-template-columns:190px minmax(330px, 1fr) minmax(360px, 1.15fr); min-height:620px; overflow:hidden; background:#fff; border:1px solid #dce5ec; border-radius:12px; box-shadow:0 8px 25px rgba(45,66,86,.08); }
+.maildesk-sidebar-panel { padding:16px 12px; background:#f6f8fb; border-right:1px solid #e5ebf0; }
+.maildesk-compose-link { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:38px; margin-bottom:20px; border:0; border-radius:7px; background:#2646a5; color:#fff; cursor:pointer; font-size:12px; font-weight:700; }
+.maildesk-compose-link:hover { background:#1e3889; }
+.maildesk-folder-title { padding:0 9px 7px; color:#8795a2; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+.maildesk-folder-title-spaced { margin-top:25px; }
+.maildesk-folders { display:grid; gap:3px; }
+.maildesk-folder, .maildesk-quick-link { display:flex; align-items:center; gap:9px; min-height:34px; padding:0 9px; border-radius:6px; color:#536a7c; text-decoration:none; font-size:12px; }
+.maildesk-folder:hover, .maildesk-folder.is-active, .maildesk-quick-link:hover { background:#e5ebf6; color:#24459c; }
+.maildesk-folder i, .maildesk-quick-link i { width:16px; text-align:center; color:#72869a; }
+.maildesk-folder.is-active i { color:#24459c; }
+.maildesk-folder b { margin-left:auto; min-width:19px; padding:2px 5px; border-radius:10px; background:#dde5ee; color:#607488; font-size:10px; text-align:center; }
+.maildesk-sidebar-note { display:flex; gap:8px; margin:26px 7px 0; padding:10px; border:1px solid #e0e7ed; border-radius:7px; color:#8696a4; font-size:10px; line-height:1.4; }
+.maildesk-sidebar-note i { color:#5572ab; }
+.maildesk-message-panel { min-width:0; border-right:1px solid #e5ebf0; background:#fff; }
+.maildesk-list-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:15px 14px 12px; border-bottom:1px solid #edf1f4; }
+.maildesk-list-toolbar strong { display:block; color:#294258; font-size:14px; }
+.maildesk-list-toolbar span { display:block; margin-top:3px; color:#91a0ad; font-size:10px; }
+.maildesk-search-form { display:flex; align-items:center; gap:7px; width:190px; height:31px; padding:0 9px; border:1px solid #dfe7ed; border-radius:6px; color:#8a9aa8; }
+.maildesk-search-form input { width:100%; border:0; outline:0; color:#40566a; font:inherit; font-size:11px; }
+.maildesk-message-list { max-height:566px; overflow-y:auto; }
+.maildesk-message-row { display:flex; align-items:flex-start; gap:9px; width:100%; padding:13px 13px; border:0; border-bottom:1px solid #edf1f4; background:#fff; text-align:left; cursor:pointer; }
+.maildesk-message-row:hover { background:#f6f9fc; }
+.maildesk-message-dot { flex:0 0 auto; width:7px; height:7px; margin-top:5px; border-radius:50%; background:#4b9f78; }
+.maildesk-message-dot.is-failed { background:#d85a5a; }
+.maildesk-message-main { min-width:0; flex:1; }
+.maildesk-message-main strong, .maildesk-message-main span, .maildesk-message-main small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.maildesk-message-main strong { color:#344e63; font-size:12px; }
+.maildesk-message-main span { margin-top:4px; color:#53697c; font-size:11px; }
+.maildesk-message-main small { margin-top:5px; color:#96a3ae; font-size:10px; }
+.maildesk-message-meta { display:flex; flex:0 0 auto; align-items:flex-end; flex-direction:column; gap:6px; color:#99a7b2; font-size:9px; }
+.maildesk-status { padding:2px 5px; border-radius:9px; background:#edf5ef; color:#38805b; font-size:9px; font-style:normal; }
+.maildesk-status-failed { background:#fff0f0; color:#b74444; }
+.maildesk-status-queued { background:#fff7dd; color:#876514; }
+.maildesk-empty-list, .maildesk-reading-placeholder { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; height:100%; min-height:360px; padding:25px; color:#91a0ad; text-align:center; }
+.maildesk-empty-list i, .maildesk-reading-placeholder i { color:#b7c4ce; font-size:30px; }
+.maildesk-empty-list strong, .maildesk-reading-placeholder strong { color:#667b8e; font-size:13px; }
+.maildesk-empty-list span, .maildesk-reading-placeholder span { max-width:220px; font-size:11px; line-height:1.5; }
+.maildesk-reading-panel { min-width:0; background:#fbfcfd; }
+.maildesk-message-detail { position:relative; min-height:100%; padding:20px 22px; }
+.maildesk-detail-toolbar { display:flex; justify-content:flex-end; }
+.maildesk-detail-company { margin-top:8px; color:#5572ab; font-size:11px; font-weight:700; }
+.maildesk-message-detail h2 { margin:10px 0 11px; color:#294258; font-size:20px; font-weight:700; }
+.maildesk-detail-recipients { padding:8px 0 13px; border-bottom:1px solid #e6edf2; color:#7c8d9b; font-size:11px; line-height:1.5; }
+.maildesk-detail-body { padding:20px 0; color:#405568; font-size:13px; line-height:1.7; white-space:pre-wrap; }
+.maildesk-detail-attachments { display:flex; flex-wrap:wrap; gap:6px; padding-top:12px; border-top:1px solid #e6edf2; }
+.maildesk-detail-attachments span { padding:7px 9px; border-radius:6px; background:#eef3f8; color:#526c82; font-size:10px; }
+.maildesk-compose-overlay { position:fixed; z-index:1000; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(22,39,57,.42); }
+.maildesk-compose-card { width:min(780px, 100%); max-height:calc(100vh - 40px); overflow:auto; border-radius:12px; background:#fff; box-shadow:0 18px 50px rgba(13,30,47,.25); }
+.maildesk-compose-header { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid #e6edf2; }
+.maildesk-compose-header h2 { margin:3px 0 0; color:#294258; font-size:19px; }
+.maildesk-compose-body { padding:18px 20px 20px; }
+.maildesk-form-grid { display:grid; grid-template-columns:1fr 1.45fr; gap:12px; }
+.maildesk-form-grid label, .maildesk-body-label { display:grid; gap:5px; color:#64798b; font-size:11px; font-weight:700; }
+.maildesk-form-grid input, .maildesk-form-grid select, .maildesk-body-label textarea, .maildesk-recipient-toolbar select { width:100%; min-height:36px; padding:7px 9px; border:1px solid #d7e1e8; border-radius:6px; background:#fff; color:#384f64; outline:0; font:inherit; font-size:12px; font-weight:400; }
+.maildesk-form-grid input:focus, .maildesk-form-grid select:focus, .maildesk-body-label textarea:focus, .maildesk-recipient-toolbar select:focus { border-color:#718bd0; box-shadow:0 0 0 3px rgba(70,98,178,.1); }
+.maildesk-recipient-box { margin:15px 0; padding:11px; border:1px solid #e1e8ee; border-radius:7px; background:#f8fafc; }
+.maildesk-recipient-toolbar { display:grid; grid-template-columns:60px 74px minmax(0,1fr) auto; align-items:center; gap:7px; }
+.maildesk-recipient-toolbar label { color:#657a8c; font-size:11px; font-weight:700; }
+.maildesk-recipient-toolbar select { min-height:32px; padding:5px 7px; }
+.maildesk-recipient-chips { display:flex; flex-wrap:wrap; gap:6px; min-height:27px; margin-top:9px; }
+.maildesk-chip-empty { color:#98a6b2; font-size:10px; }
+.maildesk-recipient-chip { display:flex; align-items:center; gap:5px; padding:5px 7px; border:1px solid #d6e0e9; border-radius:14px; background:#fff; color:#40576a; font-size:10px; }
+.maildesk-recipient-chip b { color:#5572ab; font-size:9px; }
+.maildesk-recipient-chip button { width:16px; height:16px; padding:0; border:0; border-radius:50%; background:#eef2f5; color:#607486; cursor:pointer; line-height:14px; }
+.maildesk-body-label textarea { min-height:170px; resize:vertical; line-height:1.5; }
+.maildesk-compose-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:15px; }
+.maildesk-attachment-placeholder { color:#96a4af; font-size:10px; }
+.maildesk-attachment-placeholder i { margin-right:4px; color:#728ba6; }
+.maildesk-compose-status { min-width:120px; color:#56816c; font-size:10px; }
+.maildesk-compose-status.is-error { color:#ba4b4b; }
+.maildesk-compose-status.is-ok { color:#56816c; }
+.is-hidden { display:none !important; }
+@media (max-width:1100px) { .maildesk-shell { grid-template-columns:170px minmax(300px,1fr); } .maildesk-reading-panel { grid-column:1 / -1; min-height:340px; border-top:1px solid #e5ebf0; border-right:0; } }
+@media (max-width:720px) { .maildesk-header { align-items:flex-start; flex-direction:column; } .maildesk-shell { display:block; } .maildesk-sidebar-panel { border-right:0; border-bottom:1px solid #e5ebf0; } .maildesk-folders { grid-template-columns:repeat(2, minmax(0,1fr)); } .maildesk-sidebar-note { display:none; } .maildesk-list-toolbar { align-items:flex-start; flex-direction:column; } .maildesk-search-form { width:100%; } .maildesk-form-grid, .maildesk-recipient-toolbar { grid-template-columns:1fr; } .maildesk-compose-footer { align-items:stretch; flex-direction:column; } .maildesk-compose-actions { justify-content:flex-end; flex-wrap:wrap; } }
+
+.maildesk-contacts-card { margin-bottom:16px; padding:18px; border:1px solid #dce5ec; border-radius:12px; background:#fff; box-shadow:0 8px 25px rgba(45,66,86,.06); }
+.maildesk-contacts-card-header { display:flex; align-items:flex-start; justify-content:space-between; gap:15px; margin-bottom:15px; }
+.maildesk-contacts-card-header h2 { margin:4px 0 4px; color:#294258; font-size:18px; }
+.maildesk-contacts-card-header p { margin:0; color:#7b8b99; font-size:11px; }
+.maildesk-contact-count { padding:5px 8px; border-radius:12px; background:#eef3fa; color:#5572ab; font-size:10px; font-weight:700; }
+.maildesk-contact-form { display:grid; grid-template-columns:1.2fr 1fr 1fr 1.2fr 1.5fr 1.1fr auto; align-items:end; gap:9px; padding:12px; border:1px solid #e2e9ef; border-radius:8px; background:#f8fafc; }
+.maildesk-contact-form label { display:grid; gap:5px; color:#65798b; font-size:10px; font-weight:700; }
+.maildesk-contact-form input, .maildesk-contact-form select { min-height:34px; padding:6px 8px; border:1px solid #d6e1e8; border-radius:5px; background:#fff; color:#3c5266; font:inherit; font-size:11px; font-weight:400; outline:0; }
+.maildesk-contact-form input:focus, .maildesk-contact-form select:focus { border-color:#718bd0; box-shadow:0 0 0 3px rgba(70,98,178,.1); }
+.maildesk-contact-form-actions { display:flex; align-items:center; gap:7px; min-height:34px; }
+.maildesk-contact-form-actions span { min-width:80px; color:#5a846f; font-size:10px; }
+.maildesk-contact-form-actions span.is-error { color:#b64b4b; }
+.maildesk-contact-table-wrap { margin-top:15px; overflow:auto; }
+.maildesk-contact-table { width:100%; border-collapse:collapse; font-size:11px; }
+.maildesk-contact-table th { padding:8px; border-bottom:1px solid #dce5ec; color:#7890a1; font-size:10px; text-align:left; white-space:nowrap; }
+.maildesk-contact-table td { padding:9px 8px; border-bottom:1px solid #edf1f4; color:#4a6275; }
+.maildesk-contact-table tr:hover { background:#f8fafc; }
+.maildesk-contact-verified { color:#39805d; font-weight:700; }
+.maildesk-contact-empty { padding:25px !important; color:#91a0ad !important; text-align:center; }
+@media (max-width:1100px) { .maildesk-contact-form { grid-template-columns:repeat(3, minmax(0,1fr)); } .maildesk-contact-form-actions { grid-column:1 / -1; justify-content:flex-end; } }
+@media (max-width:620px) { .maildesk-contact-form { grid-template-columns:1fr; } .maildesk-contact-form-actions { grid-column:auto; justify-content:space-between; } }
+
+.maildesk-attachment-area { min-width:0; }
+.maildesk-attachment-picker { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 9px; border:1px solid #d6e1e8; border-radius:6px; background:#fff; color:#526c82; cursor:pointer; font-size:10px; font-weight:700; }
+.maildesk-attachment-picker:hover { border-color:#718bd0; color:#24459c; }
+.maildesk-attachment-picker input { display:none; }
+.maildesk-attachment-list { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; color:#97a5b0; font-size:9px; }
+.maildesk-attachment-item { display:inline-flex; align-items:center; gap:5px; padding:4px 6px; border:1px solid #d9e3eb; border-radius:12px; background:#f8fafc; color:#536a7d; }
+.maildesk-attachment-item small { color:#8e9ca8; }
+.maildesk-attachment-item button { width:15px; height:15px; padding:0; border:0; border-radius:50%; background:#e8eef3; color:#607386; cursor:pointer; line-height:13px; }
+
+.maildesk-contact-header-actions { display:flex; align-items:center; gap:9px; }
+.maildesk-contact-summary { display:flex; align-items:flex-start; gap:8px; margin-bottom:14px; padding:10px 12px; border:1px solid #dce7f2; border-radius:7px; background:#f7faff; color:#718497; font-size:11px; line-height:1.45; }
+.maildesk-contact-summary i { margin-top:2px; color:#5572ab; }
+.maildesk-contact-modal { width:min(680px, 100%); max-height:calc(100vh - 40px); overflow:auto; border-radius:12px; background:#fff; box-shadow:0 18px 50px rgba(13,30,47,.25); }
+.maildesk-contact-modal-form { padding:18px 20px 20px; }
+.maildesk-contact-modal-grid { display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:12px; }
+.maildesk-contact-modal-grid label { display:grid; gap:5px; color:#63788a; font-size:11px; font-weight:700; }
+.maildesk-contact-modal-grid label:first-child { grid-column:1 / -1; }
+.maildesk-contact-modal-grid input, .maildesk-contact-modal-grid select { min-height:37px; padding:7px 9px; border:1px solid #d6e1e8; border-radius:6px; background:#fff; color:#3c5266; outline:0; font:inherit; font-size:12px; font-weight:400; }
+.maildesk-contact-modal-grid input:focus, .maildesk-contact-modal-grid select:focus { border-color:#718bd0; box-shadow:0 0 0 3px rgba(70,98,178,.1); }
+.maildesk-contact-modal-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid #e5ebf0; }
+.maildesk-contact-modal-footer > span { min-height:18px; color:#56816c; font-size:11px; }
+.maildesk-contact-modal-footer > span.is-error { color:#b64b4b; }
+.maildesk-contact-modal-footer > div { display:flex; gap:8px; }
+@media (max-width:720px) { .maildesk-header-actions { flex-wrap:wrap; } .maildesk-contact-header-actions { align-items:flex-end; flex-direction:column; } .maildesk-contact-modal-grid { grid-template-columns:1fr; } .maildesk-contact-modal-grid label:first-child { grid-column:auto; } }
+
+.maildesk-directory-search { display:flex; align-items:center; gap:8px; margin:14px 0; padding:0 10px; min-height:36px; border:1px solid #dce5ec; border-radius:7px; background:#fbfcfd; color:#8a9aa8; }
+.maildesk-directory-search input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:#40566a; font:inherit; font-size:11px; }
+.maildesk-firm-directory-table th:last-child, .maildesk-firm-directory-table td:last-child { width:34px; text-align:center; }
+.maildesk-firm-row { cursor:pointer; }
+.maildesk-firm-row:hover { background:#f1f6fc !important; }
+.maildesk-firm-directory-table td:first-child a { color:#2e568c; text-decoration:none; }
+.maildesk-firm-directory-table td:first-child a:hover { text-decoration:underline; }
+.maildesk-directory-count { display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:22px; padding:0 6px; border-radius:11px; background:#edf3fa; color:#5572ab; font-size:10px; font-weight:700; }
+.maildesk-directory-status { display:inline-flex; align-items:center; padding:4px 7px; border-radius:11px; background:#eef5ef; color:#39805d; font-size:10px; font-weight:700; }
+.maildesk-directory-status.is-passive { background:#f8eeee; color:#a65858; }
+.maildesk-row-action { display:inline-flex; align-items:center; justify-content:center; width:25px; height:25px; border-radius:5px; color:#5572ab; text-decoration:none; }
+.maildesk-row-action:hover { background:#e7eef8; color:#24459c; }
+.maildesk-firm-detail-card { margin-bottom:16px; padding:20px; border:1px solid #dce5ec; border-radius:12px; background:#fff; box-shadow:0 8px 25px rgba(45,66,86,.06); }
+.maildesk-firm-detail-header { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; }
+.maildesk-back-link { display:inline-flex; align-items:center; gap:6px; margin-bottom:9px; color:#5572ab; font-size:11px; text-decoration:none; }
+.maildesk-back-link:hover { color:#24459c; text-decoration:underline; }
+.maildesk-firm-detail-header h2 { margin:4px 0 4px; color:#294258; font-size:21px; }
+.maildesk-firm-detail-header p { margin:0; color:#7c8d9b; font-size:11px; }
+.maildesk-firm-detail-actions { display:flex; align-items:center; gap:9px; }
+.maildesk-firm-summary-grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:9px; margin-top:18px; }
+.maildesk-firm-summary-grid > div { min-width:0; padding:10px; border:1px solid #e4ebf1; border-radius:7px; background:#f8fafc; }
+.maildesk-firm-summary-grid span, .maildesk-firm-summary-grid strong { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.maildesk-firm-summary-grid span { color:#8293a0; font-size:10px; }
+.maildesk-firm-summary-grid strong { margin-top:5px; color:#425a6e; font-size:11px; }
+.maildesk-firm-panels { display:grid; grid-template-columns:1fr 1.4fr; gap:14px; margin-top:14px; }
+.maildesk-firm-subpanel { min-width:0; border:1px solid #e2e9ef; border-radius:8px; background:#fff; overflow:hidden; }
+.maildesk-firm-subpanel > header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 13px; border-bottom:1px solid #e8eef3; background:#fbfcfd; }
+.maildesk-firm-subpanel > header h3 { margin:3px 0 0; color:#3d5569; font-size:13px; }
+.maildesk-firm-subpanel > header > span { color:#8a9aa8; font-size:10px; }
+.maildesk-general-contact-list > div { display:grid; grid-template-columns:105px minmax(0,1fr); gap:8px; padding:10px 12px; border-bottom:1px solid #edf1f4; }
+.maildesk-general-contact-list > div:last-child { border-bottom:0; }
+.maildesk-general-contact-list strong, .maildesk-general-contact-list small { grid-column:2; color:#425a6e; font-size:11px; }
+.maildesk-general-contact-list small { color:#56816c; font-size:9px; }
+.maildesk-contact-type { align-self:start; display:inline-flex; width:max-content; max-width:100%; padding:3px 6px; border-radius:9px; background:#edf3fa; color:#5572ab; font-size:9px; font-weight:700; }
+.maildesk-firm-contact-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 28px; align-items:center; gap:10px; padding:10px 12px; border-bottom:1px solid #edf1f4; }
+.maildesk-firm-contact-row:last-child { border-bottom:0; }
+.maildesk-firm-contact-row > div { min-width:0; }
+.maildesk-firm-contact-row strong, .maildesk-firm-contact-row small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.maildesk-firm-contact-row strong { color:#425a6e; font-size:11px; }
+.maildesk-firm-contact-row small { margin-top:4px; color:#8a9aa8; font-size:9px; }
+.maildesk-detail-empty { margin:0; padding:18px 12px; color:#91a0ad; font-size:10px; }
+@media (max-width:850px) { .maildesk-firm-summary-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } .maildesk-firm-panels { grid-template-columns:1fr; } }
+@media (max-width:600px) { .maildesk-firm-detail-header { align-items:flex-start; flex-direction:column; } .maildesk-firm-detail-actions { width:100%; justify-content:space-between; } .maildesk-firm-summary-grid { grid-template-columns:1fr; } .maildesk-firm-contact-row { grid-template-columns:1fr 28px; } .maildesk-firm-contact-row > div:nth-child(2) { grid-column:1; } }
