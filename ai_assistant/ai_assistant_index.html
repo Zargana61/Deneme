@@ -1,0 +1,825 @@
+{% extends "base.html" %}
+
+{% block title %}🤖 AI Asistan - Parazit ERP{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/parazit_ai.css') }}">
+
+<style>
+    .tree-user {
+        font-weight: 600;
+        padding: 6px 12px;
+        background: var(--bg-secondary);
+        border-radius: 4px;
+        margin-top: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text-primary);
+        border-left: 3px solid var(--accent-color, #3b82f6);
+    }
+    .tree-user .badge-count {
+        background: var(--bg-primary);
+        padding: 0 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        color: var(--text-secondary);
+    }
+    .tree-session {
+        padding-left: 20px;
+        margin: 2px 0;
+    }
+    .tree-session .session-item {
+        padding: 4px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        transition: background 0.2s;
+        border-left: 2px solid transparent;
+    }
+    .tree-session .session-item:hover {
+        background: var(--bg-hover, rgba(0,0,0,0.05));
+    }
+    .tree-session .session-item.active {
+        background: var(--bg-active, rgba(59,130,246,0.1));
+        border-left-color: var(--accent-color, #3b82f6);
+    }
+    .tree-session .session-item .meta {
+        font-size: 10px;
+        color: var(--text-secondary);
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+    .tree-session .session-item .delete-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 12px;
+        padding: 0 4px;
+    }
+    .tree-session .session-item .delete-btn:hover {
+        color: #ef4444;
+    }
+    .sidebar-body {
+        overflow-y: auto;
+        max-height: calc(100vh - 120px);
+        padding: 8px 4px;
+    }
+</style>
+
+<div class="erp-ai-wrapper" id="aiWrapper">
+    <div class="erp-sidebar" id="chatSidebar">
+        <div class="sidebar-header">
+            <h6 style="margin:0;font-weight:600;color:var(--text-primary);font-size:13px;">📋 Sohbet Geçmişi</h6>
+            <button class="btn-new" onclick="newChat()">+ Yeni</button>
+        </div>
+        <div class="sidebar-body" id="sessionList">
+            <div class="empty-state"><p>Henüz sohbet yok</p><p>Yeni bir sohbet başlatın</p></div>
+        </div>
+    </div>
+
+    <div class="erp-chat-container">
+        <div class="erp-ai-header">
+            <div class="erp-ai-header-left">
+                <div class="erp-ai-logo">P</div>
+                <div class="erp-ai-title">
+                    <h2>Parazit ERP · AI Asistan</h2>
+                    <div class="sub">
+                        <span>Yapay Zeka Destekli ERP Danışmanı</span>
+                        <span class="badge">v2.0</span>
+                        <span id="sessionTitle">
+                            {% if session.get('ai_current_session') %}
+                                Oturum #{{ session.get('ai_current_session') }}
+                            {% else %}
+                                Yeni Sohbet
+                            {% endif %}
+                        </span>
+                        <span id="messageCount" style="display:none;">0</span>
+                        <span id="currentSessionId" style="display:none;">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="erp-ai-header-right">
+                <div class="theme-toggle" id="themeToggle">
+                    <button class="theme-btn active" data-theme="light" onclick="setTheme('light')" title="Açık Tema">☀️</button>
+                    <button class="theme-btn" data-theme="dark" onclick="setTheme('dark')" title="Koyu Tema">🌙</button>
+                </div>
+                <div class="model-selector-header">
+                    <label for="aiModelSelect" style="font-size:11px;font-weight:500;margin-right:2px;color:var(--text-secondary);">🧠</label>
+                    <select id="aiModelSelect" onchange="window.changeAIModel()">
+                        <option value="">Yükleniyor...</option>
+                    </select>
+                </div>
+                <div class="erp-status-badge" id="connectionBadge">
+                    <span class="dot"></span>
+                    <span id="connectionText">Çevrimiçi</span>
+                </div>
+                {% if is_admin %}
+                <a href="{{ url_for('admin.admin_dashboard') }}" class="icon-btn" title="Admin Paneli">⚙️</a>
+                {% endif %}
+                <button class="icon-btn" onclick="location.reload()" title="Yenile">🔄</button>
+            </div>
+        </div>
+
+        <div class="erp-chat-area" id="chatArea">
+            <div class="erp-message assistant">
+                <div class="avatar">P</div>
+                <div class="bubble">
+                    <strong>Parazit ERP Asistanı'na hoş geldiniz.</strong><br><br>
+                    Ben, Parazit ERP sisteminiz hakkında tüm sorularınızı yanıtlamak için geliştirilmiş bir yapay zeka asistanıyım.<br><br>
+                    📌 <strong>Size nasıl yardımcı olabilirim?</strong>
+                    <div class="message-footer">
+                        <span class="date">📅 {{ now.strftime('%d.%m.%Y') if now else 'Bugün' }}</span>
+                        <span class="separator">|</span>
+                        <span class="time">🕐 {{ now.strftime('%H:%M') if now else 'Şimdi' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="erp-quick-actions">
+            <span class="label">⚡ Hızlı</span>
+            <button class="erp-quick-btn" onclick="askQuick('Stok yönetimi nasıl çalışır?')">📦 Stok</button>
+            <button class="erp-quick-btn" onclick="askQuick('Fatura süreci nasıl işler?')">📄 Fatura</button>
+            <button class="erp-quick-btn" onclick="askQuick('Cari hesap takibi nasıl yapılır?')">👤 Cari</button>
+            <button class="erp-quick-btn" onclick="askQuick('Raporlama modülleri nelerdir?')">📊 Rapor</button>
+            <button class="erp-quick-btn" onclick="askQuick('Muhasebe entegrasyonu nasıl?')">💰 Muhasebe</button>
+            <button class="erp-quick-btn" onclick="askQuick('Üretim planlaması nasıl yapılır?')">🏭 Üretim</button>
+        </div>
+
+        <div class="erp-file-upload-area" style="display: flex; align-items: center; gap: 10px; padding: 10px 20px; border-top: 1px solid var(--border-color); background: var(--bg-secondary); flex-wrap: wrap;">
+            <input type="file" id="fileInput" accept=".txt,.pdf,.docx,.xlsx,.csv,.json,.py,.js,.html,.css,.md" style="flex:1; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); font-size: 13px; min-width: 150px;">
+            <button class="erp-send-btn" id="uploadBtn" onclick="uploadFile()" style="padding: 8px 20px; white-space: nowrap;">
+                <span>📤</span> Analiz Et
+            </button>
+            <div id="uploadStatus" style="font-size: 12px; color: var(--text-secondary); min-width: 120px;"></div>
+        </div>
+
+        <div class="erp-input-area">
+            <textarea id="questionInput"
+                      placeholder="ERP ile ilgili sorunuzu yazın... (Enter ile gönder, Shift+Enter ile satır atla)"
+                      onkeydown="handleQuestionKeydown(event)"
+                      autofocus></textarea>
+            <button class="erp-send-btn" id="sendBtn" onclick="sendQuestion()">
+                <span>→</span> Gönder
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const csrfToken = {{ csrf_token()|tojson }};
+    let messageCount = 0;
+    let isProcessing = false;
+    let currentSessionId = null;
+
+    // ============================================
+    // TEMA
+    // ============================================
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('ai_theme', theme);
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.theme === theme);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const savedTheme = localStorage.getItem('ai_theme') || 'light';
+        setTheme(savedTheme);
+        testOllamaConnection();
+        loadSessions();
+        loadChatHistory();
+        window.loadAIModels();
+        updateMessageCount();
+        document.getElementById('questionInput').focus();
+    });
+
+    // ============================================
+    // YARDIMCI FONKSİYONLAR
+    // ============================================
+    function handleQuestionKeydown(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            sendQuestion();
+        }
+    }
+
+    function getUserInitial() {
+        const name = {{ session.get("kullanici_adi", "K")|tojson }};
+        return name.charAt(0).toUpperCase();
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function updateMessageCount() {
+        const count = document.querySelectorAll('.erp-message').length;
+        const el = document.getElementById('messageCount');
+        if (el) {
+            el.textContent = count;
+        }
+    }
+
+    async function testOllamaConnection() {
+        const badgeEl = document.getElementById('connectionBadge');
+        const textEl = document.getElementById('connectionText');
+        try {
+            const response = await fetch('/ai/test', { credentials: 'include' });
+            const data = await response.json();
+            if (data.status === 'connected') {
+                badgeEl.className = 'erp-status-badge';
+                textEl.textContent = 'Çevrimiçi';
+            } else {
+                badgeEl.className = 'erp-status-badge offline';
+                textEl.textContent = 'Bağlantı Sorunu';
+            }
+        } catch (error) {
+            badgeEl.className = 'erp-status-badge offline';
+            textEl.textContent = 'Kapalı';
+        }
+    }
+
+    async function loadChatHistory() {
+        try {
+            const response = await fetch('/ai/history', { credentials: 'include' });
+            if (response.ok) {
+                const data = await response.json();
+                const history = data.history || [];
+                if (history.length > 0) {
+                    const chatArea = document.getElementById('chatArea');
+                    chatArea.innerHTML = '';
+                    messageCount = 0;
+                    history.forEach((msg, index) => {
+                        const isUser = msg.role === 'user';
+                        const div = document.createElement('div');
+                        div.className = `erp-message ${isUser ? 'user' : 'assistant'}`;
+                        const now = new Date(msg.created_date || Date.now());
+                        const dateStr = now.toLocaleDateString('tr-TR');
+                        const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                        if (isUser) {
+                            div.innerHTML = `
+                                <div class="bubble">
+                                    ${escapeHtml(msg.content)}
+                                    <div class="message-footer">
+                                        <span class="date">📅 ${dateStr}</span>
+                                        <span class="separator">|</span>
+                                        <span class="time">🕐 ${timeStr}</span>
+                                        <span class="separator">|</span>
+                                        <span class="msg-id">#${index + 1}</span>
+                                    </div>
+                                </div>
+                                <div class="avatar">${getUserInitial()}</div>
+                            `;
+                        } else {
+                            div.innerHTML = `
+                                <div class="avatar">P</div>
+                                <div class="bubble">
+                                    ${escapeHtml(msg.content)}
+                                    <div class="message-footer">
+                                        <span class="date">📅 ${dateStr}</span>
+                                        <span class="separator">|</span>
+                                        <span class="time">🕐 ${timeStr}</span>
+                                        <span class="separator">|</span>
+                                        <span class="msg-id">#${index + 1}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                        chatArea.appendChild(div);
+                        messageCount++;
+                    });
+                    updateMessageCount();
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                }
+            }
+        } catch (error) {
+            console.log('Geçmiş yüklenirken hata:', error);
+        }
+    }
+
+    // ============================================
+    // SOHBET LİSTESİ (TREE MENU)
+    // ============================================
+    async function loadSessions() {
+        try {
+            const response = await fetch('/ai/sessions', { credentials: 'include' });
+            const data = await response.json();
+
+            const list = document.getElementById('sessionList');
+
+            if (data.users && Array.isArray(data.users)) {
+                let html = '';
+                for (const user of data.users) {
+                    const username = escapeHtml(user.username);
+                    const sessions = user.sessions || [];
+                    if (sessions.length === 0) continue;
+
+                    html += `<div class="tree-user">
+                                <span>👤 ${username}</span>
+                                <span class="badge-count">${sessions.length}</span>
+                            </div>`;
+                    html += `<div class="tree-session">`;
+                    for (const s of sessions) {
+                        const isActive = s.Session_ID == currentSessionId;
+                        const date = new Date(s.Last_Activity || s.Created_Date);
+                        const dateStr = date.toLocaleDateString('tr-TR');
+                        const timeStr = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                        html += `
+                            <div class="session-item ${isActive ? 'active' : ''}"
+                                 onclick="loadSession(${s.Session_ID})"
+                                 data-session="${s.Session_ID}">
+                                <span class="title">${escapeHtml(s.Session_Title || 'Yeni Sohbet')}</span>
+                                <div class="meta">
+                                    <span>📅 ${dateStr} ${timeStr}</span>
+                                    <span class="badge-count">${s.Message_Count || 0}</span>
+                                    <button class="delete-btn" onclick="event.stopPropagation();deleteSession(${s.Session_ID})">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    html += `</div>`;
+                }
+                list.innerHTML = html || `<div class="empty-state"><p>Henüz hiç sohbet yok.</p></div>`;
+            } else {
+                const sessions = data.sessions || [];
+                if (sessions.length > 0) {
+                    list.innerHTML = sessions.map(s => {
+                        const date = new Date(s.Last_Activity || s.Created_Date);
+                        const dateStr = date.toLocaleDateString('tr-TR');
+                        const timeStr = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                        const isActive = s.Session_ID == currentSessionId;
+                        return `
+                            <div class="session-item ${isActive ? 'active' : ''}"
+                                 onclick="loadSession(${s.Session_ID})"
+                                 data-session="${s.Session_ID}">
+                                <div class="title">${escapeHtml(s.Session_Title || 'Yeni Sohbet')}</div>
+                                <div class="meta">
+                                    <span class="date">📅 ${dateStr} ${timeStr}</span>
+                                    <span class="badge-count">${s.Message_Count || 0}</span>
+                                </div>
+                                <button class="delete-btn" onclick="event.stopPropagation();deleteSession(${s.Session_ID})">✕</button>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    list.innerHTML = `<div class="empty-state"><p>Henüz sohbet yok</p><p>Yeni bir sohbet başlatın</p></div>`;
+                }
+            }
+
+            document.querySelectorAll('.session-item').forEach(el => {
+                el.classList.toggle('active', parseInt(el.dataset.session) === currentSessionId);
+            });
+
+        } catch (error) {
+            console.error('Sessions error:', error);
+            document.getElementById('sessionList').innerHTML = `<div class="empty-state"><p>⚠️ Sohbetler yüklenemedi.</p></div>`;
+        }
+    }
+
+    // ============================================
+    // OTURUM İŞLEMLERİ
+    // ============================================
+    async function loadSession(sessionId) {
+        try {
+            const response = await fetch(`/ai/session/${sessionId}`, { credentials: 'include' });
+            const data = await response.json();
+            if (data.messages) {
+                const chatArea = document.getElementById('chatArea');
+                chatArea.innerHTML = '';
+                messageCount = 0;
+                currentSessionId = sessionId;
+                const sessionItem = document.querySelector(`.session-item[data-session="${sessionId}"]`);
+                if (sessionItem) {
+                    const title = sessionItem.querySelector('.title')?.textContent || 'Sohbet';
+                    document.getElementById('sessionTitle').textContent = title;
+                }
+                document.getElementById('currentSessionId').textContent = sessionId;
+                data.messages.forEach((msg, index) => {
+                    const isUser = msg.Role === 'user';
+                    const div = document.createElement('div');
+                    div.className = `erp-message ${isUser ? 'user' : 'assistant'}`;
+                    const date = new Date(msg.Created_Date);
+                    const dateStr = date.toLocaleDateString('tr-TR');
+                    const timeStr = date.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                    if (isUser) {
+                        div.innerHTML = `
+                            <div class="bubble">
+                                ${escapeHtml(msg.Content)}
+                                <div class="message-footer">
+                                    <span class="date">📅 ${dateStr}</span>
+                                    <span class="separator">|</span>
+                                    <span class="time">🕐 ${timeStr}</span>
+                                    <span class="separator">|</span>
+                                    <span class="msg-id">#${index + 1}</span>
+                                </div>
+                            </div>
+                            <div class="avatar">${getUserInitial()}</div>
+                        `;
+                    } else {
+                        div.innerHTML = `
+                            <div class="avatar">P</div>
+                            <div class="bubble">
+                                ${escapeHtml(msg.Content)}
+                                <div class="message-footer">
+                                    <span class="date">📅 ${dateStr}</span>
+                                    <span class="separator">|</span>
+                                    <span class="time">🕐 ${timeStr}</span>
+                                    <span class="separator">|</span>
+                                    <span class="msg-id">#${index + 1}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    chatArea.appendChild(div);
+                    messageCount++;
+                });
+                updateMessageCount();
+                chatArea.scrollTop = chatArea.scrollHeight;
+                document.querySelectorAll('.session-item').forEach(el => {
+                    el.classList.toggle('active', parseInt(el.dataset.session) === sessionId);
+                });
+            }
+        } catch (error) {
+            console.error('Load session error:', error);
+        }
+    }
+
+    async function newChat() {
+        try {
+            const response = await fetch('/ai/session/new', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                credentials: 'include'
+            });
+            const data = await response.json();
+            if (data.session_id) {
+                currentSessionId = data.session_id;
+                document.getElementById('sessionTitle').textContent = 'Yeni Sohbet';
+                document.getElementById('currentSessionId').textContent = data.session_id;
+                const chatArea = document.getElementById('chatArea');
+                chatArea.innerHTML = `
+                    <div class="erp-message assistant">
+                        <div class="avatar">P</div>
+                        <div class="bubble">
+                            <strong>💬 Yeni sohbet başladı.</strong>
+                            <br>Sorularını bekliyorum.
+                            <div class="message-footer">
+                                <span class="date">📅 ${new Date().toLocaleDateString('tr-TR')}</span>
+                                <span class="separator">|</span>
+                                <span class="time">🕐 ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                messageCount = 0;
+                updateMessageCount();
+                loadSessions();
+            }
+        } catch (error) {
+            console.error('New chat error:', error);
+        }
+    }
+
+    async function deleteSession(sessionId) {
+        if (!confirm('Bu sohbeti silmek istediğinize emin misiniz?')) return;
+        try {
+            const response = await fetch(`/ai/session/${sessionId}`, {
+                method: 'DELETE',
+                headers: { 'X-CSRF-Token': csrfToken },
+                credentials: 'include'
+            });
+            if (response.ok) {
+                if (currentSessionId === sessionId) newChat();
+                loadSessions();
+            }
+        } catch (error) {
+            console.error('Delete session error:', error);
+        }
+    }
+
+    // ============================================
+    // SORU GÖNDER
+    // ============================================
+    async function sendQuestion() {
+        if (isProcessing) return;
+        const textarea = document.getElementById('questionInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatArea = document.getElementById('chatArea');
+        const question = textarea.value.trim();
+        if (!question) {
+            textarea.style.borderColor = '#ef4444';
+            setTimeout(() => textarea.style.borderColor = '', 1200);
+            return;
+        }
+        isProcessing = true;
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('tr-TR');
+        const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+        const userMsg = document.createElement('div');
+        userMsg.className = 'erp-message user';
+        userMsg.innerHTML = `
+            <div class="bubble">
+                ${escapeHtml(question)}
+                <div class="message-footer">
+                    <span class="date">📅 ${dateStr}</span>
+                    <span class="separator">|</span>
+                    <span class="time">🕐 ${timeStr}</span>
+                </div>
+            </div>
+            <div class="avatar">${getUserInitial()}</div>
+        `;
+        chatArea.appendChild(userMsg);
+        textarea.value = '';
+        textarea.style.height = 'auto';
+        sendBtn.disabled = true;
+        textarea.disabled = true;
+        messageCount++;
+        updateMessageCount();
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        const typingId = 'typing-' + Date.now();
+        const typingDiv = document.createElement('div');
+        typingDiv.id = typingId;
+        typingDiv.className = 'erp-message assistant';
+        typingDiv.innerHTML = `
+            <div class="avatar">P</div>
+            <div class="bubble">
+                <div class="erp-typing"><span></span><span></span><span></span></div>
+            </div>
+        `;
+        chatArea.appendChild(typingDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        const modelSelect = document.getElementById('aiModelSelect');
+        const selectedModel = modelSelect ? modelSelect.value : 'tinyllama';
+
+        try {
+            const response = await fetch('/ai/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                credentials: 'include',
+                body: JSON.stringify({ question, model: selectedModel })
+            });
+            const data = await response.json();
+            document.getElementById(typingId)?.remove();
+            const now2 = new Date();
+            const dateStr2 = now2.toLocaleDateString('tr-TR');
+            const timeStr2 = now2.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            const assistantMsg = document.createElement('div');
+            assistantMsg.className = 'erp-message assistant';
+            const isError = data.error ? true : false;
+            const content = isError ? '❌ ' + data.error : (data.response || 'Yanıt alınamadı.');
+            assistantMsg.innerHTML = `
+                <div class="avatar">P</div>
+                <div class="bubble" style="${isError ? 'border-color: #fecaca; background: #fef2f2;' : ''}">
+                    ${escapeHtml(content)}
+                    <div class="message-footer">
+                        <span class="date">📅 ${dateStr2}</span>
+                        <span class="separator">|</span>
+                        <span class="time">🕐 ${timeStr2}</span>
+                        ${!isError ? `<span class="separator">|</span><span class="msg-id">📌 ${data.history_count || 0} mesaj</span>` : ''}
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(assistantMsg);
+            loadSessions();
+        } catch (error) {
+            document.getElementById(typingId)?.remove();
+            const errMsg = document.createElement('div');
+            errMsg.className = 'erp-message assistant';
+            errMsg.innerHTML = `
+                <div class="avatar">P</div>
+                <div class="bubble" style="border-color: #fecaca; background: #fef2f2;">
+                    ❌ Bağlantı hatası. Lütfen tekrar deneyin.
+                    <div class="message-footer">
+                        <span class="date">📅 ${new Date().toLocaleDateString('tr-TR')}</span>
+                        <span class="separator">|</span>
+                        <span class="time">🕐 ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(errMsg);
+        } finally {
+            isProcessing = false;
+            sendBtn.disabled = false;
+            textarea.disabled = false;
+            textarea.focus();
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    }
+
+    function askQuick(question) {
+        document.getElementById('questionInput').value = question;
+        sendQuestion();
+    }
+
+    // ============================================
+    // MODEL YÖNETİMİ
+    // ============================================
+    window.loadAIModels = async function() {
+        try {
+            const response = await fetch('/ai/api/models', { credentials: 'include' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            const select = document.getElementById('aiModelSelect');
+            if (!select) return;
+            select.innerHTML = '';
+            if (data.models && data.models.length > 0) {
+                data.models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.name;
+                    option.textContent = model.name;
+                    select.appendChild(option);
+                });
+                const defaultModel = localStorage.getItem('devai_model') || 'tinyllama';
+                if (select.querySelector(`option[value="${defaultModel}"]`)) {
+                    select.value = defaultModel;
+                } else {
+                    select.value = data.models[0].name;
+                }
+            } else {
+                select.innerHTML = '<option value="">⚠️ Model yok</option>';
+            }
+        } catch (error) {
+            console.error('Model yükleme hatası:', error);
+            const select = document.getElementById('aiModelSelect');
+            if (select) select.innerHTML = '<option value="">❌ Hata</option>';
+        }
+    };
+
+    window.changeAIModel = async function() {
+        const select = document.getElementById('aiModelSelect');
+        const modelName = select.value;
+        if (!modelName) return;
+        try {
+            const response = await fetch('/ai/api/model/select', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+                credentials: 'include',
+                body: JSON.stringify({ model: modelName })
+            });
+            const data = await response.json();
+            if (data.success) {
+                localStorage.setItem('devai_model', modelName);
+                const statusEl = document.getElementById('connectionText');
+                const oldText = statusEl.textContent;
+                statusEl.textContent = '✅ ' + modelName;
+                statusEl.style.color = '#22c55e';
+                setTimeout(() => {
+                    statusEl.textContent = oldText;
+                    statusEl.style.color = '';
+                }, 3000);
+            } else {
+                alert('Model değiştirilemedi: ' + (data.error || 'Bilinmeyen hata'));
+            }
+        } catch (error) {
+            console.error('[AI] Model değiştirme hatası:', error);
+            alert('Model değiştirilirken hata oluştu.');
+        }
+    };
+
+    // ============================================
+    // DOSYA YÜKLEME
+    // ============================================
+    let isUploading = false;
+
+    async function uploadFile() {
+        if (isUploading) return;
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const statusDiv = document.getElementById('uploadStatus');
+        const file = fileInput.files[0];
+        if (!file) {
+            statusDiv.textContent = '⚠️ Lütfen bir dosya seçin.';
+            statusDiv.style.color = '#f59e0b';
+            setTimeout(() => { statusDiv.textContent = ''; }, 3000);
+            return;
+        }
+        const modelSelect = document.getElementById('aiModelSelect');
+        const selectedModel = modelSelect ? modelSelect.value : 'tinyllama';
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('model', selectedModel);
+
+        isUploading = true;
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<span>⏳</span> Yükleniyor...';
+        statusDiv.textContent = `📤 ${file.name} yükleniyor... (Bu işlem 1-3 dakika sürebilir)`;
+        statusDiv.style.color = '#3b82f6';
+
+        const chatArea = document.getElementById('chatArea');
+        const loadingMsgId = 'upload-loading-' + Date.now();
+        const loadingDiv = document.createElement('div');
+        loadingDiv.id = loadingMsgId;
+        loadingDiv.className = 'erp-message assistant';
+        loadingDiv.innerHTML = `
+            <div class="avatar">P</div>
+            <div class="bubble" style="background: var(--bg-secondary); border-color: var(--border-color);">
+                <strong>📄 Dosya Analizi Başlıyor...</strong>
+                <br>Dosya: <strong>${escapeHtml(file.name)}</strong>
+                <br>Boyut: ${(file.size / 1024).toFixed(1)} KB
+                <br>Model: ${escapeHtml(selectedModel)}
+                <br><br><div class="erp-typing"><span></span><span></span><span></span></div>
+            </div>
+        `;
+        chatArea.appendChild(loadingDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 700000);
+            const response = await fetch('/ai/upload', {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: formData,
+                signal: controller.signal,
+                credentials: 'include'
+            });
+            clearTimeout(timeoutId);
+            document.getElementById(loadingMsgId)?.remove();
+            if (!response.ok) {
+                const errText = await response.text();
+                let errMsg = `Sunucu hatası (${response.status})`;
+                try { const j = JSON.parse(errText); errMsg = j.error || errMsg; } catch(e) {}
+                throw new Error(errMsg);
+            }
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+
+            const assistantMsg = document.createElement('div');
+            assistantMsg.className = 'erp-message assistant';
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('tr-TR');
+            const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            const formattedAnalysis = escapeHtml(data.analysis).replace(/\n/g, '<br>');
+            assistantMsg.innerHTML = `
+                <div class="avatar">P</div>
+                <div class="bubble">
+                    <strong>📄 Analiz Tamamlandı: ${escapeHtml(data.file_info.original_name)}</strong>
+                    <br><br>
+                    ${formattedAnalysis}
+                    <div class="message-footer">
+                        <span class="date">📅 ${dateStr}</span>
+                        <span class="separator">|</span>
+                        <span class="time">🕐 ${timeStr}</span>
+                        <span class="separator">|</span>
+                        <span class="msg-id">📌 Dosya boyutu: ${(data.file_info.size / 1024).toFixed(1)} KB</span>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(assistantMsg);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            statusDiv.textContent = `✅ ${file.name} analiz edildi!`;
+            statusDiv.style.color = '#22c55e';
+            fileInput.value = '';
+        } catch (error) {
+            document.getElementById(loadingMsgId)?.remove();
+            let errorMessage = error.message || 'Bilinmeyen hata';
+            if (error.name === 'AbortError') {
+                errorMessage = '⏰ Dosya analizi 10 dakikayı aştı.';
+            }
+            const errMsg = document.createElement('div');
+            errMsg.className = 'erp-message assistant';
+            errMsg.innerHTML = `
+                <div class="avatar">P</div>
+                <div class="bubble" style="border-color: #fecaca; background: #fef2f2;">
+                    ❌ <strong>Dosya Analiz Hatası</strong>
+                    <br>${escapeHtml(errorMessage)}
+                    <div class="message-footer">
+                        <span class="date">📅 ${new Date().toLocaleDateString('tr-TR')}</span>
+                        <span class="separator">|</span>
+                        <span class="time">🕐 ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(errMsg);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            statusDiv.textContent = `❌ Hata: ${errorMessage.substring(0, 50)}...`;
+            statusDiv.style.color = '#ef4444';
+            console.error('[Upload Error]', error);
+        } finally {
+            isUploading = false;
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<span>📤</span> Analiz Et';
+            setTimeout(() => {
+                if (statusDiv.textContent.includes('✅') || statusDiv.textContent.includes('❌')) {
+                    statusDiv.textContent = '';
+                }
+            }, 8000);
+        }
+    }
+</script>
+
+{% endblock %}
