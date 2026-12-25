@@ -156,3 +156,42 @@
     .kur-toolbar__form input[type="date"] { width: 100%; }
     .kur-toolbar__form .btn { flex: 0 0 auto; }
 }
+
+/* ---------- Modal temel katman (erp-modules yuklenmeyen sayfalar icin) ---------- */
+.rate-board-modal { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 27, 42, .48); }
+.rate-board-modal.is-open { display: flex; }
+#rateBoardModal .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+#rateBoardModal .btn-primary { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+#rateBoardModal .btn-primary:hover { background: #1d4ed8; }
+#rateBoardModal .btn-secondary { background: #64748b; border-color: #526176; color: #fff; }
+#rateBoardModal .btn-secondary:hover { background: #526176; }
+#rateBoardModal .btn-light { background: #f8fafc; border-color: #d8e0e8; color: #526176; }
+#rateBoardModal .btn-light:hover { background: #eef3f8; }
+
+/* ---------- Dashboard: Gunluk Doviz karti (sag alt kose) ---------- */
+.dash-page { display: flex; flex-direction: column; gap: 16px; min-height: 100%; box-sizing: border-box; }
+.dash-rate-wrap { margin-top: auto; display: flex; justify-content: flex-end; }
+.dash-rate-card { width: 330px; max-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 13px; border: 1px solid #e4ecf3; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(16, 42, 67, .06); }
+.dash-rate-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.dash-rate-kicker { display: block; color: #7b8a9c; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.dash-rate-select-row { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; }
+.dash-rate-card .dash-rate-select { height: 26px; min-height: 26px; padding: 0 4px; border: 1px solid #d8e3ec; border-radius: 7px; background: #fbfdff; color: #1e293b; font-size: 12px; font-weight: 700; }
+#dashRateTitle { color: #0f2233; font-size: 13.5px; font-weight: 800; letter-spacing: .01em; }
+.dash-rate-tabs { display: inline-flex; padding: 2px; border: 1px solid #e2e9f0; border-radius: 8px; background: #f7fafc; }
+.dash-rate-tab { padding: 3px 9px; border: 0; border-radius: 6px; background: transparent; color: #64748b; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.dash-rate-tab:hover { color: #1d4ed8; }
+.dash-rate-tab.is-active { background: #2563eb; color: #fff; }
+.dash-rate-value { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dash-rate-value strong { color: #0f2233; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.dash-rate-value small { color: #7b8a9c; font-size: 10.5px; font-weight: 600; text-align: right; }
+.dash-rate-chart { height: 92px; border: 1px solid #eef3f8; border-radius: 10px; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%); overflow: hidden; }
+.dash-rate-chart svg { display: block; width: 100%; height: 100%; }
+.dash-rate-empty { display: grid; place-items: center; height: 100%; padding: 6px 10px; color: #94a3b8; font-size: 11px; line-height: 1.4; text-align: center; }
+.dash-rate-actions { display: flex; }
+.dash-rate-card .dash-rate-cta { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 34px; padding: 6px 14px; border: 1px solid #1d4ed8; border-radius: 10px; background: #2563eb; color: #fff; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease; }
+.dash-rate-card .dash-rate-cta:hover { background: #1d4ed8; }
+
+@media (max-width: 760px) {
+    .dash-rate-wrap { margin-top: 0; }
+    .dash-rate-card { width: 100%; }
+}

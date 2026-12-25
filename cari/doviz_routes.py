@@ -6,6 +6,7 @@ from . import cari_bp
 from .doviz_services import (
     get_rate,
     get_rate_board,
+    get_rate_series,
     get_tcmb_rates,
     save_manual_rates,
     serialise_rate,
@@ -75,6 +76,19 @@ def _rate_text(value):
     except (InvalidOperation, ValueError, TypeError):
         return str(value)
     return format(amount.normalize(), "f").replace(".", ",")
+
+
+@cari_bp.route("/doviz/api/seri", methods=["GET"])
+@requires_permission('CARI', 'GORUNTULE', CARI_READ_ROLES)
+def doviz_kur_seri():
+    """Dashboard grafigi icin kur serisi (aylik gunluk / yillik 12 ay)."""
+    result = get_rate_series(
+        request.args.get("dovizKodu") or request.args.get("currency") or "USD",
+        request.args.get("kapsam") or request.args.get("period") or "aylik",
+        request.args.get("tarih") or request.args.get("date"),
+    )
+    status = 200 if result.get("success") else 400
+    return jsonify(result), status
 
 
 @cari_bp.route("/doviz-kurlari", methods=["GET"])

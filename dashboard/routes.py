@@ -17,6 +17,8 @@
 # ==================================================
 from flask import Blueprint, render_template, session, redirect, url_for
 
+from cari.services import get_helper_data
+
 dashboard_bp = Blueprint("dashboard", __name__)
 
 # --------------------------------------------------
@@ -36,4 +38,8 @@ def dashboard():
     # Admin kullanıcılar da açıkça istenen ERP operasyon görünümünü görebilir.
     # Kök `/` route’u varsayılan girişte admin panelini açmaya devam eder.
     # Bu template 'layout.html'i extend ettiği için sidebar ve üst menü otomatik gelir.
-    return render_template("dashboard/index.html", layout="layout.html")
+    return render_template(
+        "dashboard/index.html",
+        layout="layout.html",
+        kur_modal_currencies=(get_helper_data() or {}).get("dovizler") or [],
+    )

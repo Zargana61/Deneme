@@ -4,36 +4,88 @@
 <!-- Sayfa title bloğu -->
 {% block title %}Dashboard | Parazit ERP{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-5') }}">
+{% endblock %}
+
 <!-- İçerik bloğu başlangıcı -->
 {% block content %}
 
-<!-- Dashboard grid container'ı (dashboard kartları için) -->
-<div class="dashboard-grid">
+<div class="dash-page">
 
-    <!-- İlk dashboard kartı -->
-    <div class="dashboard-card">
-        <!-- Kart başlığı -->
-        <div class="card-title">Günlük Sipariş</div>
-        <!-- Kart değeri (şu an statik 0, daha sonra dinamik olacak) -->
-        <div class="card-value">0</div>
+    <!-- Dashboard grid container'ı (dashboard kartları için) -->
+    <div class="dashboard-grid">
+
+        <!-- İlk dashboard kartı -->
+        <div class="dashboard-card">
+            <!-- Kart başlığı -->
+            <div class="card-title">Günlük Sipariş</div>
+            <!-- Kart değeri (şu an statik 0, daha sonra dinamik olacak) -->
+            <div class="card-value">0</div>
+        </div>
+
+        <!-- İkinci dashboard kartı -->
+        <div class="dashboard-card">
+            <!-- Kart başlığı -->
+            <div class="card-title">Fasona Çıkan</div>
+            <!-- Kart değeri (şu an statik 0) -->
+            <div class="card-value">0</div>
+        </div>
+
+        <!-- Üçüncü dashboard kartı -->
+        <div class="dashboard-card">
+            <!-- Kart başlığı -->
+            <div class="card-title">Fasondan Gelen</div>
+            <!-- Kart değeri (şu an statik 0) -->
+            <div class="card-value">0</div>
+        </div>
+
     </div>
 
-    <!-- İkinci dashboard kartı -->
-    <div class="dashboard-card">
-        <!-- Kart başlığı -->
-        <div class="card-title">Fasona Çıkan</div>
-        <!-- Kart değeri (şu an statik 0) -->
-        <div class="card-value">0</div>
-    </div>
-
-    <!-- Üçüncü dashboard kartı -->
-    <div class="dashboard-card">
-        <!-- Kart başlığı -->
-        <div class="card-title">Fasondan Gelen</div>
-        <!-- Kart değeri (şu an statik 0) -->
-        <div class="card-value">0</div>
+    <!-- Sağ alt köşe: Günlük döviz girişi + aylık/yıllık kur grafiği -->
+    <div class="dash-rate-wrap">
+        <section class="dash-rate-card" data-dash-rate
+                 data-rate-board-root data-csrf="{{ csrf_token() }}"
+                 data-rate-list-url="{{ url_for('cari.doviz_kurlar') }}"
+                 data-rate-sync-url="{{ url_for('cari.doviz_senkronize') }}"
+                 data-rate-save-url="{{ url_for('cari.doviz_kur_kaydet') }}"
+                 data-rate-series-url="{{ url_for('cari.doviz_kur_seri') }}">
+            <header class="dash-rate-head">
+                <div>
+                    <span class="dash-rate-kicker">Döviz Kuru</span>
+                    <div class="dash-rate-select-row">
+                        <select id="dashRateCurrency" class="dash-rate-select" aria-label="Döviz seçimi">
+                            {% for item in kur_modal_currencies or [] %}
+                            {% set code = (item.dovizKodu or '')|upper %}
+                            {% if code != 'TRY' %}<option value="{{ code }}" {% if code == 'USD' %}selected{% endif %}>{{ code }}</option>{% endif %}
+                            {% endfor %}
+                        </select>
+                        <strong id="dashRateTitle">USD / TRY</strong>
+                    </div>
+                </div>
+                <div class="dash-rate-tabs" role="group" aria-label="Grafik dönemi">
+                    <button type="button" class="dash-rate-tab is-active" data-rate-period="aylik" aria-pressed="true">Aylık</button>
+                    <button type="button" class="dash-rate-tab" data-rate-period="yillik" aria-pressed="false">Yıllık</button>
+                </div>
+            </header>
+            <div class="dash-rate-value">
+                <strong id="dashRateLast">—</strong>
+                <small id="dashRateMeta">Bu ay · günlük kur</small>
+            </div>
+            <div class="dash-rate-chart" id="dashRateChart" role="img" aria-label="Döviz kuru grafiği"></div>
+            <div class="dash-rate-actions">
+                <button type="button" class="dash-rate-cta" data-rate-board-open><i class="fas fa-coins" aria-hidden="true"></i> Günlük Döviz Girişi</button>
+            </div>
+        </section>
     </div>
 
 </div>
 
+{% include 'cari/_doviz_kur_modal.html' %}
+
 {% endblock %}  <!-- İçerik bloğu sonu -->
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20261225-3') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-doviz.js', v='20261225-1') }}"></script>
+{% endblock %}

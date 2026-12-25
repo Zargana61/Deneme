@@ -305,6 +305,85 @@ def get_rate_board(target_date=None):
     }
 
 
+AY_ADLARI = ("Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara")
+
+
+def get_rate_series(currency="USD", period="aylik", reference_date=None):
+    """Dashboard grafigi icin kur serisi dondurur.
+
+    period='aylik'  -> referans ayindaki gunluk kurlar (gun bazli)
+    period='yillik' -> referans yilindaki 12 ayin ortalama kuru
+    """
+    currency = str(currency or "USD").strip().upper()
+    period_key = str(period or "aylik").strip().lower()
+    period_key = "yillik" if period_key in {"yillik", "yıllık", "yearly", "year", "yil", "yıl"} else "aylik"
+    ref = _parse_date(reference_date)
+    conn = get_db_connection()
+    if not conn:
+        return {"success": False, "error": "Veritabanı bağlantısı kurulamadı."}
+    cursor = None
+    value_expr = "COALESCE(NULLIF(forexSatis, 0), forexAlis)"
+    try:
+        cursor = conn.cursor(dictionary=True)
+        if period_key == "aylik":
+            month_start = ref.replace(day=1)
+            next_month = (month_start.replace(day=28) + timedelta(days=4)).replace(day=1)
+            month_end = next_month - timedelta(days=1)
+            cursor.execute(
+                f"""
+                SELECT kurTarihi, {value_expr} AS deger
+                FROM Tbl_126_DovizKur
+                WHERE dovizKodu=%s AND kurTarihi BETWEEN %s AND %s
+                  AND {value_expr} IS NOT NULL
+                ORDER BY kurTarihi
+                """,
+                (currency, month_start, month_end),
+            )
+            rows = cursor.fetchall() or []
+            labels = [row["kurTarihi"].strftime("%d") for row in rows]
+            values = [round(float(row["deger"]), 4) for row in rows]
+            meta = f"{ref.strftime('%m.%Y')} · günlük kur"
+            last_date = rows[-1]["kurTarihi"].isoformat() if rows else ""
+        else:
+            cursor.execute(
+                f"""
+                SELECT MONTH(kurTarihi) AS ay, AVG({value_expr}) AS deger
+                FROM Tbl_126_DovizKur
+                WHERE dovizKodu=%s AND YEAR(kurTarihi)=%s
+                  AND {value_expr} IS NOT NULL
+                GROUP BY MONTH(kurTarihi)
+                ORDER BY ay
+                """,
+                (currency, ref.year),
+            )
+            rows = cursor.fetchall() or []
+            by_month = {int(row["ay"]): round(float(row["deger"]), 4) for row in rows}
+            labels = list(AY_ADLARI)
+            values = [by_month.get(month) for month in range(1, 13)]
+            meta = f"{ref.year} · 12 aylık ortalama"
+            last_date = ""
+        points = [value for value in values if value is not None]
+        return {
+            "success": True,
+            "dovizKodu": currency,
+            "period": period_key,
+            "reference": ref.isoformat(),
+            "labels": labels,
+            "values": values,
+            "count": len(points),
+            "last": points[-1] if points else None,
+            "min": min(points) if points else None,
+            "max": max(points) if points else None,
+            "meta": meta,
+            "lastDate": last_date,
+        }
+    except Error as exc:
+        logger.warning("Kur serisi okunamadı: %s", exc)
+        return {"success": False, "error": "Kur serisi okunamadı."}
+    finally:
+        _close(cursor, conn)
+
+
 def save_manual_rates(target_date, entries):
     """Gunluk kurlari manuel olarak kaydeder (kaynak='MANUEL').
 

@@ -652,4 +652,11 @@
     const single = document.querySelector('[data-single-entry]'); if (single) initSingle(single);
     const bulk = document.querySelector('[data-bulk-entry]'); if (bulk) initBulk(bulk);
     const list = document.querySelector('[data-cari-hareket]'); if (list) initList(list);
+    // Dashboard gibi tek basina kullanilan sayfalarda kurlar modali icin kok eleman.
+    const rateBoardRoot = document.querySelector('[data-rate-board-root]');
+    if (rateBoardRoot) {
+        initRateBoardModal(rateBoardRoot, {
+            onSaved: () => { window.dispatchEvent(new CustomEvent('doviz-kurlari-kaydedildi')); },
+        });
+    }
 })();
