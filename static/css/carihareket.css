@@ -37,8 +37,9 @@
 
 .movement-workspace-header {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 1.5rem;
     margin-bottom: 1rem;
 }
@@ -64,33 +65,11 @@
 }
 
 .movement-title-block p { margin: 0; color: var(--movement-muted); font-size: .9rem; }
-.movement-header-actions { display: flex; flex-wrap: wrap; gap: .55rem; justify-content: flex-end; }
+.movement-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; justify-content: flex-end; }
 .movement-header-actions .btn { min-height: 2.45rem; border-radius: .65rem; font-weight: 700; }
-
-.movement-entry-toolbar {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
-    min-height: 4.15rem;
-    padding: .65rem .75rem;
-    margin-bottom: 1rem;
-    border: 1px solid var(--movement-border);
-    border-radius: .9rem;
-    background: var(--movement-surface);
-    box-shadow: 0 5px 18px rgba(30, 41, 59, .04);
-}
-
-.movement-toolbar-title {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    padding: 0 .8rem 0 .35rem;
-    color: #56657a;
-    font-size: .78rem;
-    font-weight: 800;
-    white-space: nowrap;
-}
-.movement-toolbar-title i { color: #e09b27; }
+/* Hizli giris kartlari ust satirin sag tarafinda yer alir. */
+.movement-header-actions--quick .movement-entry-link { min-width: 11.5rem; padding: .5rem .7rem; background: #fff; }
+.movement-header-actions--quick .movement-help-link { margin-left: 0; padding: .35rem .35rem; }
 .movement-entry-link {
     display: inline-flex;
     align-items: center;
@@ -235,8 +214,6 @@
 @media (max-width: 760px) {
     .movement-workspace-header { align-items: flex-start; flex-direction: column; }
     .movement-header-actions { width: 100%; justify-content: flex-start; }
-    .movement-entry-toolbar { align-items: stretch; flex-direction: column; padding: .75rem; }
-    .movement-toolbar-title { padding: 0; }
     .movement-entry-link { width: 100%; }
     .movement-help-link { margin: 0; padding: .35rem 0 0; }
     .movement-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -248,7 +225,6 @@
 }
 @media (max-width: 440px) {
     .movement-summary-grid { grid-template-columns: 1fr; }
-    .movement-header-actions .btn { flex: 1; }
 }
 
 

@@ -6,7 +6,7 @@
 {% block page_description %}Fatura, tahsilat, çek, senet ve diğer cari hareketlerini yönetin{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20260825-2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20261225-1') }}">
 {% endblock %}
 
 {% block content %}
@@ -19,25 +19,17 @@
             <h2 id="movement-page-title">Cari hareketler</h2>
             <p>Fatura, tahsilat, ödeme ve finansal belgeleri tek bir ekrandan izleyin.</p>
         </div>
-        {% if can_add %}
-        <div class="movement-header-actions">
-            <a class="btn btn-primary" href="{{ url_for('cari.hareketler_tekli') }}"><i class="fas fa-file-circle-plus"></i> Tekli Giriş</a>
-            <a class="btn btn-outline-secondary" href="{{ url_for('cari.hareketler_toplu') }}"><i class="fas fa-layer-group"></i> Belge Bazlı Giriş</a>
+        <div class="movement-header-actions movement-header-actions--quick">
+            {% if can_add %}
+            <a class="movement-entry-link movement-entry-link--primary" href="{{ url_for('cari.hareketler_tekli') }}">
+                <i class="fas fa-file-pen"></i><span><strong>Tekli Giriş</strong><small>Ayrıntılı belge formu</small></span><i class="fas fa-arrow-right"></i>
+            </a>
+            <a class="movement-entry-link" href="{{ url_for('cari.hareketler_toplu') }}">
+                <i class="fas fa-table-list"></i><span><strong>Belge Bazlı Giriş</strong><small>Cari ve belge seçimi sonrası evrak formu</small></span><i class="fas fa-arrow-right"></i>
+            </a>
+            {% endif %}
+            <a class="movement-help-link" href="{{ url_for('helpcenter.article', slug='cari-hareketler') }}"><i class="fas fa-circle-question"></i> Kullanım rehberi</a>
         </div>
-        {% endif %}
-    </section>
-
-    <section class="movement-entry-toolbar" aria-label="Cari hareket hızlı işlemleri">
-        <div class="movement-toolbar-title"><i class="fas fa-bolt"></i><span>Hızlı giriş</span></div>
-        {% if can_add %}
-        <a class="movement-entry-link movement-entry-link--primary" href="{{ url_for('cari.hareketler_tekli') }}">
-            <i class="fas fa-file-pen"></i><span><strong>Tekli Giriş</strong><small>Ayrıntılı belge formu</small></span><i class="fas fa-arrow-right"></i>
-        </a>
-        <a class="movement-entry-link" href="{{ url_for('cari.hareketler_toplu') }}">
-            <i class="fas fa-table-list"></i><span><strong>Belge Bazlı Giriş</strong><small>Cari ve belge seçimi sonrası evrak formu</small></span><i class="fas fa-arrow-right"></i>
-        </a>
-        {% endif %}
-        <a class="movement-help-link" href="{{ url_for('helpcenter.article', slug='cari-hareketler') }}"><i class="fas fa-circle-question"></i> Kullanım rehberi</a>
     </section>
 
     <section class="hareket-summary-grid movement-summary-grid" aria-label="Cari hareket özetleri">
