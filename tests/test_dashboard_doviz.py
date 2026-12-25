@@ -122,7 +122,7 @@ class DashboardDovizWidgetTests(unittest.TestCase):
         for marker in (
             ".dash-rate-wrap { margin-top: auto;",
             ".dash-rate-card {",
-            ".dash-rate-chart {",
+            ".dash-rate-chart { height: 118px;",
             ".dash-rate-tab.is-active",
             ".rate-board-modal.is-open { display: flex; }",
         ):
@@ -136,6 +136,10 @@ class DashboardDovizWidgetTests(unittest.TestCase):
             "kapsam",
             "dovizKodu",
             "polyline",
+            "data.labels",
+            "<text ",
+            "text-anchor",
+            "yearly || total <= 10 ? 1 : Math.ceil(total / 8)",
         ):
             self.assertIn(marker, self.js, marker)
 

@@ -184,7 +184,7 @@
 .dash-rate-value { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .dash-rate-value strong { color: #0f2233; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .dash-rate-value small { color: #7b8a9c; font-size: 10.5px; font-weight: 600; text-align: right; }
-.dash-rate-chart { height: 92px; border: 1px solid #eef3f8; border-radius: 10px; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%); overflow: hidden; }
+.dash-rate-chart { height: 118px; border: 1px solid #eef3f8; border-radius: 10px; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%); overflow: hidden; }
 .dash-rate-chart svg { display: block; width: 100%; height: 100%; }
 .dash-rate-empty { display: grid; place-items: center; height: 100%; padding: 6px 10px; color: #94a3b8; font-size: 11px; line-height: 1.4; text-align: center; }
 .dash-rate-actions { display: flex; }
