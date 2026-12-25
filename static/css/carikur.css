@@ -66,16 +66,22 @@
 .kur-actions__note { color: #7b8a9c; font-size: 11px; }
 .kur-empty { padding: 28px 12px; color: #8794a5; text-align: center; }
 
-/* ---------- Aynı sayfa içinde açılan Günlük Kurlar modalı ---------- */
+/* ---------- Aynı sayfa içinde açılan Günlük Kurlar modalı ----------
+   Temel erp-modules kurallari (.content .modal-content = 500px/padding 30px,
+   .content input[type='text'] = 44px/15px, .content .modal-header/footer)
+   yuksek ozgulluklu oldugu icin tum modal kurallari #rateBoardModal ile
+   kapsamlanir; aksi halde dialog dar kalir ve veriler kesilir. */
 .rate-board-modal { z-index: 2100; }
-.rate-board-content {
+.content .rate-board-modal .rate-board-content,
+#rateBoardModal .rate-board-content {
     display: flex;
     flex-direction: column;
-    width: min(940px, calc(100vw - 1.5rem));
-    max-width: 940px;
-    max-height: min(740px, calc(100vh - 1.5rem));
+    width: min(960px, calc(100vw - 1.5rem));
+    max-width: 960px;
+    max-height: min(760px, calc(100vh - 1.5rem));
     overflow: hidden;
     padding: 0;
+    margin: 0;
     box-sizing: border-box;
     border: 1px solid #dfe5ec;
     border-radius: 1rem;
@@ -83,50 +89,66 @@
     box-shadow: 0 24px 80px rgba(15, 23, 42, .22);
     font-size: 13px;
 }
-.rate-board-content .modal-header { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem .9rem; border-bottom: 1px solid #e8edf2; background: #fff; }
-.rate-board-content .modal-header h3 { margin: .28rem 0 0; color: #172033; font-size: 1.2rem; letter-spacing: -.02em; }
-.rate-board-content .modal-close { background: transparent; border: 0; color: #8b97a5; font-size: 1.45rem; line-height: 1; cursor: pointer; }
-.rate-board-content .modal-close:hover { color: #334155; }
-.rate-board-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem 1.5rem 1.2rem; background: #fff; }
-.rate-board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.rate-board-date { display: inline-flex; align-items: center; gap: 8px; color: #526176; font-size: 12px; font-weight: 700; }
-.rate-board-date input[type="date"] { height: 34px; padding: 0 10px; border: 1px solid #d8e3ec; border-radius: 9px; background: #fbfdff; color: #1e293b; font-size: 13px; }
-.rate-board-toolbar .btn { min-height: 34px; padding: 6px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
-.rate-board-status { display: block; min-height: 18px; margin: 6px 0 10px; color: #64748b; font-size: 12px; font-weight: 600; }
-.rate-board-status[data-state="ok"] { color: #22694b; }
-.rate-board-status[data-state="warn"] { color: #8a6116; }
-.rate-board-status[data-state="error"] { color: #b42318; }
-.rate-board-table-container { overflow: visible; border: 1px solid #e6edf3; border-radius: 12px; background: #fff; }
-.rate-board-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
-.rate-board-table th { padding: 9px 10px; border-bottom: 1px solid #e5eaf0; background: #f7fafc; color: #64748b; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-align: left; white-space: nowrap; }
-.rate-board-table th:nth-child(1) { width: 24%; }
-.rate-board-table th:nth-child(2),
-.rate-board-table th:nth-child(3),
-.rate-board-table th:nth-child(4),
-.rate-board-table th:nth-child(5) { width: 19%; text-align: right; }
-.rate-board-table td { padding: 7px 10px; border-bottom: 1px solid #eef3f7; color: #334155; font-size: 12.5px; vertical-align: middle; }
-.rate-board-table tbody tr:last-child td { border-bottom: 0; }
-.rate-board-code { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rate-board-code strong { color: #0f2233; font-weight: 800; letter-spacing: .02em; }
-.rate-board-code small { margin-left: 6px; color: #8a96a5; font-size: 11.5px; font-weight: 500; }
-.rate-board-fixed { color: #94a3b8; font-style: italic; }
-.rate-board-input { display: block; width: 100%; height: 34px; padding: 0 8px; border: 1px solid #d8e3ec; border-radius: 8px; background: #fbfdff; color: #172033; font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
-.rate-board-input::placeholder { color: #b6c0cc; font-weight: 500; }
-.rate-board-input:focus { outline: 0; border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
-.rate-board-empty { padding: 22px 12px; color: #8794a5; text-align: center; }
-.rate-board-content .modal-footer { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 10px; padding: .85rem 1.5rem; border-top: 1px solid #e8edf2; background: #fbfcfd; }
-.rate-board-content .modal-footer .btn { min-height: 36px; padding: 6px 18px; border-radius: 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+#rateBoardModal .modal-header { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 1rem; margin: 0; padding: 1rem 1.5rem .85rem; border-bottom: 1px solid #e8edf2; background: #fff; }
+#rateBoardModal .modal-header h3 { margin: .28rem 0 0; color: #172033; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
+#rateBoardModal .modal-close { padding: 0; border: 0; background: transparent; color: #8b97a5; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+#rateBoardModal .modal-close:hover { color: #334155; }
+#rateBoardModal .rate-board-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem 1.5rem 1.1rem; background: #fff; }
+#rateBoardModal .rate-board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#rateBoardModal .rate-board-date { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #526176; font-size: 12.5px; font-weight: 700; line-height: 1.2; }
+#rateBoardModal .rate-board-date input[type="date"] { height: 38px; min-height: 38px; padding: 0 12px; border: 1px solid #d8e3ec; border-radius: 9px; background: #fbfdff; color: #1e293b; font-size: 13.5px; line-height: 1.2; }
+#rateBoardModal .rate-board-toolbar .btn { min-height: 38px; padding: 7px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+#rateBoardModal .rate-board-status { display: block; min-height: 18px; margin: 8px 0 10px; color: #64748b; font-size: 12.5px; font-weight: 600; }
+#rateBoardModal .rate-board-status[data-state="ok"] { color: #22694b; }
+#rateBoardModal .rate-board-status[data-state="warn"] { color: #8a6116; }
+#rateBoardModal .rate-board-status[data-state="error"] { color: #b42318; }
+#rateBoardModal .rate-board-table-container { overflow: visible; border: 1px solid #e6edf3; border-radius: 12px; background: #fff; }
+#rateBoardModal .rate-board-table { width: 100%; min-width: 0; margin: 0; table-layout: fixed; border-collapse: collapse; }
+#rateBoardModal .rate-board-table th { padding: 10px 12px; border-bottom: 1px solid #e5eaf0; background: #f7fafc; color: #64748b; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; text-align: left; white-space: nowrap; }
+#rateBoardModal .rate-board-table th:nth-child(1) { width: 25%; }
+#rateBoardModal .rate-board-table th:nth-child(2),
+#rateBoardModal .rate-board-table th:nth-child(3),
+#rateBoardModal .rate-board-table th:nth-child(4),
+#rateBoardModal .rate-board-table th:nth-child(5) { width: 18.75%; text-align: right; }
+#rateBoardModal .rate-board-table td { padding: 8px 12px; border-bottom: 1px solid #eef3f7; color: #334155; font-size: 13px; vertical-align: middle; white-space: nowrap; }
+#rateBoardModal .rate-board-table tbody tr:last-child td { border-bottom: 0; }
+#rateBoardModal .rate-board-code { overflow: hidden; text-overflow: ellipsis; }
+#rateBoardModal .rate-board-code strong { color: #0f2233; font-size: 13.5px; font-weight: 800; letter-spacing: .02em; }
+#rateBoardModal .rate-board-code small { margin-left: 6px; color: #8a96a5; font-size: 12px; font-weight: 500; }
+#rateBoardModal .rate-board-fixed { color: #94a3b8; font-style: italic; }
+#rateBoardModal .rate-board-input {
+    display: block;
+    width: 100%;
+    height: 38px;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid #d8e3ec;
+    border-radius: 9px;
+    background: #fbfdff;
+    color: #172033;
+    font-size: 14px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+}
+#rateBoardModal .rate-board-input::placeholder { color: #b6c0cc; font-weight: 500; }
+#rateBoardModal .rate-board-input:focus { outline: 0; border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgba(59, 130, 246, .14); }
+#rateBoardModal .rate-board-empty { padding: 22px 12px; color: #8794a5; text-align: center; }
+#rateBoardModal .modal-footer { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; padding: .9rem 1.5rem; border-top: 1px solid #e8edf2; background: #fbfcfd; }
+#rateBoardModal .modal-footer .btn { min-height: 38px; padding: 7px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .kur-manage-link { color: #2563eb; font-weight: 700; text-decoration: underline; cursor: pointer; }
 .kur-manage-link:hover { color: #1d4ed8; }
 
 @media (max-width: 760px) {
-    .rate-board-content { width: calc(100vw - .75rem); max-height: calc(100vh - .75rem); }
-    .rate-board-body { padding: .85rem 1rem 1rem; }
-    .rate-board-content .modal-header,
-    .rate-board-content .modal-footer { padding-left: 1rem; padding-right: 1rem; }
-    .rate-board-table-container { overflow-x: auto; }
-    .rate-board-table { min-width: 620px; }
-    .rate-board-toolbar .btn { flex: 1 1 auto; }
+    .content .rate-board-modal .rate-board-content,
+    #rateBoardModal .rate-board-content { width: calc(100vw - .75rem); max-width: none; max-height: calc(100vh - .75rem); }
+    #rateBoardModal .rate-board-body { padding: .85rem 1rem 1rem; }
+    #rateBoardModal .modal-header,
+    #rateBoardModal .modal-footer { padding-left: 1rem; padding-right: 1rem; }
+    #rateBoardModal .rate-board-table-container { overflow-x: auto; }
+    #rateBoardModal .rate-board-table { min-width: 640px; }
+    #rateBoardModal .rate-board-toolbar .btn { flex: 1 1 auto; }
     .kur-page { padding: 4px 0 18px; }
     .kur-toolbar { align-items: stretch; flex-direction: column; }
     .kur-toolbar__form { width: 100%; }

@@ -123,6 +123,15 @@ class DovizKurEkranSozlesmesiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/auth/login", response.headers["Location"])
 
+    def test_modal_css_beats_base_rules(self):
+        """Temel .content .modal-content / input kurallarini ezmek icin
+        modal stilleri #rateBoardModal ozgullugu ile yazilmalidir."""
+        css = Path("static/css/carikur.css").read_text(encoding="utf-8")
+        self.assertIn("#rateBoardModal .rate-board-content", css)
+        self.assertIn("width: min(960px, calc(100vw - 1.5rem));", css)
+        self.assertIn("#rateBoardModal .rate-board-input {", css)
+        self.assertIn("#rateBoardModal .modal-footer {", css)
+
     def test_rate_board_modal_partial_markup(self):
         partial = Path("cari/templates/cari/_doviz_kur_modal.html").read_text(encoding="utf-8")
         for marker in (
