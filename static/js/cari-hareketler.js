@@ -46,6 +46,11 @@
             if (state) statusEl.dataset.state = state; else delete statusEl.dataset.state;
         };
         const field = (code, name) => qs(`[data-rate-code="${code}"][data-rate-field="${name}"]`, modal);
+        const rateText = value => {
+            const numeric = Number(value);
+            if (!Number.isFinite(numeric)) return '';
+            return numeric.toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 6, useGrouping: false});
+        };
         const fillRows = rows => {
             qsa('[data-rate-code]', modal).forEach(input => { input.value = ''; });
             (rows || []).forEach(row => {
@@ -53,8 +58,7 @@
                 ['forexAlis', 'forexSatis', 'efektifAlis', 'efektifSatis'].forEach(name => {
                     const input = field(code, name);
                     if (!input) return;
-                    const value = row[name];
-                    input.value = value === null || value === undefined ? '' : String(value).replace('.', ',');
+                    input.value = rateText(row[name]);
                 });
             });
         };

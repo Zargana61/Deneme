@@ -7,7 +7,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20261225-8') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-3') }}">
 {% endblock %}
 
 {% block content %}
@@ -103,4 +103,4 @@
 {% set kur_modal_currencies = form_data.dovizler %}
 {% include 'cari/_doviz_kur_modal.html' %}
 {% endblock %}
-{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20261225-1') }}"></script>{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20261225-2') }}"></script>{% endblock %}

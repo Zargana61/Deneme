@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from flask import flash, jsonify, redirect, render_template, request, url_for
 
 from . import cari_bp
@@ -64,6 +66,17 @@ def doviz_kur_kaydet():
     }), 200
 
 
+def _rate_text(value):
+    """Kur degerini okunur Turkce metne cevirir (51.45650000 -> 51,4565)."""
+    if value is None:
+        return ""
+    try:
+        amount = Decimal(str(value))
+    except (InvalidOperation, ValueError, TypeError):
+        return str(value)
+    return format(amount.normalize(), "f").replace(".", ",")
+
+
 @cari_bp.route("/doviz-kurlari", methods=["GET"])
 @requires_permission('CARI', 'GORUNTULE', CARI_READ_ROLES)
 def doviz_kurlari_page():
@@ -81,10 +94,10 @@ def doviz_kurlari_page():
         rows.append({
             "dovizKodu": code,
             "dovizAdi": item.get("dovizAdi") or row.get("dovizAdi") or code,
-            "forexAlis": row.get("forexAlis"),
-            "forexSatis": row.get("forexSatis"),
-            "efektifAlis": row.get("efektifAlis"),
-            "efektifSatis": row.get("efektifSatis"),
+            "forexAlis": _rate_text(row.get("forexAlis")),
+            "forexSatis": _rate_text(row.get("forexSatis")),
+            "efektifAlis": _rate_text(row.get("efektifAlis")),
+            "efektifSatis": _rate_text(row.get("efektifSatis")),
             "kaynak": row.get("kaynak") or "",
         })
     return render_template(

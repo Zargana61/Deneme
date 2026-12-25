@@ -6,7 +6,7 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20260825-1') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-3') }}">
 {% endblock %}
 {% block content %}
 <div class="cari-hareket-page movement-entry-page" data-single-entry data-save-url="{{ url_for('cari.hareketler_save') }}" data-update-url="{{ url_for('cari.hareketler_update', hareket_id=edit_movement.hareketID) if edit_movement else '' }}" data-edit-id="{{ edit_movement.hareketID if edit_movement else '' }}" data-edit-json='{{ (edit_movement or {})|tojson }}' data-index-url="{{ url_for('cari.hareketler_index') }}" data-rate-url="{{ url_for('cari.doviz_kur') }}" data-stock-options='{{ form_data.stoklar|default([])|tojson }}' data-kdv-options='{{ form_data.kdv_tanimlari|default([])|tojson }}' data-csrf="{{ csrf_token() }}" data-rate-list-url="{{ url_for('cari.doviz_kurlar') }}" data-rate-sync-url="{{ url_for('cari.doviz_senkronize') }}" data-rate-save-url="{{ url_for('cari.doviz_kur_kaydet') }}">
@@ -125,4 +125,4 @@
     {% include 'cari/_doviz_kur_modal.html' %}
 </div>
 {% endblock %}
-{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20261225-1') }}"></script>{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20261225-2') }}"></script>{% endblock %}
