@@ -30,8 +30,10 @@
     --movement-surface: #ffffff;
     --movement-soft: #f7f9fc;
     --movement-primary: #2563eb;
-    max-width: 1600px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
+    padding-left: .5rem;
+    padding-right: .5rem;
     color: var(--movement-ink);
 }
 
@@ -186,21 +188,25 @@
 .movement-table tbody td { padding: .58rem .8rem; border-bottom: 1px solid #edf0f4; color: #445268; font-size: .78rem; vertical-align: middle; white-space: nowrap; }
 .movement-table tbody tr:last-child td { border-bottom: 0; }
 .movement-table tbody tr:hover td { background: #fbfdff; }
+.movement-table thead th:nth-child(6) { text-align: right; }
 .movement-date-cell { color: #52647c !important; white-space: nowrap; }
 .movement-cari-cell { min-width: 11rem; }
-.movement-cari-cell strong { display: inline; color: #27344b; font-size: .79rem; }
-.movement-cari-cell small,
-.movement-document-cell { color: #8995a5; font-size: .7rem; }
-.movement-cari-cell small::before { content: '·'; margin: 0 .3rem; color: #b3bcc9; }
-.movement-document-cell { white-space: nowrap; }
+/* Tablo genelinde tek punto: bold ogeler bold kalir,small/badge'ler de ayni boyutu kullanir. */
+.movement-table .movement-cari-cell strong { display: inline; color: #27344b; font-size: inherit; }
+.movement-table .movement-cari-cell small { display: inline; margin-top: 0; color: #8995a5; font-size: inherit; }
+.movement-table .movement-cari-cell small::before { content: '·'; margin: 0 .3rem; color: #b3bcc9; }
+.movement-table .movement-document-cell { color: #8995a5; font-size: inherit; white-space: nowrap; }
 .movement-table .movement-type-cell { white-space: nowrap; }
-.movement-table .movement-subtype { display: inline; margin-top: 0; margin-left: .3rem; font-size: .68rem; }
-.movement-table .amount-cell { min-width: 9rem; text-align: right; white-space: nowrap; }
-.movement-table .amount-cell strong { color: #27344b; font-size: .8rem; }
-.movement-table .amount-cell small { display: inline; margin-top: 0; margin-left: .35rem; color: #7c8a9c; font-size: .68rem; }
+.movement-table .movement-type,
+.movement-table .direction-badge,
+.movement-table .status-badge { font-size: inherit; }
+.movement-table .movement-subtype { display: inline; margin-top: 0; margin-left: .3rem; font-size: inherit; }
+.movement-table .amount-cell { min-width: 6.5rem; text-align: right; white-space: nowrap; }
+.movement-table .amount-cell strong { color: #27344b; font-size: inherit; }
+.movement-table .amount-cell small { display: inline; margin-top: 0; margin-left: .35rem; color: #7c8a9c; font-size: inherit; }
 .movement-table .amount-cell small span { color: #9aa5b3; }
-.movement-table .invoice-summary-cell { min-width: 13rem; color: #4d6179; }
-.movement-table .invoice-summary-cell span { display: inline-block; max-width: 20rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+.movement-table .invoice-summary-cell { min-width: 13rem; color: #4d6179; font-size: .72rem; }
+.movement-table .invoice-summary-cell span { display: inline-block; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-size: inherit; }
 .movement-table .invoice-summary-cell i { color: #7d9bbe; margin-right: .3rem; }
 .movement-table .movement-action-column,
 .movement-table .movement-action-cell { width: 5.5rem; text-align: right; }
