@@ -7,7 +7,7 @@
 {% block extra_css %}
 <!-- Cari ana listeye ait tablo/fihrist stilleri ayrı dosyada tutulur. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-4') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-5') }}">
 <!-- Aynı sayfadaki Cari Kartı Düzenle modalının stilleri. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cariduzenle.css', v='20260821-4') }}">
 {% endblock %}
@@ -156,6 +156,20 @@
             {% endfor %}
                 </tbody>
             </table>
+        </div>
+        <div class="cari-pagination" aria-label="Sayfalama">
+            <label class="cari-pagination__size">Sayfa başına
+                <select id="cariPageSize" class="cari-select cari-select--sm" aria-label="Sayfa başına kayıt sayısı">
+                    <option value="25" selected>25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+            </label>
+            <span class="cari-pagination__info" id="cariPaginationInfo" aria-live="polite"></span>
+            <div class="cari-pagination__nav">
+                <button type="button" class="cari-pagination__btn" id="cariPagePrev" aria-label="Önceki sayfa" title="Önceki sayfa"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                <button type="button" class="cari-pagination__btn" id="cariPageNext" aria-label="Sonraki sayfa" title="Sonraki sayfa"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
         </div>
     </div>
 </div>
@@ -1675,6 +1689,7 @@
                     return String(av).localeCompare(String(bv), 'tr', { numeric: true }) * dir;
                 });
                 rows.forEach(row => sortBody.appendChild(row));
+                applyFilters(true);
             };
             th.addEventListener('click', sortByColumn);
             th.addEventListener('keydown', event => {
@@ -1696,24 +1711,48 @@
     });
     // Her filtre değişiminde satır görünürlüğünü tek bir noktadan hesaplarız.
     const resultCount = document.getElementById('cariResultCount');
-    const applyFilters = () => {
+    const pageSizeSelect = document.getElementById('cariPageSize');
+    const paginationInfo = document.getElementById('cariPaginationInfo');
+    const pagePrev = document.getElementById('cariPagePrev');
+    const pageNext = document.getElementById('cariPageNext');
+    let visibleRows = [];
+    let currentPage = 1;
+    const pageSize = () => Math.max(1, Number(pageSizeSelect && pageSizeSelect.value) || 25);
+    // Yalniz gecerli sayfadaki gorunur satirlar gosterilir.
+    const renderPagination = () => {
+        const size = pageSize();
+        const pageCount = Math.max(1, Math.ceil(visibleRows.length / size));
+        currentPage = Math.min(Math.max(1, currentPage), pageCount);
+        const start = (currentPage - 1) * size;
+        const end = start + size;
+        document.querySelectorAll('.cari-row').forEach(row => { row.style.display = 'none'; });
+        visibleRows.slice(start, end).forEach(row => { row.style.display = ''; });
+        if (paginationInfo) {
+            paginationInfo.textContent = visibleRows.length
+                ? `${start + 1}–${Math.min(end, visibleRows.length)} / ${visibleRows.length} · Sayfa ${currentPage} / ${pageCount}`
+                : 'Kayıt yok';
+        }
+        if (pagePrev) pagePrev.disabled = currentPage <= 1;
+        if (pageNext) pageNext.disabled = currentPage >= pageCount;
+    };
+    const applyFilters = (keepPage = false) => {
         const q = document.getElementById('cariSearch').value.toLocaleLowerCase('tr-TR').trim();
         const status = document.getElementById('cariStatusFilter').value;
         const type = document.getElementById('cariTypeFilter').value;
-        const rows = document.querySelectorAll('.cari-row');
-        let visible = 0;
-        rows.forEach(row => {
+        const rows = [...document.querySelectorAll('.cari-row')];
+        visibleRows = rows.filter(row => {
             const indexMatch = selectedIndex === 'all' || (selectedIndex === 'digits' ? /^[0-9]/.test(row.dataset.index) : row.dataset.index === selectedIndex);
             const textMatch = !q || row.dataset.search.toLocaleLowerCase('tr-TR').includes(q);
             const statusMatch = status === 'all' || row.dataset.status === status;
             const typeMatch = type === 'all' || row.dataset.type === type;
-            const show = indexMatch && textMatch && statusMatch && typeMatch;
-            row.style.display = show ? '' : 'none';
-            if (show) visible += 1;
+            return indexMatch && textMatch && statusMatch && typeMatch;
         });
+        // Event nesnesi geciren dinleyicilerde (input/change) sayfa yine basa alinir.
+        if (keepPage !== true) currentPage = 1;
         if (resultCount) {
-            resultCount.textContent = rows.length ? (visible === rows.length ? rows.length + ' cari' : visible + ' / ' + rows.length + ' cari') : '';
+            resultCount.textContent = rows.length ? (visibleRows.length === rows.length ? rows.length + ' cari' : visibleRows.length + ' / ' + rows.length + ' cari') : '';
         }
+        renderPagination();
         syncExportLinks();
     };
     document.querySelectorAll('.cari-index-button').forEach(button => button.addEventListener('click', () => {
@@ -1741,6 +1780,11 @@
     document.getElementById('cariSearch').addEventListener('input', applyFilters);
     document.getElementById('cariStatusFilter').addEventListener('change', applyFilters);
     document.getElementById('cariTypeFilter').addEventListener('change', applyFilters);
+    if (pageSizeSelect) pageSizeSelect.addEventListener('change', () => { currentPage = 1; renderPagination(); });
+    if (pagePrev) pagePrev.addEventListener('click', () => { currentPage -= 1; renderPagination(); });
+    if (pageNext) pageNext.addEventListener('click', () => { currentPage += 1; renderPagination(); });
+    // Ilk yuklemede filtre + sayfalama uygulanir.
+    applyFilters();
     // Legacy /yeni ve /duzenle bağlantıları ana modalı açarak tek form davranışını korur.
     const initialParams = new URLSearchParams(window.location.search);
     if (canAdd && initialParams.get('new') === '1') openAddCariModal();

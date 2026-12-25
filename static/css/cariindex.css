@@ -72,6 +72,15 @@
 
 /* ---------- Tablo karti (kompakt satirlar) ---------- */
 .cari-content-layout { display: block; min-width: 0; }
+.cari-pagination { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 0 2px; flex-wrap: wrap; }
+.cari-pagination__size { display: inline-flex; align-items: center; gap: 6px; color: #6b7c93; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.cari-page .cari-pagination select { width: auto; height: 26px; min-height: 26px; padding: 0 6px; border: 1px solid #d8e3ec; border-radius: 7px; background: #fff; color: #1e293b; font-size: 11px; }
+.cari-pagination__info { margin-left: auto; color: #64748b; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.cari-pagination__nav { display: inline-flex; align-items: center; gap: 4px; }
+.cari-pagination__btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 1px solid #d7e4f0; border-radius: 7px; background: #f8fafc; color: #22557f; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.cari-pagination__btn:hover:not(:disabled) { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.cari-pagination__btn:disabled { opacity: .4; cursor: not-allowed; }
+.cari-pagination__btn i { font-size: 10px; }
 .cari-table-container { min-width: 0; overflow-x: auto; overflow-y: hidden; border: 1px solid #e6edf3; border-radius: 14px; background: #fff; box-shadow: 0 8px 22px rgba(16,42,67,.05); }
 #cariTable { width: 100%; min-width: 1100px; table-layout: fixed; border-collapse: collapse; }
 #cariTable th, #cariTable td { box-sizing: border-box; }
