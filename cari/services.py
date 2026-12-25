@@ -231,11 +231,22 @@ def get_all_cari_kartlari():
         cursor.execute(
             """
             SELECT c.*, ct.cariTipAdi, u.ulkeAdi,
-                   p.ad AS plasiyerAd, p.soyad AS plasiyerSoyad
+                   p.ad AS plasiyerAd, p.soyad AS plasiyerSoyad,
+                   COALESCE(b.netBakiye, 0) AS bakiyeNet
             FROM Tbl_100_Cari c
             LEFT JOIN Tbl_101_CariTip ct ON ct.cariTipID=c.cariTipID
             LEFT JOIN Tbl_120_Ulkeler u ON u.ulkeID=c.ulkeID
             LEFT JOIN Tbl_102_Personel p ON p.personelID=c.plasiyerID
+            LEFT JOIN (
+                SELECT h.cariID,
+                       COALESCE(SUM(CASE WHEN h.borcAlacak='B' AND COALESCE(h.bakiyeEtkisi, '')<>'YOK'
+                           THEN COALESCE(NULLIF(h.tutarTL, 0), NULLIF(h.yerelTutar, 0), h.tutar) ELSE 0 END), 0)
+                     - COALESCE(SUM(CASE WHEN h.borcAlacak='A' AND COALESCE(h.bakiyeEtkisi, '')<>'YOK'
+                           THEN COALESCE(NULLIF(h.tutarTL, 0), NULLIF(h.yerelTutar, 0), h.tutar) ELSE 0 END), 0) AS netBakiye
+                FROM Tbl_300_CariHareket h
+                WHERE COALESCE(h.aktifMi, 1)=1
+                GROUP BY h.cariID
+            ) b ON b.cariID=c.cariID
             ORDER BY c.cariID DESC
             """
         )

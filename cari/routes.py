@@ -1,4 +1,5 @@
 import io
+from decimal import Decimal, InvalidOperation
 
 from flask import flash, jsonify, redirect, render_template, request, send_file, session, url_for
 
@@ -113,19 +114,60 @@ def _can_write_cari():
     return permissions['can_add'] or permissions['can_update'] or permissions['can_delete']
 
 
+def _to_decimal(value):
+    """DB'den gelen sayisal degeri guvenli bicimde Decimal'e cevirir."""
+    try:
+        return Decimal(str(value if value is not None else 0))
+    except (InvalidOperation, ValueError, TypeError):
+        return Decimal("0")
+
+
+def _format_tl(value):
+    """Tutari Turkce bicimde (12.345,67 ₺) gosterir."""
+    amount = _to_decimal(value)
+    body = f"{abs(amount):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{'-' if amount < 0 else ''}{body} ₺"
+
+
+def _prepare_cari_rows(cariler):
+    """Liste satirlarina bakiye yonu ve gosterim metnini ekler."""
+    rows = []
+    for cari in cariler or []:
+        row = dict(cari)
+        net = _to_decimal(row.get("bakiyeNet"))
+        row["bakiyeNet"] = net
+        row["bakiyeText"] = _format_tl(net)
+        row["bakiyeYon"] = "borc" if net > 0 else ("alacak" if net < 0 else "sifir")
+        rows.append(row)
+    return rows
+
+
 def _cari_stats(cariler):
+    borc_bakiye = Decimal("0")
+    alacak_bakiye = Decimal("0")
+    for cari in cariler:
+        net = cari.get("bakiyeNet")
+        net = net if isinstance(net, Decimal) else _to_decimal(net)
+        if net > 0:
+            borc_bakiye += net
+        elif net < 0:
+            alacak_bakiye += -net
     return {
         "total": len(cariler),
         "active": sum(1 for cari in cariler if int(cari.get("durum") or 0) == 1),
         "passive": sum(1 for cari in cariler if int(cari.get("durum") or 0) == 0),
         "e_invoice": sum(1 for cari in cariler if int(cari.get("eFaturaMusterisiMi") or 0) == 1),
+        "borc_bakiye": borc_bakiye,
+        "alacak_bakiye": alacak_bakiye,
+        "borc_bakiye_text": _format_tl(borc_bakiye),
+        "alacak_bakiye_text": _format_tl(alacak_bakiye),
     }
 
 
 @cari_bp.route("/")
 @requires_permission('CARI', 'GORUNTULE', CARI_READ_ROLES)
 def index():
-    cariler = get_all_cari_kartlari()
+    cariler = _prepare_cari_rows(get_all_cari_kartlari())
     return render_template(
         "cari/index.html",
         cariler=cariler,

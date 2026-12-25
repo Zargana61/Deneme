@@ -34,6 +34,8 @@
 .cari-stat--green .cari-stat__icon { background: #e8f7ee; color: #16a34a; }
 .cari-stat--red .cari-stat__icon { background: #fdecec; color: #dc2626; }
 .cari-stat--amber .cari-stat__icon { background: #fff5e0; color: #d97706; }
+.cari-stat--teal .cari-stat__icon { background: #e6f7f5; color: #0f766e; }
+.cari-stat--violet .cari-stat__icon { background: #f1ecfe; color: #6d28d9; }
 .cari-stat__body { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
 .cari-stat__label { color: #6b7c93; font-size: 10px; font-weight: 600; line-height: 1.2; }
 .cari-stat__value { color: #0f2233; font-size: 14px; font-weight: 800; line-height: 1.15; }
@@ -79,15 +81,23 @@
 
 /* sutun genislikleri */
 #cariTable th:nth-child(1), #cariTable td:nth-child(1) { width: 7%; }
-#cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: 22%; }
+#cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: 18%; }
 #cariTable th:nth-child(3), #cariTable td:nth-child(3) { width: 8%; }
 #cariTable th:nth-child(4), #cariTable td:nth-child(4) { width: 6%; }
-#cariTable th:nth-child(5), #cariTable td:nth-child(5) { width: 8%; }
-#cariTable th:nth-child(6), #cariTable td:nth-child(6) { width: 13%; }
+#cariTable th:nth-child(5), #cariTable td:nth-child(5) { width: 7%; }
+#cariTable th:nth-child(6), #cariTable td:nth-child(6) { width: 11%; }
 #cariTable th:nth-child(7), #cariTable td:nth-child(7) { width: 5.5%; }
 #cariTable th:nth-child(8), #cariTable td:nth-child(8) { width: 6%; }
 #cariTable th:nth-child(9), #cariTable td:nth-child(9) { width: 6.5%; }
-#cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 18%; text-align: right; }
+#cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 9%; text-align: right; }
+#cariTable th:nth-child(11), #cariTable td:nth-child(11) { width: 16%; text-align: right; }
+
+/* bakiye hucresi */
+#cariTable .cari-bakiye { text-align: right; font-variant-numeric: tabular-nums; }
+#cariTable .cari-bakiye__value { font-weight: 700; font-size: 12px; }
+#cariTable .cari-bakiye__value--borc { color: #b42318; }
+#cariTable .cari-bakiye__value--alacak { color: #15803d; }
+#cariTable .cari-bakiye__value--sifir { color: #94a3b8; font-weight: 600; }
 
 #cariTable .cari-code strong { color: #0f2233; font-weight: 700; letter-spacing: .01em; }
 #cariTable .cari-name { color: #0f2233; font-weight: 600; }
@@ -128,11 +138,12 @@
     #cariTable th:nth-child(7), #cariTable td:nth-child(7),
     #cariTable th:nth-child(8), #cariTable td:nth-child(8) { display: none; }
     #cariTable { min-width: 0; }
-    #cariTable th:nth-child(1), #cariTable td:nth-child(1) { width: 20%; }
-    #cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: 28%; }
-    #cariTable th:nth-child(3), #cariTable td:nth-child(3) { width: 16%; }
-    #cariTable th:nth-child(9), #cariTable td:nth-child(9) { width: 10%; }
-    #cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 26%; }
+    #cariTable th:nth-child(1), #cariTable td:nth-child(1) { width: 17%; }
+    #cariTable th:nth-child(2), #cariTable td:nth-child(2) { width: 25%; }
+    #cariTable th:nth-child(3), #cariTable td:nth-child(3) { width: 13%; }
+    #cariTable th:nth-child(9), #cariTable td:nth-child(9) { width: 8%; }
+    #cariTable th:nth-child(10), #cariTable td:nth-child(10) { width: 11%; }
+    #cariTable th:nth-child(11), #cariTable td:nth-child(11) { width: 26%; }
     #cariTable .cari-actions .btn { flex: 0 0 22px; width: 22px; min-width: 22px; max-width: 22px; height: 26px; min-height: 26px; }
     #cariTable .cari-actions .btn i { font-size: 11px; }
 }

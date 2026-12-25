@@ -7,7 +7,7 @@
 {% block extra_css %}
 <!-- Cari ana listeye ait tablo/fihrist stilleri ayrı dosyada tutulur. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-3') }}">
 <!-- Aynı sayfadaki Cari Kartı Düzenle modalının stilleri. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cariduzenle.css', v='20260821-4') }}">
 {% endblock %}
@@ -45,6 +45,14 @@
                 <div class="cari-stat cari-stat--amber" title="e-Fatura Müşterisi">
                     <span class="cari-stat__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
                     <span class="cari-stat__body"><span class="cari-stat__label">e-Fatura Müşterisi</span><strong class="cari-stat__value">{{ stats.e_invoice }}</strong></span>
+                </div>
+                <div class="cari-stat cari-stat--teal" title="Borç bakiyesi toplamı (bize borçlu cariler)">
+                    <span class="cari-stat__icon"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span>
+                    <span class="cari-stat__body"><span class="cari-stat__label">Borç Bakiye</span><strong class="cari-stat__value">{{ stats.borc_bakiye_text }}</strong></span>
+                </div>
+                <div class="cari-stat cari-stat--violet" title="Alacak bakiyesi toplamı (borçlu olduğumuz cariler)">
+                    <span class="cari-stat__icon"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i></span>
+                    <span class="cari-stat__body"><span class="cari-stat__label">Alacak Bakiye</span><strong class="cari-stat__value">{{ stats.alacak_bakiye_text }}</strong></span>
                 </div>
             </section>
             <div class="cari-hero__actions">
@@ -108,7 +116,7 @@
     <div class="cari-content-layout">
         <div class="table-container cari-table-container">
             <table id="cariTable">
-                <thead><tr><th>Cari Kod</th><th>Firma / Kişi</th><th>Tip</th><th>V.D</th><th>V.No</th><th>Adres</th><th>İl</th><th>İlçe</th><th>Durum</th><th>İşlemler</th></tr></thead>
+                <thead><tr><th>Cari Kod</th><th>Firma / Kişi</th><th>Tip</th><th>V.D</th><th>V.No</th><th>Adres</th><th>İl</th><th>İlçe</th><th>Durum</th><th>Bakiye</th><th>İşlemler</th></tr></thead>
                 <tbody>
             {% for cari in cariler %}
                 {% set active = (cari.durum|int == 1) %}
@@ -124,6 +132,8 @@
                     <td>{{ cari.il or '-' }}</td>
                     <td>{{ cari.ilce or '-' }}</td>
                     <td>{% if active %}<span class="badge badge-success">✓ Aktif</span>{% else %}<span class="badge badge-danger">✕ Pasif</span>{% endif %}</td>
+                    {% set bakiye_baslik = 'Borç bakiye' if cari.bakiyeYon == 'borc' else ('Alacak bakiye' if cari.bakiyeYon == 'alacak' else 'Bakiye yok') %}
+                    <td class="cari-bakiye" data-sort-value="{{ cari.bakiyeNet }}" title="{{ bakiye_baslik }}"><span class="cari-bakiye__value cari-bakiye__value--{{ cari.bakiyeYon }}">{{ cari.bakiyeText }}</span></td>
                     {% set cari_display_name = (cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))).strip() or cari.cariKod or ('Cari #' ~ cari.cariID) %}
                     <td><div class="action-cell cari-actions">
                         {% if can_update %}<button class="btn btn-sm btn-primary" type="button" onclick="openEditCariModal({{ cari.cariID }})" title="Düzenle" aria-label="Düzenle"><i class="fas fa-edit" aria-hidden="true"></i></button>{% endif %}
@@ -136,7 +146,7 @@
                     </div></td>
                 </tr>
             {% else %}
-                <tr><td colspan="10"><div class="empty-state"><i class="fas fa-address-book empty-state-icon"></i><p>Henüz cari kart kaydı bulunmamaktadır.</p></div></td></tr>
+                <tr><td colspan="11"><div class="empty-state"><i class="fas fa-address-book empty-state-icon"></i><p>Henüz cari kart kaydı bulunmamaktadır.</p></div></td></tr>
             {% endfor %}
                 </tbody>
             </table>
@@ -1644,10 +1654,19 @@
                 });
                 th.classList.add(dir === 1 ? 'is-sorted-asc' : 'is-sorted-desc');
                 th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+                const sortValue = cell => {
+                    const raw = cell.dataset.sortValue;
+                    if (raw !== undefined && raw !== '') {
+                        const numeric = Number(raw);
+                        return Number.isFinite(numeric) ? numeric : String(raw).toLocaleLowerCase('tr-TR');
+                    }
+                    return (cell.textContent || '').trim().toLocaleLowerCase('tr-TR');
+                };
                 rows.sort((a, b) => {
-                    const av = (a.children[index].textContent || '').trim().toLocaleLowerCase('tr-TR');
-                    const bv = (b.children[index].textContent || '').trim().toLocaleLowerCase('tr-TR');
-                    return av.localeCompare(bv, 'tr', { numeric: true }) * dir;
+                    const av = sortValue(a.children[index]);
+                    const bv = sortValue(b.children[index]);
+                    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+                    return String(av).localeCompare(String(bv), 'tr', { numeric: true }) * dir;
                 });
                 rows.forEach(row => sortBody.appendChild(row));
             };
