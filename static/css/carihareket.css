@@ -285,10 +285,16 @@
 
 /* Cari Hareket Detayı v2: belge özeti ve finansal bilgi hiyerarşisi */
 .movement-detail-modal .movement-detail-content {
+    /* Flex kolon: baslik ve alt buton cubugu sabit, yalniz govde kayar.
+       Boylece alt butonlar (Duzenle / Iptal / Kapat) hep gorunur kalir. */
+    display: flex;
+    flex-direction: column;
     width: min(940px, calc(100vw - 2rem));
     max-width: 940px;
     max-height: min(820px, calc(100vh - 2rem));
     overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
     border: 1px solid #dfe5ec;
     border-radius: 1rem;
     background: #fff;
@@ -296,6 +302,7 @@
 }
 .movement-detail-modal .modal-header {
     display: flex;
+    flex: 0 0 auto;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
@@ -307,7 +314,9 @@
 .movement-detail-modal .modal-close { color: #8b97a5; font-size: 1.35rem; }
 .movement-detail-modal .modal-close:hover { color: #334155; background: #f1f4f7; }
 .movement-detail-body {
-    max-height: calc(min(820px, 100vh - 2rem) - 9rem);
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
     overflow-y: auto;
     padding: 1.35rem 1.6rem 1.5rem;
     background: #fff;
@@ -369,12 +378,12 @@
 .movement-detail-table tr:last-child td { border-bottom: 0; }
 .movement-detail-table td strong { color: #2c3b50; }
 .movement-detail-table td small { display: block; margin-top: .18rem; color: #8a96a5; font-size: .67rem; }
-.movement-detail-modal .modal-footer { justify-content: flex-end; padding: .85rem 1.6rem; border-top: 1px solid #e8edf2; background: #fbfcfd; }
+.movement-detail-modal .modal-footer { flex: 0 0 auto; justify-content: flex-end; padding: .85rem 1.6rem; border-top: 1px solid #e8edf2; background: #fbfcfd; }
 .movement-detail-modal .modal-footer .btn { min-width: 5.5rem; border-radius: .55rem; font-weight: 700; }
 @media (max-width: 720px) {
     .movement-detail-modal .movement-detail-content { width: calc(100vw - 1rem); max-height: calc(100vh - 1rem); border-radius: .8rem; }
     .movement-detail-modal .modal-header { padding: 1rem 1.05rem .9rem; }
-    .movement-detail-body { max-height: calc(100vh - 8rem); padding: 1rem 1.05rem 1.2rem; }
+    .movement-detail-body { max-height: none; padding: 1rem 1.05rem 1.2rem; }
     .movement-detail-modal .modal-footer { padding: .75rem 1.05rem; }
     .movement-detail-amount-panel { grid-template-columns: 1fr; gap: .8rem; padding: .9rem; }
     .movement-detail-amount-panel > div + div { padding: .8rem 0 0; border-top: 1px solid #d9e4f0; border-left: 0; }
