@@ -27,30 +27,31 @@
             <h1 class="cari-hero__title">Cari Kartlar</h1>
             <p class="cari-hero__desc">Müşteri, tedarikçi ve diğer cari kartlarını tek ekrandan yönetin.</p>
         </div>
-        <div class="cari-hero__actions">
-            <a class="btn cari-btn cari-btn--ghost" href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Cari Hareketler</a>
-            {% if can_add %}<button class="btn cari-btn cari-btn--primary" type="button" onclick="openAddCariModal()"><i class="fas fa-plus" aria-hidden="true"></i> Yeni Cari Kart</button>{% endif %}
+        <div class="cari-hero__side">
+            <section class="cari-stats" aria-label="Cari özet bilgileri">
+                <div class="cari-stat cari-stat--blue" title="Toplam Cari">
+                    <span class="cari-stat__icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                    <span class="cari-stat__body"><span class="cari-stat__label">Toplam Cari</span><strong class="cari-stat__value">{{ stats.total }}</strong></span>
+                </div>
+                <div class="cari-stat cari-stat--green" title="Aktif Cari">
+                    <span class="cari-stat__icon"><i class="fas fa-user-check" aria-hidden="true"></i></span>
+                    <span class="cari-stat__body"><span class="cari-stat__label">Aktif Cari</span><strong class="cari-stat__value">{{ stats.active }}</strong></span>
+                </div>
+                <div class="cari-stat cari-stat--red" title="Pasif Cari">
+                    <span class="cari-stat__icon"><i class="fas fa-user-slash" aria-hidden="true"></i></span>
+                    <span class="cari-stat__body"><span class="cari-stat__label">Pasif Cari</span><strong class="cari-stat__value">{{ stats.passive }}</strong></span>
+                </div>
+                <div class="cari-stat cari-stat--amber" title="e-Fatura Müşterisi">
+                    <span class="cari-stat__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
+                    <span class="cari-stat__body"><span class="cari-stat__label">e-Fatura Müşterisi</span><strong class="cari-stat__value">{{ stats.e_invoice }}</strong></span>
+                </div>
+            </section>
+            <div class="cari-hero__actions">
+                <a class="btn cari-btn cari-btn--ghost" href="{{ url_for('cari.hareketler_index') }}"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Cari Hareketler</a>
+                {% if can_add %}<button class="btn cari-btn cari-btn--primary" type="button" onclick="openAddCariModal()"><i class="fas fa-plus" aria-hidden="true"></i> Yeni Cari Kart</button>{% endif %}
+            </div>
         </div>
     </header>
-
-    <section class="cari-stats" aria-label="Cari özet bilgileri">
-        <div class="cari-stat cari-stat--blue">
-            <span class="cari-stat__icon"><i class="fas fa-users" aria-hidden="true"></i></span>
-            <div class="cari-stat__body"><span class="cari-stat__label">Toplam Cari</span><strong class="cari-stat__value">{{ stats.total }}</strong></div>
-        </div>
-        <div class="cari-stat cari-stat--green">
-            <span class="cari-stat__icon"><i class="fas fa-user-check" aria-hidden="true"></i></span>
-            <div class="cari-stat__body"><span class="cari-stat__label">Aktif Cari</span><strong class="cari-stat__value">{{ stats.active }}</strong></div>
-        </div>
-        <div class="cari-stat cari-stat--red">
-            <span class="cari-stat__icon"><i class="fas fa-user-slash" aria-hidden="true"></i></span>
-            <div class="cari-stat__body"><span class="cari-stat__label">Pasif Cari</span><strong class="cari-stat__value">{{ stats.passive }}</strong></div>
-        </div>
-        <div class="cari-stat cari-stat--amber">
-            <span class="cari-stat__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
-            <div class="cari-stat__body"><span class="cari-stat__label">e-Fatura Müşterisi</span><strong class="cari-stat__value">{{ stats.e_invoice }}</strong></div>
-        </div>
-    </section>
 
     <div class="cari-controls">
     <div class="cari-toolbar" role="search">
