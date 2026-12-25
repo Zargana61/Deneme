@@ -200,6 +200,19 @@
 .movement-table .movement-type,
 .movement-table .direction-badge,
 .movement-table .status-badge { font-size: inherit; }
+/* Durum sutunu: agir pill yerine sade renkli nokta + etiket. */
+.movement-table .status-badge { gap: .35rem; padding: 0; border-radius: 0; background: transparent; font-weight: 600; }
+.movement-table .status-badge::before { content: ''; flex: 0 0 auto; width: .42rem; height: .42rem; border-radius: 50%; background: currentColor; }
+.movement-table .status-badge--beklemede { color: #4b5563; }
+.movement-table .status-badge--beklemede::before { background: #f59e0b; }
+.movement-table .status-badge--tamamlandi { color: #4b5563; }
+.movement-table .status-badge--tamamlandi::before { background: #16a34a; }
+.movement-table .status-badge--kismi { color: #4b5563; }
+.movement-table .status-badge--kismi::before { background: #2563eb; }
+.movement-table .status-badge--iptal { color: #4b5563; }
+.movement-table .status-badge--iptal::before { background: #dc2626; }
+.movement-table thead th:nth-child(6),
+.movement-table tbody td:nth-child(6) { padding-right: 1.1rem; }
 .movement-table .movement-subtype { display: inline; margin-top: 0; margin-left: .3rem; font-size: inherit; }
 .movement-table .amount-cell { min-width: 6.5rem; text-align: right; white-space: nowrap; }
 .movement-table .amount-cell strong { color: #27344b; font-size: inherit; }
