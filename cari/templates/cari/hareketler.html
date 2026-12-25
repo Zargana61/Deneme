@@ -6,7 +6,7 @@
 {% block page_description %}Fatura, tahsilat, çek, senet ve diğer cari hareketlerini yönetin{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20261225-2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20261225-3') }}">
 {% endblock %}
 
 {% block content %}
@@ -51,12 +51,17 @@
             <label class="filter-field"><span>Belge tipi</span><select name="belgeTipi"><option value="">Tümü</option>{% for item in form_data.belge_tipleri %}<option value="{{ item.code }}" {% if selected_filters.get('belgeTipi') == item.code %}selected{% endif %}>{{ item.label }}</option>{% endfor %}</select></label>
             <label class="filter-field"><span>Durum</span><select name="durum"><option value="">Tümü</option>{% for key, label in form_data.durumlar.items() %}<option value="{{ key }}" {% if selected_filters.get('durum') == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
             <div class="movement-filter-actions"><button class="btn btn-secondary" type="submit"><i class="fas fa-filter"></i> Filtrele</button><a class="btn btn-light" href="{{ url_for('cari.hareketler_index') }}">Temizle</a></div>
-            <span class="movement-count">{{ rows|length }} kayıt</span>
         </form>
     </section>
 
     <section class="hareket-panel movement-list-panel" aria-labelledby="movement-list-title">
-        <div class="movement-list-heading"><div><span class="movement-section-kicker">Kayıtlar</span><h3 id="movement-list-title">Cari hareket listesi</h3></div><span class="movement-list-note"><i class="fas fa-circle-info"></i> Detay için satırı açın</span></div>
+        <div class="movement-list-heading">
+            <div><span class="movement-section-kicker">Kayıtlar</span><h3 id="movement-list-title">Cari hareket listesi</h3></div>
+            <div class="movement-list-meta">
+                <span class="movement-count">{{ rows|length }} kayıt</span>
+                <span class="movement-list-note"><i class="fas fa-circle-info"></i> Detay için satırı açın</span>
+            </div>
+        </div>
         <div class="hareket-table-wrap">
             <table class="hareket-table movement-table">
                 <thead><tr><th>Tarih</th><th>Cari</th><th>Belge</th><th>Belge no</th><th>Borç / alacak</th><th>Tutar</th><th>Durum</th><th>Belge özeti</th><th class="movement-action-column"><span class="sr-only">İşlem</span></th></tr></thead>
@@ -65,13 +70,13 @@
                 {% set label = (form_data.belge_tipleri|selectattr('code', 'equalto', row.belgeTipi)|list|first).label if (form_data.belge_tipleri|selectattr('code', 'equalto', row.belgeTipi)|list) else row.belgeTipi %}
                 <tr>
                     <td class="movement-date-cell"><strong>{{ row.hareketTarihi or '-' }}</strong></td>
-                    <td class="movement-cari-cell"><strong>{{ row.cariUnvan or row.cariKod }}</strong><small>{{ row.cariKod }}</small></td>
-                    <td><span class="movement-type movement-type--{{ row.belgeTipi|lower }}">{{ label }}</span>{% if row.belgeAltTipiAdi %}<small class="movement-subtype">{{ row.belgeAltTipiAdi }}</small>{% elif row.belgeAltTipi %}<small class="movement-subtype">{{ row.belgeAltTipi }}</small>{% endif %}</td>
-                    <td class="movement-document-cell">{{ row.belgeNo or '-' }}</td>
+                    <td class="movement-cari-cell" title="{{ row.cariUnvan or row.cariKod }} · {{ row.cariKod }}"><strong>{{ row.cariUnvan or row.cariKod }}</strong><small>{{ row.cariKod }}</small></td>
+                    <td class="movement-type-cell" title="{{ label }}{% if row.belgeAltTipiAdi %} · {{ row.belgeAltTipiAdi }}{% elif row.belgeAltTipi %} · {{ row.belgeAltTipi }}{% endif %}"><span class="movement-type movement-type--{{ row.belgeTipi|lower }}">{{ label }}</span>{% if row.belgeAltTipiAdi %}<small class="movement-subtype">{{ row.belgeAltTipiAdi }}</small>{% elif row.belgeAltTipi %}<small class="movement-subtype">{{ row.belgeAltTipi }}</small>{% endif %}</td>
+                    <td class="movement-document-cell" title="{{ row.belgeNo or '-' }}">{{ row.belgeNo or '-' }}</td>
                     <td><span class="direction-badge direction-badge--{{ 'debit' if row.borcAlacak == 'B' else 'credit' }}">{{ 'Borç' if row.borcAlacak == 'B' else 'Alacak' }}</span></td>
                     <td class="amount-cell"><strong>{{ "{:,.2f}".format(row.tutar|float).replace(',', 'X').replace('.', ',').replace('X', '.') }} {{ row.dovizCinsi }}</strong>{% if row.dovizCinsi != 'TRY' %}<small>{{ "{:,.2f}".format((row.tutarTL or row.yerelTutar or 0)|float).replace(',', 'X').replace('.', ',').replace('X', '.') }} TRY <span>· {{ row.kur or 1 }} kur</span></small>{% endif %}</td>
                     <td><span class="status-badge status-badge--{{ row.durum|lower }}">{{ form_data.durumlar.get(row.durum, row.durum) }}</span></td>
-                    <td class="invoice-summary-cell">{% if row.belgeTipi == 'FATURA' %}<span><i class="fas fa-file-invoice"></i> {{ row.faturaOzetMetin or 'Fatura özeti mevcut' }}</span>{% else %}<span class="muted-cell">{{ row.aciklama or '—' }}</span>{% endif %}</td>
+                    <td class="invoice-summary-cell" title="{% if row.belgeTipi == 'FATURA' %}{{ row.faturaOzetMetin or 'Fatura özeti mevcut' }}{% else %}{{ row.aciklama or '—' }}{% endif %}">{% if row.belgeTipi == 'FATURA' %}<span><i class="fas fa-file-invoice"></i> {{ row.faturaOzetMetin or 'Fatura özeti mevcut' }}</span>{% else %}<span class="muted-cell">{{ row.aciklama or '—' }}</span>{% endif %}</td>
                     <td class="movement-action-cell"><button type="button" class="btn btn-sm btn-secondary movement-detail-button" data-detail-id="{{ row.hareketID }}"><i class="fas fa-eye"></i><span>Detay</span></button></td>
                 </tr>
                 {% else %}
