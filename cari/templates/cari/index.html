@@ -7,7 +7,7 @@
 {% block extra_css %}
 <!-- Cari ana listeye ait tablo/fihrist stilleri ayrı dosyada tutulur. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20260821-7') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-1') }}">
 <!-- Aynı sayfadaki Cari Kartı Düzenle modalının stilleri. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cariduzenle.css', v='20260821-4') }}">
 {% endblock %}
@@ -23,7 +23,6 @@
 
     <header class="cari-hero">
         <div class="cari-hero__copy">
-            <span class="cari-hero__eyebrow"><i class="fas fa-address-book" aria-hidden="true"></i> Cari Yönetimi</span>
             <h1 class="cari-hero__title">Cari Kartlar</h1>
             <p class="cari-hero__desc">Müşteri, tedarikçi ve diğer cari kartlarını tek ekrandan yönetin.</p>
         </div>
@@ -100,6 +99,7 @@
                 <button type="button" class="cari-index-button" data-index="Z" aria-label="Z ile başlayan cariler">Zz</button>
                 <button type="button" class="cari-index-button" data-index="digits" aria-label="0-9 ile başlayan cariler">[0-9]</button>
         </nav>
+        <span class="cari-result-count" id="cariResultCount" aria-live="polite"></span>
     </div>
     </div>
 
@@ -112,7 +112,7 @@
                 {% set active = (cari.durum|int == 1) %}
                 {% set name = cari.firmaAdi or ((cari.ad or '') ~ ' ' ~ (cari.soyad or ''))|trim %}
                 {% set index_source = (name or cari.cariKod or '')|trim %}
-                <tr class="cari-row{% if not active %} cari-row--inactive{% endif %}" data-index="{{ index_source[:1] }}" data-search="{{ (cari.cariKod ~ ' ' ~ name ~ ' ' ~ (cari.vergiDairesi or '') ~ ' ' ~ (cari.vergiNo or '') ~ ' ' ~ (cari.adres or '') ~ ' ' ~ (cari.il or '') ~ ' ' ~ (cari.ilce or ''))|lower }}" data-type="{{ (cari.cariTipAdi or '')|lower }}" data-status="{{ 'active' if active else 'passive' }}">
+                <tr class="cari-row{% if not active %} cari-row--inactive{% endif %}" data-index="{{ index_source[:1] }}" data-search="{{ (cari.cariKod ~ ' ' ~ name ~ ' ' ~ (cari.vergiDairesi or '') ~ ' ' ~ (cari.vergiNo or '') ~ ' ' ~ (cari.adres or '') ~ ' ' ~ (cari.il or '') ~ ' ' ~ (cari.ilce or ''))|lower }}" data-type="{{ (cari.cariTipAdi or '')|lower }}" data-status="{{ 'active' if active else 'passive' }}" data-href="{{ url_for('cari.detay', cari_id=cari.cariID) }}">
                     <td class="cari-code" title="{{ cari.cariKod }}"><strong>{{ cari.cariKod }}</strong></td>
                     <td class="cari-name">{{ name or '-' }}</td>
                     <td><span class="badge badge-primary">{{ cari.cariTipAdi or '-' }}</span></td>
@@ -1607,18 +1607,42 @@
     // Seçili fihrist değeri metin/durum/tip filtreleriyle birlikte uygulanır.
     let selectedIndex = 'all';
     document.querySelectorAll('.cari-row').forEach(row => { row.dataset.index = String(row.dataset.index || '').toLocaleUpperCase('tr-TR'); });
+    // Veri olmayan harf butonlari gizlenir; fihrist yalnizca dolu bas harfleri gosterir.
+    const usedIndexes = new Set([...document.querySelectorAll('.cari-row')].map(row => row.dataset.index));
+    const hasDigits = [...usedIndexes].some(value => /^[0-9]/.test(value));
+    document.querySelectorAll('.cari-index-button').forEach(button => {
+        const key = button.dataset.index;
+        if (key === 'all') return;
+        const filled = key === 'digits' ? hasDigits : usedIndexes.has(key);
+        if (!filled) { button.style.display = 'none'; button.setAttribute('aria-hidden', 'true'); }
+    });
+    // Satira tiklaninca (islem butonlari/etiketler haric) cari detayi acilir.
+    document.querySelectorAll('.cari-row[data-href]').forEach(row => {
+        row.addEventListener('click', event => {
+            if (event.target.closest('a, button, input, select, textarea')) return;
+            window.location.href = row.dataset.href;
+        });
+    });
     // Her filtre değişiminde satır görünürlüğünü tek bir noktadan hesaplarız.
+    const resultCount = document.getElementById('cariResultCount');
     const applyFilters = () => {
         const q = document.getElementById('cariSearch').value.toLocaleLowerCase('tr-TR').trim();
         const status = document.getElementById('cariStatusFilter').value;
         const type = document.getElementById('cariTypeFilter').value;
-        document.querySelectorAll('.cari-row').forEach(row => {
+        const rows = document.querySelectorAll('.cari-row');
+        let visible = 0;
+        rows.forEach(row => {
             const indexMatch = selectedIndex === 'all' || (selectedIndex === 'digits' ? /^[0-9]/.test(row.dataset.index) : row.dataset.index === selectedIndex);
             const textMatch = !q || row.dataset.search.toLocaleLowerCase('tr-TR').includes(q);
             const statusMatch = status === 'all' || row.dataset.status === status;
             const typeMatch = type === 'all' || row.dataset.type === type;
-            row.style.display = indexMatch && textMatch && statusMatch && typeMatch ? '' : 'none';
+            const show = indexMatch && textMatch && statusMatch && typeMatch;
+            row.style.display = show ? '' : 'none';
+            if (show) visible += 1;
         });
+        if (resultCount) {
+            resultCount.textContent = rows.length ? (visible === rows.length ? rows.length + ' cari' : visible + ' / ' + rows.length + ' cari') : '';
+        }
     };
     document.querySelectorAll('.cari-index-button').forEach(button => button.addEventListener('click', () => {
         selectedIndex = button.dataset.index;

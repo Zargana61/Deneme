@@ -50,6 +50,8 @@
 
 /* Harf seridi */
 .cari-index-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cari-result-count { margin-left: auto; align-self: center; color: #6b7c90; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.cari-row[data-href] { cursor: pointer; }
 .cari-index-bar__label { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; color: #7b8a9c; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .cari-index-grid { display: flex; flex-wrap: wrap; gap: 3px; flex: 1 1 auto; min-width: 0; }
 .cari-index-button { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 22px; padding: 0 6px; border: 1px solid #e2e9f0; border-radius: 7px; background: #f8fafc; color: #526176; cursor: pointer; font-size: 10.5px; font-weight: 700; line-height: 1; white-space: nowrap; transition: background .15s ease, border-color .15s ease, color .15s ease; }
