@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+{% block title %}Döviz Kurları | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-coins{% endblock %}
+{% block page_title %}Döviz Kurları{% endblock %}
+{% block page_description %}Günlük döviz kurlarını TCMB'den çekin veya elle düzenleyin{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-1') }}">
+{% endblock %}
+
+{% block content %}
+<div class="kur-page">
+    <div class="kur-toolbar">
+        <form method="get" class="kur-toolbar__form">
+            <label for="kurTarih"><span>Tarih</span><input type="date" id="kurTarih" name="tarih" value="{{ target_date }}" onchange="this.form.submit()"></label>
+            <button class="btn btn-light" type="submit"><i class="fas fa-calendar-day"></i> Göster</button>
+        </form>
+        {% if can_update %}
+        <form method="post" action="{{ url_for('cari.doviz_kurlari_senkronize') }}" class="kur-toolbar__form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="tarih" value="{{ target_date }}">
+            <button class="btn btn-secondary" type="submit"><i class="fas fa-cloud-arrow-down"></i> TCMB'den Çek</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="kur-status{% if not is_fresh %} kur-status--warn{% endif %}">
+        {% if not has_rows %}
+        <i class="fas fa-circle-info"></i> Bu tarih ve öncesi için kayıtlı kur bulunamadı. "TCMB'den Çek" ile güncel kurları alabilir veya değerleri elle girip kaydedebilirsiniz.
+        {% elif not is_fresh %}
+        <i class="fas fa-triangle-exclamation"></i> {{ target_date }} için kur yok; en yakın kayıt <strong>{{ kur_tarihi }}</strong> tarihine ait. Güncellemek için "TCMB'den Çek" butonunu kullanın.
+        {% else %}
+        <i class="fas fa-circle-check"></i> {{ kur_tarihi }} tarihli kurlar gösteriliyor.
+        {% endif %}
+    </div>
+
+    <form method="post" action="{{ url_for('cari.doviz_kurlari_kaydet') }}" class="kur-board">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tarih" value="{{ target_date }}">
+        <div class="table-container kur-table-container">
+            <table class="kur-table">
+                <thead>
+                    <tr>
+                        <th>Döviz</th>
+                        <th>Adı</th>
+                        <th>Forex Alış</th>
+                        <th>Forex Satış</th>
+                        <th>Efektif Alış</th>
+                        <th>Efektif Satış</th>
+                        <th>Kaynak</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <td class="kur-code"><input type="hidden" name="dovizKodu" value="{{ row.dovizKodu }}"><strong>{{ row.dovizKodu }}</strong></td>
+                        <td class="kur-name">{{ row.dovizAdi }}</td>
+                        {% if row.dovizKodu == 'TRY' %}
+                        <td colspan="4" class="kur-cell--fixed">1,000000 (sabit)</td>
+                        {% else %}
+                        <td><input class="kur-input" type="text" inputmode="decimal" name="forexAlis_{{ row.dovizKodu }}" value="{{ row.forexAlis if row.forexAlis is not none else '' }}" {% if not can_update %}disabled{% endif %}></td>
+                        <td><input class="kur-input" type="text" inputmode="decimal" name="forexSatis_{{ row.dovizKodu }}" value="{{ row.forexSatis if row.forexSatis is not none else '' }}" {% if not can_update %}disabled{% endif %}></td>
+                        <td><input class="kur-input" type="text" inputmode="decimal" name="efektifAlis_{{ row.dovizKodu }}" value="{{ row.efektifAlis if row.efektifAlis is not none else '' }}" {% if not can_update %}disabled{% endif %}></td>
+                        <td><input class="kur-input" type="text" inputmode="decimal" name="efektifSatis_{{ row.dovizKodu }}" value="{{ row.efektifSatis if row.efektifSatis is not none else '' }}" {% if not can_update %}disabled{% endif %}></td>
+                        {% endif %}
+                        <td><span class="kur-source kur-source--{{ (row.kaynak or 'yok')|lower }}">{{ row.kaynak or '—' }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="7" class="kur-empty">Döviz tanımı bulunamadı (Tbl_125_DovizTipi).</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if can_update %}
+        <div class="kur-actions">
+            <button class="btn btn-primary" type="submit"><i class="fas fa-floppy-disk"></i> Kurları Kaydet</button>
+            <span class="kur-actions__note">Kaydedilen değerler "MANUEL" kaynağıyla saklanır; tekli ve belge bazlı giriş ekranları kuru buradan otomatik çeker.</span>
+        </div>
+        {% endif %}
+    </form>
+</div>
+{% endblock %}

@@ -1,9 +1,17 @@
-from flask import jsonify, request, session
+from flask import flash, jsonify, redirect, render_template, request, url_for
 
 from . import cari_bp
-from .doviz_services import get_rate, get_tcmb_rates, serialise_rate, sync_tcmb_rates
+from .doviz_services import (
+    get_rate,
+    get_rate_board,
+    get_tcmb_rates,
+    save_manual_rates,
+    serialise_rate,
+    sync_tcmb_rates,
+)
 from shared.helpers import requires_permission
-from .routes import CARI_READ_ROLES, CARI_WRITE_ROLES
+from .routes import CARI_READ_ROLES, CARI_WRITE_ROLES, _cari_ui_permissions
+from cari.services import get_helper_data
 
 
 @cari_bp.route("/doviz/api/kurlar", methods=["GET"])
@@ -35,3 +43,84 @@ def doviz_senkronize():
     result = sync_tcmb_rates(data.get("tarih") or data.get("date"))
     status = 200 if result.get("success") else 400
     return jsonify({"success": bool(result.get("success")), **serialise_rate(result)}), status
+
+
+@cari_bp.route("/doviz-kurlari", methods=["GET"])
+@requires_permission('CARI', 'GORUNTULE', CARI_READ_ROLES)
+def doviz_kurlari_page():
+    """Gunluk doviz kurlari ekrani: TCMB'den cekme ve manuel duzenleme."""
+    target_date = request.args.get("tarih") or None
+    board = get_rate_board(target_date)
+    target = board["targetDate"]
+    kur_tarihi = board["kurTarihi"]
+    cached = {str(row.get("dovizKodu") or "").upper(): row for row in board["rows"]}
+    helpers = get_helper_data()
+    rows = []
+    for item in helpers.get("dovizler") or []:
+        code = str(item.get("dovizKodu") or "").upper()
+        row = cached.get(code) or {}
+        rows.append({
+            "dovizKodu": code,
+            "dovizAdi": item.get("dovizAdi") or row.get("dovizAdi") or code,
+            "forexAlis": row.get("forexAlis"),
+            "forexSatis": row.get("forexSatis"),
+            "efektifAlis": row.get("efektifAlis"),
+            "efektifSatis": row.get("efektifSatis"),
+            "kaynak": row.get("kaynak") or "",
+        })
+    return render_template(
+        "cari/doviz_kurlari.html",
+        target_date=target.isoformat(),
+        kur_tarihi=kur_tarihi.isoformat() if kur_tarihi else "",
+        is_fresh=board["isFresh"],
+        has_rows=bool(board["rows"]),
+        rows=rows,
+        **_cari_ui_permissions("CARI"),
+    )
+
+
+def _kur_board_redirect(target_date):
+    if target_date:
+        return redirect(url_for("cari.doviz_kurlari_page", tarih=target_date))
+    return redirect(url_for("cari.doviz_kurlari_page"))
+
+
+@cari_bp.route("/doviz-kurlari/senkronize", methods=["POST"])
+@requires_permission('CARI', 'GUNCELLE', CARI_WRITE_ROLES)
+def doviz_kurlari_senkronize():
+    """Ekrandan TCMB kurlarini secilen tarih icin ceker."""
+    target_date = request.form.get("tarih") or None
+    result = sync_tcmb_rates(target_date)
+    if result.get("success"):
+        flash(
+            f"TCMB kurları {result.get('kurTarihi')} tarihi için güncellendi ({result.get('count', 0)} kayıt).",
+            "success",
+        )
+    else:
+        flash(result.get("error") or "TCMB kurları alınamadı.", "warning")
+    return _kur_board_redirect(target_date)
+
+
+@cari_bp.route("/doviz-kurlari/kaydet", methods=["POST"])
+@requires_permission('CARI', 'GUNCELLE', CARI_WRITE_ROLES)
+def doviz_kurlari_kaydet():
+    """Ekrandan girilen kurlari manuel olarak kaydeder (kaynak='MANUEL')."""
+    target_date = request.form.get("tarih") or None
+    entries = []
+    for code in request.form.getlist("dovizKodu"):
+        entries.append({
+            "dovizKodu": code,
+            "forexAlis": request.form.get(f"forexAlis_{code}"),
+            "forexSatis": request.form.get(f"forexSatis_{code}"),
+            "efektifAlis": request.form.get(f"efektifAlis_{code}"),
+            "efektifSatis": request.form.get(f"efektifSatis_{code}"),
+        })
+    result = save_manual_rates(target_date, entries)
+    if result.get("success"):
+        flash(
+            f"{result.get('kurTarihi')} tarihli kurlar kaydedildi ({result.get('count', 0)} döviz).",
+            "success",
+        )
+    else:
+        flash(result.get("error") or "Kurlar kaydedilemedi.", "danger")
+    return _kur_board_redirect(target_date)

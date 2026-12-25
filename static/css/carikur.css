@@ -1,0 +1,76 @@
+/*
+ * carikur.css — Döviz Kurları ekranı (günlük kur görüntüleme + manuel düzenleme)
+ */
+
+.kur-page {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 4px 6px 24px;
+    color: #172033;
+}
+
+.kur-toolbar {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px solid #e4ecf3;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(16, 42, 67, .05);
+}
+.kur-toolbar__form { display: inline-flex; align-items: flex-end; gap: 8px; margin: 0; }
+.kur-toolbar__form label { display: flex; flex-direction: column; gap: 4px; }
+.kur-toolbar__form label span { color: #68768a; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.kur-toolbar__form input[type="date"] { height: 34px; padding: 0 10px; border: 1px solid #d8e3ec; border-radius: 9px; background: #fbfdff; color: #1e293b; font-size: 12.5px; }
+.kur-toolbar__form .btn { min-height: 34px; padding: 6px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+
+.kur-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid #d9efe4;
+    border-radius: 12px;
+    background: #f2fbf6;
+    color: #22694b;
+    font-size: 12px;
+    font-weight: 600;
+}
+.kur-status--warn { border-color: #f2e2bd; background: #fff9ec; color: #8a6116; }
+
+.kur-board { display: flex; flex-direction: column; gap: 10px; }
+.kur-table-container { border: 1px solid #e6edf3; border-radius: 14px; background: #fff; box-shadow: 0 8px 22px rgba(16, 42, 67, .05); overflow-x: auto; }
+.kur-table { width: 100%; min-width: 860px; border-collapse: collapse; }
+.kur-table th { padding: 10px 12px; border-bottom: 1px solid #e5eaf0; background: #fafbfd; color: #7b8798; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; text-align: left; white-space: nowrap; }
+.kur-table td { padding: 8px 12px; border-bottom: 1px solid #eef3f7; color: #334155; font-size: 12px; vertical-align: middle; white-space: nowrap; }
+.kur-table tbody tr:last-child td { border-bottom: 0; }
+.kur-code strong { color: #0f2233; font-weight: 800; letter-spacing: .02em; }
+.kur-name { color: #526176; }
+.kur-cell--fixed { color: #94a3b8; font-style: italic; }
+.kur-input { width: 100%; min-width: 96px; height: 30px; padding: 0 8px; border: 1px solid #d8e3ec; border-radius: 8px; background: #fbfdff; color: #1e293b; font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.kur-input:focus { outline: 0; border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgba(59, 130, 246, .12); }
+.kur-input:disabled { background: #f8fafc; color: #64748b; }
+
+.kur-source { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: #eef3f8; color: #526176; font-size: 10.5px; font-weight: 700; }
+.kur-source--manuel { background: #f1ecfe; color: #6d28d9; }
+.kur-source--tcmb { background: #e6f7f5; color: #0f766e; }
+.kur-source--yok { background: #f4f6f8; color: #94a3b8; }
+
+.kur-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.kur-actions .btn { min-height: 36px; padding: 6px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+.kur-actions__note { color: #7b8a9c; font-size: 11px; }
+.kur-empty { padding: 28px 12px; color: #8794a5; text-align: center; }
+
+@media (max-width: 760px) {
+    .kur-page { padding: 4px 0 18px; }
+    .kur-toolbar { align-items: stretch; flex-direction: column; }
+    .kur-toolbar__form { width: 100%; }
+    .kur-toolbar__form label { flex: 1; }
+    .kur-toolbar__form input[type="date"] { width: 100%; }
+    .kur-toolbar__form .btn { flex: 0 0 auto; }
+}

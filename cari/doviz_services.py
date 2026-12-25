@@ -164,16 +164,35 @@ def sync_tcmb_rates(target_date=None):
     return _store_rows(parsed)
 
 
-def _query_rows(target_date, currency=None):
+def _rows_newest_date(rows):
+    """Kur satirlarindaki en yeni tarihi dondurur."""
+    newest = None
+    for row in rows or []:
+        value = row.get("kurTarihi")
+        if isinstance(value, datetime):
+            value = value.date()
+        elif not isinstance(value, date):
+            value = _parse_date(value)
+        if newest is None or value > newest:
+            newest = value
+    return newest
+
+
+def _query_latest_rows(target_date, currency=None):
+    """Hedef tarihe en yakin (<= hedef) tek kur gunune ait satirlari dondurur."""
     conn = get_db_connection()
     if not conn:
         return []
     cursor = None
-    params = [_parse_date(target_date)]
-    where = "kurTarihi<=%s"
-    if currency:
-        where += " AND dovizKodu=%s"
-        params.append(str(currency).upper())
+    target = _parse_date(target_date)
+    currency_code = str(currency or "").strip().upper() or None
+    inner_params = [target]
+    currency_sql = ""
+    if currency_code:
+        currency_sql = " AND dovizKodu=%s"
+        inner_params.append(currency_code)
+    outer_sql = " AND dovizKodu=%s" if currency_code else ""
+    params = tuple(inner_params + ([currency_code] if currency_code else []))
     try:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
@@ -181,10 +200,12 @@ def _query_rows(target_date, currency=None):
             SELECT kurID, kurTarihi, dovizKodu, dovizAdi, birim, forexAlis, forexSatis,
                    efektifAlis, efektifSatis, parite, kaynak, kaynakUrl
             FROM Tbl_126_DovizKur
-            WHERE {where}
-            ORDER BY kurTarihi DESC, dovizKodu
+            WHERE kurTarihi = (
+                SELECT MAX(kurTarihi) FROM Tbl_126_DovizKur WHERE kurTarihi <= %s{currency_sql}
+            ){outer_sql}
+            ORDER BY dovizKodu
             """,
-            tuple(params),
+            params,
         )
         return cursor.fetchall()
     except Error as exc:
@@ -195,26 +216,40 @@ def _query_rows(target_date, currency=None):
 
 
 def get_tcmb_rates(target_date=None, currency=None, refresh=False):
+    """Hedef gunun (yoksa en yakin onceki is gununun) kurlarini dondurur.
+
+    Onbellekteki en yeni tarih hedef tarihten eskiyse TCMB senkronu denenir;
+    senkron basarisiz olursa (hafta sonu/tatil/cevrimdisi) mevcut en yakin kayit
+    kullanilir. Boylece gunluk kur her gun ilk istekte tazelenir.
+    """
     target = _parse_date(target_date)
-    rows = [] if refresh else _query_rows(target, currency)
-    if not rows:
+    if refresh:
         sync_result = sync_tcmb_rates(target)
-        if not sync_result.get("success"):
-            # Arşiv XML’i hafta sonu/resmi tatil için bulunamazsa önceki
-            # iş günlerinin arşivini sırayla dene; varsa önbelleğe de bak.
-            for offset in range(1, 8):
-                candidate = target - timedelta(days=offset)
-                rows = _query_rows(candidate, currency)
-                if rows:
-                    break
-                previous_sync = sync_tcmb_rates(candidate)
-                if previous_sync.get("success"):
-                    rows = _query_rows(candidate, currency)
-                    if rows:
-                        break
-        else:
-            rows = _query_rows(target, currency)
-    return rows
+        if sync_result.get("success"):
+            rows = _query_latest_rows(target, currency)
+            if rows:
+                return rows
+    rows = _query_latest_rows(target, currency)
+    newest = _rows_newest_date(rows)
+    if newest is not None and newest >= target:
+        return rows
+    # Onbellek bos ya da hedef gune gore bayat: TCMB arsivini/bugunu cek.
+    sync_result = sync_tcmb_rates(target)
+    if sync_result.get("success"):
+        synced = _query_latest_rows(target, currency)
+        if synced:
+            return synced
+    if rows:
+        return rows
+    # Onbellekte hic kayit yok: onceki is gunlerinin arsivini sirayla dene.
+    for offset in range(1, 8):
+        candidate = target - timedelta(days=offset)
+        previous_sync = sync_tcmb_rates(candidate)
+        if previous_sync.get("success"):
+            previous = _query_latest_rows(candidate, currency)
+            if previous:
+                return previous
+    return []
 
 
 def get_rate(currency, target_date=None, rate_type="FOREX_SELLING"):
@@ -234,7 +269,7 @@ def get_rate(currency, target_date=None, rate_type="FOREX_SELLING"):
                 "error": sync_result.get("error") or f"{currency} için TCMB kuru alınamadı.",
                 "error_code": sync_result.get("error_code") or "TCMB_SYNC_ERROR",
             }
-        rows = _query_rows(target, currency)
+        rows = _query_latest_rows(target, currency)
         row = next((item for item in rows if str(item.get("dovizKodu")).upper() == currency), None)
     if not row:
         return {"error": f"{currency} için TCMB kuru bulunamadı.", "error_code": "RATE_NOT_FOUND"}
@@ -254,6 +289,95 @@ def get_rate(currency, target_date=None, rate_type="FOREX_SELLING"):
         "kurTuru": rate_type,
         "source": "TCMB",
     }
+
+
+def get_rate_board(target_date=None):
+    """Doviz Kurlari ekrani icin hedef tarihe en yakin kurlari ve tazelik bilgisini dondurur."""
+    target = _parse_date(target_date)
+    rows = _query_latest_rows(target)
+    newest = _rows_newest_date(rows)
+    return {
+        "success": True,
+        "targetDate": target,
+        "rows": rows,
+        "kurTarihi": newest,
+        "isFresh": bool(newest and newest >= target),
+    }
+
+
+def save_manual_rates(target_date, entries):
+    """Gunluk kurlari manuel olarak kaydeder (kaynak='MANUEL').
+
+    entries: [{"dovizKodu": "USD", "forexAlis": "51,10", "forexSatis": "51,55", ...}]
+    Bos birakilan alanlar NULL yazilir; TRY satirlari yok sayilir.
+    """
+    target = _parse_date(target_date)
+    cleaned = []
+    for item in entries or []:
+        code = str(item.get("dovizKodu") or "").strip().upper()
+        if not code or code == "TRY" or len(code) > 10:
+            continue
+        values = {}
+        for field in ("forexAlis", "forexSatis", "efektifAlis", "efektifSatis", "parite"):
+            raw = item.get(field)
+            if raw in (None, ""):
+                values[field] = None
+                continue
+            try:
+                amount = Decimal(str(raw).strip().replace(",", "."))
+            except (InvalidOperation, TypeError, ValueError):
+                return {"success": False, "error": f"{code} için geçersiz kur değeri: {raw}"}
+            if amount <= 0:
+                return {"success": False, "error": f"{code} için kur değeri sıfırdan büyük olmalıdır."}
+            values[field] = amount
+        if all(values[field] is None for field in ("forexAlis", "forexSatis", "efektifAlis", "efektifSatis")):
+            continue
+        values["dovizKodu"] = code
+        cleaned.append(values)
+    if not cleaned:
+        return {"success": False, "error": "Kaydedilecek kur değeri bulunamadı."}
+    conn = get_db_connection()
+    if not conn:
+        return {"success": False, "error": "Veritabanı bağlantısı kurulamadı."}
+    cursor = None
+    try:
+        cursor = conn.cursor(dictionary=True)
+        for item in cleaned:
+            cursor.execute(
+                "SELECT dovizAdi, birim FROM Tbl_126_DovizKur WHERE dovizKodu=%s ORDER BY kurTarihi DESC LIMIT 1",
+                (item["dovizKodu"],),
+            )
+            known = cursor.fetchone() or {}
+            cursor.execute(
+                """
+                INSERT INTO Tbl_126_DovizKur
+                    (kurTarihi, dovizKodu, dovizAdi, birim, forexAlis, forexSatis,
+                     efektifAlis, efektifSatis, parite, kaynak, kaynakUrl, hamVeri)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'MANUEL', NULL, NULL)
+                ON DUPLICATE KEY UPDATE
+                    dovizAdi=VALUES(dovizAdi), forexAlis=VALUES(forexAlis),
+                    forexSatis=VALUES(forexSatis), efektifAlis=VALUES(efektifAlis),
+                    efektifSatis=VALUES(efektifSatis), parite=VALUES(parite),
+                    kaynak='MANUEL', kaynakUrl=NULL, hamVeri=NULL,
+                    cekilmeTarihi=CURRENT_TIMESTAMP
+                """,
+                (
+                    target, item["dovizKodu"], known.get("dovizAdi") or item["dovizKodu"],
+                    known.get("birim") or Decimal("1"),
+                    item["forexAlis"], item["forexSatis"], item["efektifAlis"], item["efektifSatis"],
+                    item["parite"],
+                ),
+            )
+        conn.commit()
+        return {"success": True, "kurTarihi": target, "count": len(cleaned)}
+    except Error as exc:
+        conn.rollback()
+        logger.exception("Manuel kurlar kaydedilemedi", exc_info=exc)
+        if getattr(exc, "errno", None) in (1054, 1146):
+            return {"success": False, "error": "Tbl_126_DovizKur tablosu bulunamadı. Önce döviz kuru migration'ını çalıştırın."}
+        return {"success": False, "error": "Kurlar kaydedilemedi."}
+    finally:
+        _close(cursor, conn)
 
 
 def serialise_rate(rate):
