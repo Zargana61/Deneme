@@ -7,7 +7,7 @@
 {% block extra_css %}
 <!-- Cari ana listeye ait tablo/fihrist stilleri ayrı dosyada tutulur. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-2') }}">
 <!-- Aynı sayfadaki Cari Kartı Düzenle modalının stilleri. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cariduzenle.css', v='20260821-4') }}">
 {% endblock %}
@@ -36,10 +36,12 @@
                     <span class="cari-stat__icon"><i class="fas fa-user-check" aria-hidden="true"></i></span>
                     <span class="cari-stat__body"><span class="cari-stat__label">Aktif Cari</span><strong class="cari-stat__value">{{ stats.active }}</strong></span>
                 </div>
+                {% if stats.passive %}
                 <div class="cari-stat cari-stat--red" title="Pasif Cari">
                     <span class="cari-stat__icon"><i class="fas fa-user-slash" aria-hidden="true"></i></span>
                     <span class="cari-stat__body"><span class="cari-stat__label">Pasif Cari</span><strong class="cari-stat__value">{{ stats.passive }}</strong></span>
                 </div>
+                {% endif %}
                 <div class="cari-stat cari-stat--amber" title="e-Fatura Müşterisi">
                     <span class="cari-stat__icon"><i class="fas fa-file-invoice" aria-hidden="true"></i></span>
                     <span class="cari-stat__body"><span class="cari-stat__label">e-Fatura Müşterisi</span><strong class="cari-stat__value">{{ stats.e_invoice }}</strong></span>
@@ -1622,6 +1624,50 @@
             if (event.target.closest('a, button, input, select, textarea')) return;
             window.location.href = row.dataset.href;
         });
+    });
+    // Siralanabilir sutunlar: basliklara tiklayarak (Islemler haric) siralama yapilir.
+    const cariTable = document.getElementById('cariTable');
+    if (cariTable) {
+        const sortBody = cariTable.querySelector('tbody');
+        const sortHeaders = [...cariTable.querySelectorAll('thead th')].slice(0, -1);
+        sortHeaders.forEach((th, index) => {
+            th.classList.add('cari-th--sortable');
+            th.tabIndex = 0;
+            th.setAttribute('aria-sort', 'none');
+            const sortByColumn = () => {
+                const rows = [...sortBody.querySelectorAll('.cari-row')];
+                if (!rows.length) return;
+                const dir = th.classList.contains('is-sorted-asc') ? -1 : 1;
+                sortHeaders.forEach(item => {
+                    item.classList.remove('is-sorted-asc', 'is-sorted-desc');
+                    item.setAttribute('aria-sort', 'none');
+                });
+                th.classList.add(dir === 1 ? 'is-sorted-asc' : 'is-sorted-desc');
+                th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+                rows.sort((a, b) => {
+                    const av = (a.children[index].textContent || '').trim().toLocaleLowerCase('tr-TR');
+                    const bv = (b.children[index].textContent || '').trim().toLocaleLowerCase('tr-TR');
+                    return av.localeCompare(bv, 'tr', { numeric: true }) * dir;
+                });
+                rows.forEach(row => sortBody.appendChild(row));
+            };
+            th.addEventListener('click', sortByColumn);
+            th.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); sortByColumn(); }
+            });
+        });
+    }
+    // '/' tusu arama kutusuna odaklanir; form alanlari ve acik pencereler haric.
+    document.addEventListener('keydown', event => {
+        if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (modal.classList.contains('show') || lookupModal.classList.contains('show')) return;
+        const target = event.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+        const search = document.getElementById('cariSearch');
+        if (!search) return;
+        event.preventDefault();
+        search.focus();
+        search.select();
     });
     // Her filtre değişiminde satır görünürlüğünü tek bir noktadan hesaplarız.
     const resultCount = document.getElementById('cariResultCount');
