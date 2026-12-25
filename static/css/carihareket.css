@@ -34,8 +34,20 @@
     margin: 0;
     padding-left: .5rem;
     padding-right: .5rem;
+    /* Calisma alani: ust bloklar sabit kalir, liste paneli kalan yuksekligi alir
+       ve yalnizca liste kendi icinde kayar (tum ekran kaymaz). */
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    padding-top: .75rem;
+    padding-bottom: .6rem;
     color: var(--movement-ink);
 }
+.movement-workspace-header,
+.movement-summary-grid,
+.movement-filter-panel { flex: 0 0 auto; }
 
 .movement-workspace-header {
     display: flex;
@@ -176,13 +188,13 @@
 .movement-filter-actions { display: flex; align-items: center; gap: .4rem; }
 .movement-filter-actions .btn { min-height: 2.1rem; padding: .3rem .7rem; font-size: .78rem; white-space: nowrap; }
 
-.movement-list-panel { overflow: hidden; }
-.movement-list-heading { padding: 1rem 1.1rem .85rem; }
+.movement-list-panel { flex: 1 1 auto; min-height: 18rem; display: flex; flex-direction: column; overflow: hidden; }
+.movement-list-heading { flex: 0 0 auto; padding: 1rem 1.1rem .85rem; }
 .movement-list-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .1rem; }
 .movement-list-meta .movement-count { color: #4b5a6e; font-weight: 800; }
 .movement-list-note { color: #8a96a6; font-size: .73rem; white-space: nowrap; }
 .movement-list-note i { margin-right: .25rem; color: #91a1b4; }
-.movement-table-wrap { overflow-x: auto; }
+.movement-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .movement-table { width: 100%; min-width: 1120px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .movement-table th,
 .movement-table td { box-sizing: border-box; }
@@ -196,7 +208,7 @@
 .movement-table th:nth-child(7), .movement-table td:nth-child(7) { width: 8%; }
 .movement-table th:nth-child(8), .movement-table td:nth-child(8) { width: 20%; }
 .movement-table th:nth-child(9), .movement-table td:nth-child(9) { width: 8%; }
-.movement-table thead th { padding: .7rem .8rem; border-top: 1px solid #edf0f4; border-bottom: 1px solid #e5eaf0; color: #7b8798; background: #fafbfd; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.movement-table thead th { position: sticky; top: 0; z-index: 2; padding: .7rem .8rem; border-top: 1px solid #edf0f4; border-bottom: 1px solid #e5eaf0; color: #7b8798; background: #fafbfd; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .movement-table tbody td { padding: .58rem .8rem; border-bottom: 1px solid #edf0f4; color: #445268; font-size: .78rem; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .movement-table tbody tr:last-child td { border-bottom: 0; }
 .movement-table tbody tr:hover td { background: #fbfdff; }
@@ -249,6 +261,11 @@
     .movement-filter-actions { justify-content: flex-start; }
 }
 @media (max-width: 760px) {
+    /* Dar ekranda sayfa dogal akisla kayar; ic kaydirma kapatilir. */
+    .cari-hareket-page.movement-workspace { display: block; height: auto; }
+    .movement-list-panel { display: block; min-height: 0; }
+    .movement-table-wrap { overflow-x: auto; overflow-y: visible; }
+    .movement-table thead th { position: static; }
     .movement-workspace-header { align-items: flex-start; flex-direction: column; }
     .movement-header-actions { width: 100%; justify-content: flex-start; }
     .movement-entry-link { width: 100%; }
