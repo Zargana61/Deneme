@@ -183,14 +183,25 @@
 .movement-list-note { color: #8a96a6; font-size: .73rem; white-space: nowrap; }
 .movement-list-note i { margin-right: .25rem; color: #91a1b4; }
 .movement-table-wrap { overflow-x: auto; }
-.movement-table { min-width: 1120px; border-collapse: separate; border-spacing: 0; }
+.movement-table { width: 100%; min-width: 1120px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.movement-table th,
+.movement-table td { box-sizing: border-box; }
+/* Sabit yerlesim: sutunlar yuzdeyle paylasilir, uzun metin ellipsis ile kirpilir; Islem sutunu hep ekranda kalir. */
+.movement-table th:nth-child(1), .movement-table td:nth-child(1) { width: 7%; }
+.movement-table th:nth-child(2), .movement-table td:nth-child(2) { width: 17%; }
+.movement-table th:nth-child(3), .movement-table td:nth-child(3) { width: 14%; }
+.movement-table th:nth-child(4), .movement-table td:nth-child(4) { width: 11%; }
+.movement-table th:nth-child(5), .movement-table td:nth-child(5) { width: 7%; }
+.movement-table th:nth-child(6), .movement-table td:nth-child(6) { width: 8%; }
+.movement-table th:nth-child(7), .movement-table td:nth-child(7) { width: 8%; }
+.movement-table th:nth-child(8), .movement-table td:nth-child(8) { width: 20%; }
+.movement-table th:nth-child(9), .movement-table td:nth-child(9) { width: 8%; }
 .movement-table thead th { padding: .7rem .8rem; border-top: 1px solid #edf0f4; border-bottom: 1px solid #e5eaf0; color: #7b8798; background: #fafbfd; font-size: .66rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.movement-table tbody td { padding: .58rem .8rem; border-bottom: 1px solid #edf0f4; color: #445268; font-size: .78rem; vertical-align: middle; white-space: nowrap; }
+.movement-table tbody td { padding: .58rem .8rem; border-bottom: 1px solid #edf0f4; color: #445268; font-size: .78rem; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .movement-table tbody tr:last-child td { border-bottom: 0; }
 .movement-table tbody tr:hover td { background: #fbfdff; }
 .movement-table thead th:nth-child(6) { text-align: right; }
 .movement-date-cell { color: #52647c !important; white-space: nowrap; }
-.movement-cari-cell { min-width: 11rem; }
 /* Tablo genelinde tek punto: bold ogeler bold kalir,small/badge'ler de ayni boyutu kullanir. */
 .movement-table .movement-cari-cell strong { display: inline; color: #27344b; font-size: inherit; }
 .movement-table .movement-cari-cell small { display: inline; margin-top: 0; color: #8995a5; font-size: inherit; }
@@ -214,15 +225,15 @@
 .movement-table thead th:nth-child(6),
 .movement-table tbody td:nth-child(6) { padding-right: 1.1rem; }
 .movement-table .movement-subtype { display: inline; margin-top: 0; margin-left: .3rem; font-size: inherit; }
-.movement-table .amount-cell { min-width: 6.5rem; text-align: right; white-space: nowrap; }
+.movement-table .amount-cell { text-align: right; white-space: nowrap; }
 .movement-table .amount-cell strong { color: #27344b; font-size: inherit; }
 .movement-table .amount-cell small { display: inline; margin-top: 0; margin-left: .35rem; color: #7c8a9c; font-size: inherit; }
 .movement-table .amount-cell small span { color: #9aa5b3; }
-.movement-table .invoice-summary-cell { min-width: 13rem; color: #4d6179; font-size: .72rem; }
-.movement-table .invoice-summary-cell span { display: inline-block; max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-size: inherit; }
+.movement-table .invoice-summary-cell { color: #4d6179; font-size: .72rem; }
+.movement-table .invoice-summary-cell span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; }
 .movement-table .invoice-summary-cell i { color: #7d9bbe; margin-right: .3rem; }
 .movement-table .movement-action-column,
-.movement-table .movement-action-cell { width: 5.5rem; text-align: right; }
+.movement-table .movement-action-cell { text-align: right; }
 .movement-action-cell .movement-detail-button { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .35rem .55rem; border-radius: .5rem; font-size: .72rem; }
 .movement-action-cell .movement-detail-button i { font-size: .68rem; }
 .movement-empty { display: grid; place-items: center; gap: .4rem; min-height: 12rem; color: #8794a5; text-align: center; }
