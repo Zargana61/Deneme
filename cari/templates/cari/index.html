@@ -7,7 +7,7 @@
 {% block extra_css %}
 <!-- Cari ana listeye ait tablo/fihrist stilleri ayrı dosyada tutulur. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-3') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cariindex.css', v='20261225-4') }}">
 <!-- Aynı sayfadaki Cari Kartı Düzenle modalının stilleri. -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cariduzenle.css', v='20260821-4') }}">
 {% endblock %}
@@ -70,6 +70,12 @@
         </div>
         <select id="cariStatusFilter" class="cari-select" aria-label="Cari durum filtresi"><option value="all">Tüm durumlar</option><option value="active">Aktif</option><option value="passive">Pasif</option></select>
         <select id="cariTypeFilter" class="cari-select" aria-label="Cari tipi filtresi"><option value="all">Tüm tipler</option>{% for tip in helpers.cari_tipleri %}<option value="{{ tip.cariTipAdi|lower }}">{{ tip.cariTipAdi }}</option>{% endfor %}</select>
+        {% if can_export %}
+        <div class="cari-export" role="group" aria-label="Listeyi dışa aktar" data-csv-url="{{ url_for('cari.list_export', export_format='csv') }}" data-xlsx-url="{{ url_for('cari.list_export', export_format='xlsx') }}">
+            <a class="cari-export__btn" id="cariExportCsv" href="{{ url_for('cari.list_export', export_format='csv') }}" title="CSV olarak indir"><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</a>
+            <a class="cari-export__btn" id="cariExportXlsx" href="{{ url_for('cari.list_export', export_format='xlsx') }}" title="Excel olarak indir"><i class="fas fa-file-excel" aria-hidden="true"></i> Excel</a>
+        </div>
+        {% endif %}
     </div>
 
     <div class="cari-index-bar">
@@ -1708,12 +1714,30 @@
         if (resultCount) {
             resultCount.textContent = rows.length ? (visible === rows.length ? rows.length + ' cari' : visible + ' / ' + rows.length + ' cari') : '';
         }
+        syncExportLinks();
     };
     document.querySelectorAll('.cari-index-button').forEach(button => button.addEventListener('click', () => {
         selectedIndex = button.dataset.index;
         document.querySelectorAll('.cari-index-button').forEach(item => item.classList.toggle('is-selected', item === button));
         applyFilters();
     }));
+    // Disa aktarma baglantilari guncel filtrelerle eszamanli tutulur.
+    const exportGroup = document.querySelector('.cari-export');
+    const syncExportLinks = () => {
+        if (!exportGroup) return;
+        const params = new URLSearchParams();
+        const q = document.getElementById('cariSearch').value.trim();
+        const status = document.getElementById('cariStatusFilter').value;
+        const type = document.getElementById('cariTypeFilter').value;
+        if (q) params.set('q', q);
+        if (status && status !== 'all') params.set('durum', status);
+        if (type && type !== 'all') params.set('tip', type);
+        const query = params.toString();
+        const csv = document.getElementById('cariExportCsv');
+        const xlsx = document.getElementById('cariExportXlsx');
+        if (csv) csv.href = exportGroup.dataset.csvUrl + (query ? '?' + query : '');
+        if (xlsx) xlsx.href = exportGroup.dataset.xlsxUrl + (query ? '?' + query : '');
+    };
     document.getElementById('cariSearch').addEventListener('input', applyFilters);
     document.getElementById('cariStatusFilter').addEventListener('change', applyFilters);
     document.getElementById('cariTypeFilter').addEventListener('change', applyFilters);

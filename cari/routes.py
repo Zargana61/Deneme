@@ -38,6 +38,7 @@ from shared.helpers import requires_roles, requires_permission
 from services.permission_service import has_permission
 from maildesk.services import get_maildesk_contacts
 from cari.ekstre_services import build_export, get_cari_ekstre, send_report_email
+from cari.list_export_services import build_cari_list_export
 
 
 # USER tek başına cari modülüne erişim vermez; erişim kullanıcı-modül
@@ -164,6 +165,30 @@ def _cari_stats(cariler):
     }
 
 
+def _filter_cari_rows(cariler, args):
+    """Liste disa aktariminda arama/durum/tip filtrelerini uygular."""
+    durum = (args.get("durum") or "").strip().lower()
+    tip = (args.get("tip") or "").strip().lower()
+    query = (args.get("q") or "").strip().lower()
+    rows = []
+    for cari in cariler:
+        if durum in ("active", "passive"):
+            is_active = int(cari.get("durum") or 0) == 1
+            if is_active != (durum == "active"):
+                continue
+        if tip and tip != "all" and (cari.get("cariTipAdi") or "").lower() != tip:
+            continue
+        if query:
+            haystack = " ".join(str(cari.get(key) or "") for key in (
+                "cariKod", "firmaAdi", "ad", "soyad", "vergiDairesi",
+                "vergiNo", "adres", "il", "ilce",
+            )).lower()
+            if query not in haystack:
+                continue
+        rows.append(cari)
+    return rows
+
+
 @cari_bp.route("/")
 @requires_permission('CARI', 'GORUNTULE', CARI_READ_ROLES)
 def index():
@@ -176,6 +201,22 @@ def index():
         lookup_definitions=get_lookup_definitions(),
         can_write=_can_write_cari(),
         **_cari_ui_permissions('CARI'),
+    )
+
+
+@cari_bp.route("/disa-aktar/<string:export_format>")
+@requires_permission('CARI', 'EXPORT', CARI_READ_ROLES)
+def list_export(export_format):
+    """Cari listesini guncel filtrelerle CSV/Excel olarak indirir."""
+    cariler = _filter_cari_rows(_prepare_cari_rows(get_all_cari_kartlari()), request.args)
+    result = build_cari_list_export(cariler, export_format)
+    if not result.get("success"):
+        return jsonify(result), 400
+    return send_file(
+        io.BytesIO(result["content"]),
+        mimetype=result["mime"],
+        as_attachment=True,
+        download_name=result["filename"],
     )
 
 
