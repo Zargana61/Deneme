@@ -66,6 +66,43 @@
 .kur-actions__note { color: #7b8a9c; font-size: 11px; }
 .kur-empty { padding: 28px 12px; color: #8794a5; text-align: center; }
 
+/* ---------- Aynı sayfa içinde açılan Günlük Kurlar modalı ---------- */
+.rate-board-modal { z-index: 2100; }
+.rate-board-content {
+    display: flex;
+    flex-direction: column;
+    width: min(780px, calc(100vw - 2rem));
+    max-width: 780px;
+    max-height: min(680px, calc(100vh - 2rem));
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid #dfe5ec;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 24px 80px rgba(15, 23, 42, .22);
+}
+.rate-board-content .modal-header { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.05rem 1.4rem .9rem; border-bottom: 1px solid #e8edf2; background: #fff; }
+.rate-board-content .modal-header h3 { margin: .28rem 0 0; color: #172033; font-size: 1.15rem; letter-spacing: -.02em; }
+.rate-board-content .modal-close { background: transparent; border: 0; color: #8b97a5; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.rate-board-content .modal-close:hover { color: #334155; }
+.rate-board-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem 1.4rem 1.1rem; background: #fff; }
+.rate-board-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.rate-board-toolbar label { display: inline-flex; align-items: center; gap: 6px; color: #68768a; font-size: 11px; font-weight: 700; }
+.rate-board-toolbar input[type="date"] { height: 32px; padding: 0 8px; border: 1px solid #d8e3ec; border-radius: 8px; background: #fbfdff; color: #1e293b; font-size: 12px; }
+.rate-board-toolbar .btn { min-height: 32px; padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.rate-board-status { display: block; min-height: 16px; margin-bottom: 8px; color: #64748b; font-size: 11.5px; font-weight: 600; }
+.rate-board-status[data-state="ok"] { color: #22694b; }
+.rate-board-status[data-state="warn"] { color: #8a6116; }
+.rate-board-status[data-state="error"] { color: #b42318; }
+.rate-board-table-container { max-height: 300px; overflow: auto; border: 1px solid #e6edf3; border-radius: 12px; }
+.rate-board-table { min-width: 560px; }
+.rate-board-table thead th { position: sticky; top: 0; z-index: 1; }
+.rate-board-table .kur-name { color: #8a96a5; font-size: 11px; }
+.rate-board-content .modal-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 8px; padding: .8rem 1.4rem; border-top: 1px solid #e8edf2; background: #fbfcfd; }
+.kur-manage-link { color: #2563eb; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.kur-manage-link:hover { color: #1d4ed8; }
+
 @media (max-width: 760px) {
     .kur-page { padding: 4px 0 18px; }
     .kur-toolbar { align-items: stretch; flex-direction: column; }

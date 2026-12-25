@@ -45,6 +45,25 @@ def doviz_senkronize():
     return jsonify({"success": bool(result.get("success")), **serialise_rate(result)}), status
 
 
+@cari_bp.route("/doviz/api/kaydet", methods=["POST"])
+@requires_permission('CARI', 'GUNCELLE', CARI_WRITE_ROLES)
+def doviz_kur_kaydet():
+    """Modal/ekran icin JSON ile manuel kur kaydi (kaynak='MANUEL')."""
+    data = request.get_json(silent=True) or {}
+    result = save_manual_rates(
+        data.get("tarih") or data.get("date"),
+        data.get("rows") or data.get("entries") or [],
+    )
+    if not result.get("success"):
+        return jsonify({"success": False, "error": result.get("error") or "Kurlar kaydedilemedi."}), 400
+    return jsonify({
+        "success": True,
+        "kurTarihi": str(result.get("kurTarihi")),
+        "count": result.get("count", 0),
+        "message": f"{result.get('kurTarihi')} tarihli kurlar kaydedildi ({result.get('count', 0)} döviz).",
+    }), 200
+
+
 @cari_bp.route("/doviz-kurlari", methods=["GET"])
 @requires_permission('CARI', 'GORUNTULE', CARI_READ_ROLES)
 def doviz_kurlari_page():

@@ -7,11 +7,15 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/carihareket.css', v='20261225-8') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/carikur.css', v='20261225-2') }}">
 {% endblock %}
 
 {% block content %}
 <div class="cari-hareket-page movement-workspace" data-cari-hareket data-csrf="{{ csrf_token() }}"
-     data-detail-base="{{ url_for('cari.hareketler_detail', hareket_id=0) }}">
+     data-detail-base="{{ url_for('cari.hareketler_detail', hareket_id=0) }}"
+     data-rate-list-url="{{ url_for('cari.doviz_kurlar') }}"
+     data-rate-sync-url="{{ url_for('cari.doviz_senkronize') }}"
+     data-rate-save-url="{{ url_for('cari.doviz_kur_kaydet') }}">
 
     <section class="movement-workspace-header" aria-labelledby="movement-page-title">
         <div class="movement-title-block">
@@ -28,7 +32,7 @@
                 <i class="fas fa-table-list"></i><span><strong>Belge Bazlı Giriş</strong><small>Cari ve belge seçimi sonrası evrak formu</small></span><i class="fas fa-arrow-right"></i>
             </a>
             {% endif %}
-            <a class="movement-help-link" href="{{ url_for('cari.doviz_kurlari_page') }}"><i class="fas fa-coins"></i> Günlük Kurlar</a>
+            <a class="movement-help-link" href="{{ url_for('cari.doviz_kurlari_page') }}" data-rate-board-open><i class="fas fa-coins"></i> Günlük Kurlar</a>
             <a class="movement-help-link" href="{{ url_for('helpcenter.article', slug='cari-hareketler') }}"><i class="fas fa-circle-question"></i> Kullanım rehberi</a>
         </div>
     </section>
@@ -96,5 +100,7 @@
         <div class="modal-footer"><div class="movement-modal-actions">{% if can_update %}<a class="btn btn-light" id="movementEditLink" href="#"><i class="fas fa-pen"></i> Düzenle</a>{% endif %}{% if can_delete %}<button class="btn btn-outline-danger" id="movementDeleteButton" type="button"><i class="fas fa-ban"></i> Evrakı İptal Et</button>{% endif %}</div><button class="btn btn-secondary" type="button" data-close-movement-detail>Kapat</button></div>
     </div>
 </div>
+{% set kur_modal_currencies = form_data.dovizler %}
+{% include 'cari/_doviz_kur_modal.html' %}
 {% endblock %}
-{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20260825-2') }}"></script>{% endblock %}
+{% block extra_js %}<script src="{{ url_for('static', filename='js/cari-hareketler.js', v='20261225-1') }}"></script>{% endblock %}

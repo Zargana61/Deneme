@@ -31,6 +31,115 @@
     };
     const csrfHeaders = root => ({'Content-Type': 'application/json', 'X-CSRF-Token': root.dataset.csrf || ''});
 
+    // Gunluk doviz kurlari modali: "Gunluk kurlari yonet" baglantisi ayni sayfada
+    // dialog acar; TCMB'den cekme ve manuel kaydetme islemlerini yapar.
+    function initRateBoardModal(root, options = {}) {
+        const modal = qs('#rateBoardModal');
+        if (!modal) return null;
+        const dateInput = qs('#rateBoardDate', modal);
+        const statusEl = qs('#rateBoardStatus', modal);
+        const saveButton = qs('#rateBoardSave', modal);
+        const syncButton = qs('#rateBoardSync', modal);
+        const setMessage = (text, state = '') => {
+            if (!statusEl) return;
+            statusEl.textContent = text || '';
+            if (state) statusEl.dataset.state = state; else delete statusEl.dataset.state;
+        };
+        const field = (code, name) => qs(`[data-rate-code="${code}"][data-rate-field="${name}"]`, modal);
+        const fillRows = rows => {
+            qsa('[data-rate-code]', modal).forEach(input => { input.value = ''; });
+            (rows || []).forEach(row => {
+                const code = String(row.dovizKodu || '').toUpperCase();
+                ['forexAlis', 'forexSatis', 'efektifAlis', 'efektifSatis'].forEach(name => {
+                    const input = field(code, name);
+                    if (!input) return;
+                    const value = row[name];
+                    input.value = value === null || value === undefined ? '' : String(value).replace('.', ',');
+                });
+            });
+        };
+        const loadBoard = async () => {
+            const fallbackDate = (options.defaultDate && options.defaultDate()) || today();
+            const targetDate = dateInput?.value || fallbackDate;
+            if (dateInput && !dateInput.value) dateInput.value = targetDate;
+            setMessage('Kurlar yükleniyor...', '');
+            try {
+                const url = new URL(root.dataset.rateListUrl || '/cari/doviz/api/kurlar', window.location.origin);
+                url.searchParams.set('tarih', targetDate);
+                const result = await requestJson(url.toString());
+                const rows = result.rows || [];
+                fillRows(rows);
+                const rateDate = String(rows[0]?.kurTarihi || '').slice(0, 10);
+                if (rateDate && rateDate !== targetDate) {
+                    setMessage(`${targetDate} için kur yok; ${rateDate} tarihli kurlar gösteriliyor.`, 'warn');
+                } else if (rows.length) {
+                    setMessage(`${targetDate} tarihli kurlar yüklendi.`, 'ok');
+                } else {
+                    setMessage(`${targetDate} için kayıtlı kur bulunamadı; TCMB'den çekebilir veya elle girebilirsiniz.`, 'warn');
+                }
+            } catch (error) {
+                setMessage(`Kurlar alınamadı: ${error.message}`, 'error');
+            }
+        };
+        const open = () => {
+            if (dateInput && !dateInput.value) {
+                dateInput.value = (options.defaultDate && options.defaultDate()) || today();
+            }
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            loadBoard();
+        };
+        const close = () => {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+        };
+        qsa('[data-rate-board-open]', root).forEach(trigger => trigger.addEventListener('click', event => {
+            event.preventDefault();
+            open();
+        }));
+        qsa('[data-close-rate-board]', modal).forEach(button => button.addEventListener('click', close));
+        modal.addEventListener('click', event => { if (event.target === modal) close(); });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
+        });
+        dateInput?.addEventListener('change', loadBoard);
+        syncButton?.addEventListener('click', async () => {
+            const targetDate = dateInput?.value || today();
+            setMessage('TCMB kurları çekiliyor...', '');
+            try {
+                await requestJson(root.dataset.rateSyncUrl || '/cari/doviz/api/senkronize', {
+                    method: 'POST', headers: csrfHeaders(root), body: JSON.stringify({tarih: targetDate}),
+                });
+                await loadBoard();
+                setMessage('TCMB kurları güncellendi.', 'ok');
+            } catch (error) {
+                setMessage(`TCMB kurları alınamadı: ${error.message}`, 'error');
+            }
+        });
+        saveButton?.addEventListener('click', async () => {
+            const targetDate = dateInput?.value || today();
+            const grouped = new Map();
+            qsa('[data-rate-code]', modal).forEach(input => {
+                const code = input.dataset.rateCode;
+                if (!grouped.has(code)) grouped.set(code, {dovizKodu: code});
+                grouped.get(code)[input.dataset.rateField] = (input.value || '').trim();
+            });
+            setMessage('Kurlar kaydediliyor...', '');
+            try {
+                const result = await requestJson(root.dataset.rateSaveUrl || '/cari/doviz/api/kaydet', {
+                    method: 'POST', headers: csrfHeaders(root),
+                    body: JSON.stringify({tarih: targetDate, rows: Array.from(grouped.values())}),
+                });
+                setMessage(result.message || 'Kurlar kaydedildi.', 'ok');
+                if (typeof options.onSaved === 'function') await options.onSaved(targetDate);
+                close();
+            } catch (error) {
+                setMessage(`Kurlar kaydedilemedi: ${error.message}`, 'error');
+            }
+        });
+        return {open, close, reload: loadBoard};
+    }
+
     function initSingle(root) {
         const form = qs('#singleMovementForm', root);
         if (!form) return;
@@ -413,6 +522,13 @@
         };
         if (isEditMode) applyEditPayload(); else addLine();
         syncAltTypeFromFamily(); updateDocumentPanels(); updateCariContext(); if (!isEditMode) loadRate(); setStep(0); updateReview();
+        initRateBoardModal(root, {
+            defaultDate: () => rateDateInput?.value || dateInput?.value || today(),
+            onSaved: async dateValue => {
+                if (rateDateInput && dateValue) rateDateInput.value = dateValue;
+                await loadRate();
+            },
+        });
     }
 
     function bulkDetailMarkup(type) {
@@ -485,6 +601,7 @@
     }
 
     function initList(root) {
+        initRateBoardModal(root, {});
         const modal = qs('#movementDetailModal'); const body = qs('#movementDetailBody', modal); const base = root.dataset.detailBase;
         const editLink = qs('#movementEditLink', modal); const deleteButton = qs('#movementDeleteButton', modal); let selectedMovementId = null;
         const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

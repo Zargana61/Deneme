@@ -1,0 +1,52 @@
+{# Günlük döviz kurları yönetim modalı (aynı sayfa içinde açılır).
+   Kullanan şablonlar: hareketler.html, hareketler_tekli.html
+   Gerekli bağlam: kur_modal_currencies (dovizKodu/dovizAdi listesi) #}
+<div class="modal movement-detail-modal rate-board-modal" id="rateBoardModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="rateBoardTitle">
+    <div class="modal-content rate-board-content">
+        <div class="modal-header">
+            <div>
+                <span class="movement-section-kicker">Günlük döviz kurları</span>
+                <h3 id="rateBoardTitle">Kurları yönet</h3>
+            </div>
+            <button type="button" class="modal-close" data-close-rate-board aria-label="Kapat">&times;</button>
+        </div>
+        <div class="rate-board-body">
+            <div class="rate-board-toolbar">
+                <label for="rateBoardDate"><span>Tarih</span>
+                    <input type="date" id="rateBoardDate">
+                </label>
+                <button type="button" class="btn btn-secondary" id="rateBoardSync"><i class="fas fa-cloud-arrow-down"></i> TCMB'den Çek</button>
+                <button type="button" class="btn btn-primary" id="rateBoardSave"><i class="fas fa-floppy-disk"></i> Kurları Kaydet</button>
+            </div>
+            <span class="rate-board-status" id="rateBoardStatus" aria-live="polite"></span>
+            <div class="table-container rate-board-table-container">
+                <table class="kur-table rate-board-table">
+                    <thead>
+                        <tr><th>Döviz</th><th>Forex Alış</th><th>Forex Satış</th><th>Efektif Alış</th><th>Efektif Satış</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for item in kur_modal_currencies or [] %}
+                    {% set code = (item.dovizKodu or '')|upper %}
+                    <tr>
+                        <td class="kur-code"><strong>{{ code }}</strong>{% if item.dovizAdi %}<small class="kur-name"> {{ item.dovizAdi }}</small>{% endif %}</td>
+                        {% if code == 'TRY' %}
+                        <td colspan="4" class="kur-cell--fixed">1,000000 (sabit)</td>
+                        {% else %}
+                        <td><input class="kur-input" type="text" inputmode="decimal" data-rate-code="{{ code }}" data-rate-field="forexAlis" aria-label="{{ code }} forex alış"></td>
+                        <td><input class="kur-input" type="text" inputmode="decimal" data-rate-code="{{ code }}" data-rate-field="forexSatis" aria-label="{{ code }} forex satış"></td>
+                        <td><input class="kur-input" type="text" inputmode="decimal" data-rate-code="{{ code }}" data-rate-field="efektifAlis" aria-label="{{ code }} efektif alış"></td>
+                        <td><input class="kur-input" type="text" inputmode="decimal" data-rate-code="{{ code }}" data-rate-field="efektifSatis" aria-label="{{ code }} efektif satış"></td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="kur-empty">Döviz tanımı bulunamadı.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close-rate-board>Kapat</button>
+        </div>
+    </div>
+</div>

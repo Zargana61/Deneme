@@ -123,6 +123,56 @@ class DovizKurEkranSozlesmesiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("/auth/login", response.headers["Location"])
 
+    def test_rate_board_modal_partial_markup(self):
+        partial = Path("cari/templates/cari/_doviz_kur_modal.html").read_text(encoding="utf-8")
+        for marker in (
+            "rateBoardModal",
+            "rateBoardDate",
+            "rateBoardSync",
+            "rateBoardSave",
+            "data-close-rate-board",
+            'data-rate-code="{{ code }}"',
+            "data-rate-field=\"forexSatis\"",
+        ):
+            self.assertIn(marker, partial, marker)
+
+    def test_entry_screens_open_modal_in_same_page(self):
+        tekli = Path("cari/templates/cari/hareketler_tekli.html").read_text(encoding="utf-8")
+        liste = Path("cari/templates/cari/hareketler.html").read_text(encoding="utf-8")
+        for template in (tekli, liste):
+            self.assertIn("data-rate-board-open", template)
+            self.assertIn("_doviz_kur_modal.html", template)
+            self.assertIn("data-rate-save-url", template)
+            self.assertIn("carikur.css", template)
+        self.assertNotIn('target="_blank"', tekli)
+
+    def test_js_modal_contract(self):
+        js = Path("static/js/cari-hareketler.js").read_text(encoding="utf-8")
+        for marker in (
+            "function initRateBoardModal",
+            "data-rate-board-open",
+            "rateBoardModal",
+            "/cari/doviz/api/kaydet",
+            "initRateBoardModal(root, {});",
+        ):
+            self.assertIn(marker, js, marker)
+
+    def test_rate_save_api_requires_login(self):
+        from app import app
+
+        app.config.update(TESTING=True)
+        with app.test_client() as client:
+            with client.session_transaction() as session:
+                session["_csrf_token"] = "test-csrf"
+            response = client.post(
+                "/cari/doviz/api/kaydet",
+                json={"tarih": "2026-12-25", "rows": [{"dovizKodu": "USD", "forexSatis": "50"}]},
+                headers={"X-CSRF-Token": "test-csrf"},
+                follow_redirects=False,
+            )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("/auth/login", response.headers["Location"])
+
 
 if __name__ == "__main__":
     unittest.main()
