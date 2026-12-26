@@ -5,7 +5,7 @@
 {% block page_description %}Cari kart, vergi, iletişim ve denetim bilgilerini görüntüleyin{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20260821-1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20261225-1') }}">
 {% endblock %}
 
 {% macro tr_money(value) -%}{{ "{:,.2f}".format(value|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}{%- endmacro %}

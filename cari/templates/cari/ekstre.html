@@ -5,7 +5,7 @@
 {% block page_description %}Standart borç, alacak ve bakiye hareket dökümü{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20260820-p2') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20261225-1') }}">
 {% endblock %}
 
 {% macro tr_money(value) -%}{{ "{:,.2f}".format(value|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}{%- endmacro %}
@@ -38,17 +38,31 @@
         </div>
     </section>
 
-    <section class="cari-statement-summary-grid">
-        <div class="cari-statement-summary-card"><span>Açılış Borç</span><strong>{{ tr_money(report.summary.acilisBorc) }}</strong><small>Dönem öncesi</small></div>
-        <div class="cari-statement-summary-card"><span>Açılış Alacak</span><strong>{{ tr_money(report.summary.acilisAlacak) }}</strong><small>Dönem öncesi</small></div>
-        <div class="cari-statement-summary-card cari-statement-summary-card--debit"><span>Borç Bakiyesi</span><strong>{{ tr_money(report.summary.borcBakiyesi) }}</strong><small>Firma bize borçlu</small></div>
-        <div class="cari-statement-summary-card cari-statement-summary-card--credit"><span>Alacak Bakiyesi</span><strong>{{ tr_money(report.summary.alacakBakiyesi) }}</strong><small>Biz firmaya borçluyuz</small></div>
-        <div class="cari-statement-summary-card"><span>İşlem Sayısı</span><strong>{{ report.summary.islemSayisi }}</strong><small>{{ report.startDate }} – {{ report.endDate }}</small></div>
-    </section>
+    <div class="cari-statement-layout">
+        <aside class="cari-statement-nav" role="tablist" aria-label="Ekstre bölümleri">
+            <button type="button" class="cari-statement-nav-item is-active" role="tab" id="ekstreTabAylik" aria-controls="ekstrePanelAylik" aria-selected="true" data-statement-tab="aylik">
+                <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                <span><strong>Aylık icmal</strong><small>Aylara Göre Hareket Özeti</small></span>
+            </button>
+            <button type="button" class="cari-statement-nav-item" role="tab" id="ekstreTabBelge" aria-controls="ekstrePanelBelge" aria-selected="false" data-statement-tab="belge">
+                <i class="fas fa-layer-group" aria-hidden="true"></i>
+                <span><strong>Belge aileleri</strong><small>İşlem Türü İcmali</small></span>
+            </button>
+            <button type="button" class="cari-statement-nav-item" role="tab" id="ekstreTabStandart" aria-controls="ekstrePanelStandart" aria-selected="false" data-statement-tab="standart">
+                <i class="fas fa-file-invoice" aria-hidden="true"></i>
+                <span><strong>Standart ekstre</strong><small>Açılış, dönem ve bakiye özeti</small></span>
+            </button>
+            <button type="button" class="cari-statement-nav-item" role="tab" id="ekstreTabHareket" aria-controls="ekstrePanelHareket" aria-selected="false" data-statement-tab="hareket">
+                <i class="fas fa-list-ul" aria-hidden="true"></i>
+                <span><strong>Borç / Alacak Hareketleri</strong><small>Yürüyen bakiye dökümü</small></span>
+            </button>
+            <div class="cari-statement-nav-hint"><i class="fas fa-hand-pointer" aria-hidden="true"></i> Detayı görmek için başlığın üzerine gelin.</div>
+        </aside>
 
-    <section class="cari-statement-panel">
-        <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Aylık icmal</span><h3>Aylara Göre Hareket Özeti</h3></div><span class="cari-statement-note">TL karşılığı</span></div>
-        <div class="cari-statement-table-wrap">
+        <div class="cari-statement-panels">
+            <section class="cari-statement-panel cari-statement-tabpanel is-active" id="ekstrePanelAylik" role="tabpanel" aria-labelledby="ekstreTabAylik" data-statement-panel="aylik">
+                <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Aylık icmal</span><h3>Aylara Göre Hareket Özeti</h3></div><span class="cari-statement-note">TL karşılığı</span></div>
+                <div class="cari-statement-table-wrap">
             <table class="cari-statement-table cari-statement-monthly-table">
                 <thead><tr><th>Ay</th><th>İşlem</th><th>Fatura</th><th>Tahsilat</th><th>Tediye</th><th>Çek / Senet</th><th>Kredi</th><th>Diğer</th><th>Net</th></tr></thead>
                 <tbody>
@@ -58,21 +72,45 @@
                 </tbody>
             </table>
         </div>
-    </section>
+            </section>
 
-    <section class="cari-statement-panel">
-        <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Belge aileleri</span><h3>İşlem Türü İcmali</h3></div></div>
-        <div class="cari-statement-table-wrap">
+            <section class="cari-statement-panel cari-statement-tabpanel" id="ekstrePanelBelge" role="tabpanel" aria-labelledby="ekstreTabBelge" data-statement-panel="belge">
+                <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Belge aileleri</span><h3>İşlem Türü İcmali</h3></div><span class="cari-statement-note">Belge türüne göre borç / alacak</span></div>
+                <div class="cari-statement-table-wrap">
             <table class="cari-statement-table">
                 <thead><tr><th>Belge Türü</th><th>İşlem Sayısı</th><th>Borç</th><th>Alacak</th><th>Toplam Tutar</th></tr></thead>
                 <tbody>{% for item in report.typeTotals %}<tr><td><strong>{{ item.belgeAdi }}</strong></td><td>{{ item.islemSayisi }}</td><td>{{ tr_money(item.borc) }}</td><td>{{ tr_money(item.alacak) }}</td><td>{{ tr_money(item.tutar) }}</td></tr>{% else %}<tr><td colspan="5" class="cari-detail-empty">Bu dönem için belge türü bulunmuyor.</td></tr>{% endfor %}</tbody>
             </table>
         </div>
-    </section>
+            </section>
 
-    <section class="cari-statement-panel" id="hareketler">
-        <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Standart ekstre</span><h3>Borç / Alacak Hareketleri</h3></div><span class="cari-statement-note">Açılış bakiyesi dahil yürüyen bakiye</span></div>
-        <div class="cari-statement-table-wrap">
+            <section class="cari-statement-panel cari-statement-tabpanel" id="ekstrePanelStandart" role="tabpanel" aria-labelledby="ekstreTabStandart" data-statement-panel="standart">
+                <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Standart ekstre</span><h3>Ekstre Özeti ve Bakiyeler</h3></div><span class="cari-statement-note">{{ report.startDate }} – {{ report.endDate }}</span></div>
+                <div class="cari-statement-summary-grid">
+        <div class="cari-statement-summary-card"><span>Açılış Borç</span><strong>{{ tr_money(report.summary.acilisBorc) }}</strong><small>Dönem öncesi</small></div>
+        <div class="cari-statement-summary-card"><span>Açılış Alacak</span><strong>{{ tr_money(report.summary.acilisAlacak) }}</strong><small>Dönem öncesi</small></div>
+        <div class="cari-statement-summary-card cari-statement-summary-card--debit"><span>Borç Bakiyesi</span><strong>{{ tr_money(report.summary.borcBakiyesi) }}</strong><small>Firma bize borçlu</small></div>
+        <div class="cari-statement-summary-card cari-statement-summary-card--credit"><span>Alacak Bakiyesi</span><strong>{{ tr_money(report.summary.alacakBakiyesi) }}</strong><small>Biz firmaya borçluyuz</small></div>
+        <div class="cari-statement-summary-card"><span>İşlem Sayısı</span><strong>{{ report.summary.islemSayisi }}</strong><small>{{ report.startDate }} – {{ report.endDate }}</small></div>
+                </div>
+                <div class="cari-statement-table-wrap">
+                    <table class="cari-statement-table cari-statement-summary-table">
+                        <thead><tr><th>Kalem</th><th>Tutar</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>Dönem Borç</strong></td><td>{{ tr_money(report.summary.donemBorc) }}</td></tr>
+                            <tr><td><strong>Dönem Alacak</strong></td><td>{{ tr_money(report.summary.donemAlacak) }}</td></tr>
+                            <tr><td><strong>Toplam Borç</strong><small>Açılış dahil</small></td><td>{{ tr_money(report.summary.toplamBorc) }}</td></tr>
+                            <tr><td><strong>Toplam Alacak</strong><small>Açılış dahil</small></td><td>{{ tr_money(report.summary.toplamAlacak) }}</td></tr>
+                            <tr><td><strong>Net Bakiye</strong><small>Borç − Alacak</small></td><td>{{ tr_money(report.summary.netBakiye) }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <span id="hareketler" class="cari-statement-anchor" aria-hidden="true"></span>
+            <section class="cari-statement-panel cari-statement-tabpanel" id="ekstrePanelHareket" role="tabpanel" aria-labelledby="ekstreTabHareket" data-statement-panel="hareket">
+                <div class="cari-statement-panel-header"><div><span class="cari-detail-panel-kicker">Hareket dökümü</span><h3>Borç / Alacak Hareketleri</h3></div><span class="cari-statement-note">Açılış bakiyesi dahil yürüyen bakiye</span></div>
+                <div class="cari-statement-table-wrap">
             {% set balance = namespace(value=(report.summary.acilisBorc|float - report.summary.acilisAlacak|float)) %}
             <table class="cari-statement-table cari-statement-ledger-table">
                 <thead><tr><th>Tarih</th><th>Belge</th><th>Belge No</th><th>Açıklama</th><th>Borç</th><th>Alacak</th><th>Yürüyen Bakiye</th><th>Durum</th></tr></thead>
@@ -93,7 +131,9 @@
                 </tbody>
             </table>
         </div>
-    </section>
+            </section>
+        </div>
+    </div>
 
     <section class="cari-statement-email-panel no-print">
         <div><span class="cari-detail-panel-kicker">E-posta</span><h3>Ekstreyi firmaya veya yetkiliye gönder</h3><p>SMTP ayarları yapılandırılmışsa seçilen format ek olarak gönderilir.</p></div>
@@ -130,6 +170,31 @@
             status.className = 'is-error';
         } finally { button.disabled = false; }
     });
+})();
+(() => {
+    // Sol taraftaki ekstre başlıkları: üzerine gelince (veya tıklayınca) sağdaki detay açılır.
+    const navItems = Array.from(document.querySelectorAll('[data-statement-tab]'));
+    const statementPanels = Array.from(document.querySelectorAll('[data-statement-panel]'));
+    const activateStatementTab = key => {
+        navItems.forEach(item => {
+            const active = item.dataset.statementTab === key;
+            item.classList.toggle('is-active', active);
+            item.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        statementPanels.forEach(panel => {
+            panel.classList.toggle('is-active', panel.dataset.statementPanel === key);
+        });
+    };
+    navItems.forEach(item => {
+        const key = item.dataset.statementTab;
+        item.addEventListener('mouseenter', () => activateStatementTab(key));
+        item.addEventListener('focus', () => activateStatementTab(key));
+        item.addEventListener('click', event => {
+            event.preventDefault();
+            activateStatementTab(key);
+        });
+    });
+    if (window.location.hash === '#hareketler' || window.location.hash === '#ekstrePanelHareket') activateStatementTab('hareket');
 })();
 </script>
 {% endblock %}
