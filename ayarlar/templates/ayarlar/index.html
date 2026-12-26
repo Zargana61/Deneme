@@ -1,6 +1,130 @@
-{% extends 'layout.html' %}
+{% extends "layout.html" %}
+{% block title %}Genel Ayarlar | Parazit ERP{% endblock %}
+{% block page_icon %}fas fa-gear{% endblock %}
+{% block page_title %}Genel Ayarlar{% endblock %}
+{% block page_description %}İletişim, adres, cari, ödeme, döviz, ülke ve personel tanımlarını yönetin{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ayarlar.css', v='20261225-1') }}">
+{% endblock %}
+
 {% block content %}
-<div class="container-fluid mt-4">
-    <h2>Genel Ayarlar</h2>
+<div class="ayarlar-page"
+     data-ayarlar
+     data-lookup-key="{{ selected_tanim }}"
+     data-row-pk="{{ active_definition.pk or '' }}"
+     data-definition='{{ active_definition|tojson }}'
+     data-can-add="{{ 'true' if can_add else 'false' }}"
+     data-can-update="{{ 'true' if can_update else 'false' }}"
+     data-can-delete="{{ 'true' if can_delete else 'false' }}"
+     data-csrf="{{ csrf_token() }}">
+    <div class="ayarlar-layout">
+        <aside class="ayarlar-nav" aria-label="Tanım kategorileri">
+            {% for item in genel_tanimlar %}
+            <a class="ayarlar-nav-item{% if item.key == selected_tanim %} is-active{% endif %}"
+               href="{{ url_for('ayarlar.index', tanim=item.key) }}">
+                <i class="{{ item.icon }}" aria-hidden="true"></i>
+                <span class="ayarlar-nav-text">
+                    <strong>{{ item.title }}</strong>
+                    <small>{{ item.description }}</small>
+                </span>
+                <em class="ayarlar-nav-count">{{ tanim_sayilari.get(item.key, 0) }}</em>
+            </a>
+            {% endfor %}
+        </aside>
+
+        <section class="ayarlar-panel" aria-live="polite">
+            <header class="ayarlar-panel-head">
+                <div class="ayarlar-panel-title">
+                    <span class="ayarlar-kicker">Tanım Tablosu</span>
+                    <h3>{{ active_tanim.title }}</h3>
+                    <p>{{ active_tanim.description }}</p>
+                </div>
+                {% if can_add %}
+                <button type="button" class="btn btn-primary" id="ayarlarAddButton">
+                    <i class="fas fa-plus"></i> Yeni Kayıt
+                </button>
+                {% endif %}
+            </header>
+
+            <div class="table-container ayarlar-table-wrap">
+                <table class="ayarlar-table" id="ayarlarTable">
+                    <thead>
+                        <tr>
+                            {% for col in active_definition.columns %}
+                            <th>{{ col.label }}</th>
+                            {% endfor %}
+                            {% if can_update or can_delete %}
+                            <th class="ayarlar-actions-col">İşlem</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in active_rows %}
+                        <tr data-row-id="{{ row[active_definition.pk] }}" data-row='{{ row|tojson }}'>
+                            {% for col in active_definition.columns %}
+                            <td>
+                                {% if col.type == 'boolean' %}
+                                <span class="ayarlar-badge{% if (row[col.key]|int) == 1 %} is-on{% endif %}">
+                                    {{ 'Aktif' if (row[col.key]|int) == 1 else 'Pasif' }}
+                                </span>
+                                {% else %}
+                                {{ row[col.key] if row[col.key] not in (None, '') else '-' }}
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            {% if can_update or can_delete %}
+                            <td class="ayarlar-row-actions">
+                                {% if can_update %}
+                                <button type="button" class="btn btn-sm btn-light" data-ayarlar-edit title="Düzenle">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                                {% endif %}
+                                {% if can_delete %}
+                                <button type="button" class="btn btn-sm btn-light ayarlar-delete-btn" data-ayarlar-delete title="Sil">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td class="ayarlar-empty" colspan="{{ active_definition.columns|length + 1 }}">
+                                Bu tanımda henüz kayıt yok.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal ayarlar-modal" id="ayarlarModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ayarlarModalTitle">
+        <div class="modal-content ayarlar-modal-content">
+            <div class="modal-header">
+                <div>
+                    <span class="ayarlar-kicker" id="ayarlarModalKicker">{{ active_tanim.title }}</span>
+                    <h3 id="ayarlarModalTitle">Yeni Kayıt</h3>
+                </div>
+                <button type="button" class="modal-close" data-ayarlar-close aria-label="Kapat">&times;</button>
+            </div>
+            <form id="ayarlarForm" class="ayarlar-form" novalidate>
+                <div class="ayarlar-form-body">
+                    <div id="ayarlarFormFields" class="ayarlar-form-fields"></div>
+                </div>
+                <div class="modal-footer ayarlar-modal-footer">
+                    <span class="ayarlar-form-status" id="ayarlarFormStatus" role="status"></span>
+                    <button type="button" class="btn btn-light" data-ayarlar-close>Vazgeç</button>
+                    <button type="submit" class="btn btn-primary" id="ayarlarFormSubmit">
+                        <i class="fas fa-floppy-disk"></i> Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+
+<script src="{{ url_for('static', filename='js/ayarlar-tanimlar.js', v='20261225-1') }}"></script>
 {% endblock %}
