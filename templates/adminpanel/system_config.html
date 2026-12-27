@@ -212,7 +212,7 @@
                                     <td><span class="badge badge-success">{{ backup.status }}</span></td>
                                     <td class="actions-cell"><div class="action-toolbar">
                                         {% if is_sa_user() %}
-                                        <a class="btn btn-sm btn-primary" href="{{ url_for('admin.download_backup', filename=backup.name) }}" title="İndir"><i class="fas fa-download"></i> İndir</a>
+                                        <a class="btn btn-sm btn-primary" href="{{ url_for('admin.download_backup', filename=backup.name) }}" download title="İndir"><i class="fas fa-download"></i> İndir</a>
                                         <button type="button" class="btn btn-sm btn-danger" data-filename="{{ backup.name }}" onclick="deleteBackup(this.dataset.filename)" title="Sil"><i class="fas fa-trash"></i> Sil</button>
                                         {% else %}
                                         <span class="text-muted">Salt okunur</span>

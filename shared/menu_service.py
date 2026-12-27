@@ -133,15 +133,40 @@ def menu_module_code(menu_url):
     return None
 
 
+# Bazı menü hedefleri modülün GÖRÜNTÜLE değil EKLE (veri girişi) yetkisine bağlıdır.
+# Bu sayfalar yalnızca ilgili işlem yetkisi olan kullanıcıya menüde gösterilir.
+_MENU_ACTIONS = (
+    ('/cari/yeni', 'CARI', 'EKLE'),
+    ('/cari/hareketler/tekli', 'CARI_HAREKET', 'EKLE'),
+    ('/cari/hareketler/toplu', 'CARI_HAREKET', 'EKLE'),
+    ('/fatura/yeni', 'FATURA', 'EKLE'),
+    ('/siparis/yeni', 'SIPARIS', 'EKLE'),
+    ('/stok/yeni', 'STOK', 'EKLE'),
+    ('/modelhane/yeni', 'MODELHANE', 'EKLE'),
+)
+
+
+def menu_permission_rule(menu_url):
+    """Menü hedefi için (modül, işlem) kuralını döndürür; varsayılan GÖRÜNTÜLE."""
+    path = str(menu_url or '').split('?', 1)[0].rstrip('/') or '/'
+    for prefix, module, action in _MENU_ACTIONS:
+        if path == prefix:
+            return module, action
+    module = menu_module_code(menu_url)
+    if not module:
+        return None, None
+    return module, 'GORUNTULE'
+
+
 def filter_menu_tree(menu_tree):
-    """Menüde yalnızca kullanıcının görüntüleyebildiği modülleri bırakır."""
+    """Menüde yalnızca kullanıcının işlem yetkisi olan hedefleri bırakır."""
     user_id = session.get('user_id') or session.get('User_Id')
     roles = (session.get('kullanici_adi'), session.get('YetkiKodu'))
 
     def filter_node(node):
         filtered_children = [child for child in (filter_node(item) for item in node.get('children', [])) if child]
-        module = menu_module_code(node.get('MenuUrl'))
-        permitted = True if not module else bool(user_id and has_permission(user_id, module, 'GORUNTULE', roles))
+        module, action = menu_permission_rule(node.get('MenuUrl'))
+        permitted = True if not module else bool(user_id and has_permission(user_id, module, action, roles))
         if not permitted and not filtered_children:
             return None
         result = deepcopy(node)

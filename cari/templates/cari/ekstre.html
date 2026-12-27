@@ -31,10 +31,10 @@
         </form>
         <div class="cari-export-actions">
             <span class="cari-export-label">Dışa aktar</span>
-            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='xlsx', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-excel"></i> Excel</a>
-            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='csv', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-csv"></i> CSV</a>
-            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='txt', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-lines"></i> TXT</a>
-            <a class="btn btn-light" href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='doc', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-word"></i> Word</a>
+            <a class="btn btn-light" download href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='xlsx', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-excel"></i> Excel</a>
+            <a class="btn btn-light" download href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='csv', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-csv"></i> CSV</a>
+            <a class="btn btn-light" download href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='txt', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-lines"></i> TXT</a>
+            <a class="btn btn-light" download href="{{ url_for('cari.ekstre_export', cari_id=report.cari.cariID, export_format='doc', baslangic=report.startDate, bitis=report.endDate) }}"><i class="fas fa-file-word"></i> Word</a>
         </div>
     </section>
 

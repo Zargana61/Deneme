@@ -72,8 +72,8 @@
         <select id="cariTypeFilter" class="cari-select" aria-label="Cari tipi filtresi"><option value="all">Tüm tipler</option>{% for tip in helpers.cari_tipleri %}<option value="{{ tip.cariTipAdi|lower }}">{{ tip.cariTipAdi }}</option>{% endfor %}</select>
         {% if can_export %}
         <div class="cari-export" role="group" aria-label="Listeyi dışa aktar" data-csv-url="{{ url_for('cari.list_export', export_format='csv') }}" data-xlsx-url="{{ url_for('cari.list_export', export_format='xlsx') }}">
-            <a class="cari-export__btn" id="cariExportCsv" href="{{ url_for('cari.list_export', export_format='csv') }}" title="CSV olarak indir"><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</a>
-            <a class="cari-export__btn" id="cariExportXlsx" href="{{ url_for('cari.list_export', export_format='xlsx') }}" title="Excel olarak indir"><i class="fas fa-file-excel" aria-hidden="true"></i> Excel</a>
+            <a class="cari-export__btn" id="cariExportCsv" href="{{ url_for('cari.list_export', export_format='csv') }}" download title="CSV olarak indir"><i class="fas fa-file-csv" aria-hidden="true"></i> CSV</a>
+            <a class="cari-export__btn" id="cariExportXlsx" href="{{ url_for('cari.list_export', export_format='xlsx') }}" download title="Excel olarak indir"><i class="fas fa-file-excel" aria-hidden="true"></i> Excel</a>
         </div>
         {% endif %}
     </div>
@@ -1652,7 +1652,7 @@
     document.querySelectorAll('.cari-row[data-href]').forEach(row => {
         row.addEventListener('click', event => {
             if (event.target.closest('a, button, input, select, textarea')) return;
-            window.location.href = row.dataset.href;
+            window.location.replace(row.dataset.href);
         });
     });
     // Siralanabilir sutunlar: basliklara tiklayarak (Islemler haric) siralama yapilir.

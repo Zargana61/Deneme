@@ -488,7 +488,7 @@
                 await requestJson(endpoint, {method:'POST', headers:csrfHeaders(root), body:JSON.stringify(payload)});
                 status(statusEl, isEditMode ? 'Değişiklikler kaydedildi. Listeye yönlendiriliyorsunuz.' : 'Hareket başarıyla kaydedildi. Listeye yönlendiriliyorsunuz.', 'success');
                 qs('#draftStatus', root).textContent = 'Kaydedildi'; qs('#draftStatus', root).classList.add('is-saved');
-                setTimeout(() => { window.location.href = root.dataset.indexUrl || '/cari/hareketler/'; }, 700);
+                setTimeout(() => { window.location.replace(root.dataset.indexUrl || '/cari/hareketler/'); }, 700);
             } catch (error) { status(statusEl, error.message, 'error'); saveButton.disabled = false; }
         });
         const applyEditPayload = () => {
@@ -584,7 +584,7 @@
             uri.searchParams.set('belge_tipi', belgeTipi);
             if (belgeAltTipi) uri.searchParams.set('belge_alt_tipi', belgeAltTipi);
             if (dateDefault && dateDefault.value) uri.searchParams.set('hareket_tarihi', dateDefault.value);
-            window.location.href = uri.toString();
+            window.location.replace(uri.toString());
         };
 
         typeSelect?.addEventListener('change', syncBulkTypes);
