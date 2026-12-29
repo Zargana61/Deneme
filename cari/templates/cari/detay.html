@@ -5,7 +5,7 @@
 {% block page_description %}Cari kart, vergi, iletişim ve denetim bilgilerini görüntüleyin{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/erp-modules.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20261225-1') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/caridetay.css', v='20261225-2') }}">
 {% endblock %}
 
 {% macro tr_money(value) -%}{{ "{:,.2f}".format(value|float).replace(',', 'X').replace('.', ',').replace('X', '.') }}{%- endmacro %}
@@ -42,7 +42,49 @@
         <div class="cari-summary-card"><span class="cari-summary-label">KDV / Tevkifat</span><strong>{{ 'İstisna ' ~ (cari.kdvIstisnaKodu or '') if cari.kdvIstisnaMi else 'KDV standart' }}</strong><small>{{ 'Tevkifat ' ~ (cari.tevkifatKodu or '') if cari.tevkifatMi else 'Tevkifat yok' }}</small></div>
     </section>
 
-    <section class="cari-detail-panel cari-detail-panel--wide cari-balance-panel" id="bakiye">
+    <div class="cari-detail-layout">
+        <aside class="cari-detail-nav" role="tablist" aria-label="Cari detay bölümleri">
+            <button type="button" class="cari-detail-nav-item is-active" role="tab" id="detayTabBakiye" aria-controls="bakiye" aria-selected="true" data-detail-tab="bakiye">
+                <i class="fas fa-chart-pie" aria-hidden="true"></i>
+                <span><strong>Bakiye ve Aylık İcmal</strong><small>Cari finans özeti</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabKimlik" aria-controls="kimlik" aria-selected="false" data-detail-tab="kimlik">
+                <i class="fas fa-id-card" aria-hidden="true"></i>
+                <span><strong>Kimlik ve Vergi Bilgileri</strong><small>Ana kayıt</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabTicari" aria-controls="ticari" aria-selected="false" data-detail-tab="ticari">
+                <i class="fas fa-chart-line" aria-hidden="true"></i>
+                <span><strong>Ödeme ve Ticari Bilgiler</strong><small>Ticari varsayılanlar</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabAdresler" aria-controls="adresler" aria-selected="false" data-detail-tab="adresler">
+                <i class="fas fa-location-dot" aria-hidden="true"></i>
+                <span><strong>Adresler</strong><small>Çoklu adres yönetimi</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabIletisimler" aria-controls="iletisimler" aria-selected="false" data-detail-tab="iletisimler">
+                <i class="fas fa-address-book" aria-hidden="true"></i>
+                <span><strong>İletişim Bilgileri</strong><small>Cari iletişimleri</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabKontaklar" aria-controls="firma-kontaklari" aria-selected="false" data-detail-tab="firma-kontaklari">
+                <i class="fas fa-envelope-open-text" aria-hidden="true"></i>
+                <span><strong>Firma Kontakları</strong><small>Parazit Mail Desk</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabGecmis" aria-controls="degisiklik-gecmisi" aria-selected="false" data-detail-tab="degisiklik-gecmisi">
+                <i class="fas fa-clock-rotate-left" aria-hidden="true"></i>
+                <span><strong>Değişiklik Geçmişi</strong><small>Denetim izi</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabKalite" aria-controls="kalite-onay" aria-selected="false" data-detail-tab="kalite-onay">
+                <i class="fas fa-shield-halved" aria-hidden="true"></i>
+                <span><strong>Mükerrer Cari / Kredi Limiti</strong><small>Kalite ve onay akışı</small></span>
+            </button>
+            <button type="button" class="cari-detail-nav-item" role="tab" id="detayTabAciklama" aria-controls="aciklama" aria-selected="false" data-detail-tab="aciklama">
+                <i class="fas fa-note-sticky" aria-hidden="true"></i>
+                <span><strong>Açıklama</strong><small>Notlar</small></span>
+            </button>
+            <div class="cari-detail-nav-hint"><i class="fas fa-hand-pointer" aria-hidden="true"></i> İçeriği görmek için başlığın üzerine gelin veya tıklayın.</div>
+        </aside>
+
+        <div class="cari-detail-panels">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-balance-panel cari-detail-tabpanel is-active" id="bakiye" role="tabpanel" aria-labelledby="detayTabBakiye" data-detail-panel="bakiye">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Cari finans özeti</span><h3>Bakiye ve Aylık İşlem İcmali</h3><p class="cari-detail-panel-description">Fatura, tahsilat, tediye ve diğer hareketler TL karşılığı üzerinden dönemsel olarak özetlenir.</p></div><a class="btn btn-primary" href="{{ url_for('cari.ekstre', cari_id=cari.cariID) }}"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Standart Ekstreyi Aç</a></div>
         {% if account_report %}
         <div class="cari-balance-summary-grid">
@@ -66,8 +108,7 @@
         {% endif %}
     </section>
 
-    <div class="cari-detail-section-grid">
-        <section class="cari-detail-panel">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="kimlik" role="tabpanel" aria-labelledby="detayTabKimlik" data-detail-panel="kimlik">
             <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Ana kayıt</span><h3>Kimlik ve Vergi Bilgileri</h3></div><i class="fas fa-id-card" aria-hidden="true"></i></div>
             <div class="cari-detail-fields">
                 <div><span>Cari Kodu</span><strong>{{ cari.cariKod or '-' }}</strong></div>
@@ -81,7 +122,7 @@
             </div>
         </section>
 
-        <section class="cari-detail-panel">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="ticari" role="tabpanel" aria-labelledby="detayTabTicari" data-detail-panel="ticari">
             <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Ticari varsayılanlar</span><h3>Ödeme ve Ticari Bilgiler</h3></div><i class="fas fa-chart-line" aria-hidden="true"></i></div>
             <div class="cari-detail-fields">
                 <div><span>Döviz</span><strong>{{ cari.dovizCinsi or 'TRY' }}{% if cari.dovizAdi %} · {{ cari.dovizAdi }}{% endif %}</strong></div>
@@ -94,9 +135,8 @@
                 <div><span>Tevkifat</span><strong>{{ 'Evet · ' ~ (cari.tevkifatKodu or 'Kod yok') if cari.tevkifatMi else 'Hayır' }}</strong></div>
             </div>
         </section>
-    </div>
 
-    <section class="cari-detail-panel cari-detail-panel--wide" id="adresler">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="adresler" role="tabpanel" aria-labelledby="detayTabAdresler" data-detail-panel="adresler">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Çoklu adres yönetimi</span><h3>Adresler</h3></div><span class="cari-detail-count">{{ addresses|length }} kayıt</span></div>
         <div class="cari-detail-table-wrap">
             <table class="cari-detail-table">
@@ -110,7 +150,7 @@
         </div>
     </section>
 
-    <section class="cari-detail-panel cari-detail-panel--wide" id="iletisimler">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="iletisimler" role="tabpanel" aria-labelledby="detayTabIletisimler" data-detail-panel="iletisimler">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Cari iletişimleri</span><h3>İletişim Bilgileri</h3></div><span class="cari-detail-count">{{ communications|length }} kayıt</span></div>
         <div class="cari-detail-table-wrap">
             <table class="cari-detail-table">
@@ -124,7 +164,7 @@
         </div>
     </section>
 
-    <section class="cari-detail-panel cari-detail-panel--wide" id="firma-kontaklari">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="firma-kontaklari" role="tabpanel" aria-labelledby="detayTabKontaklar" data-detail-panel="firma-kontaklari">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Parazit Mail Desk bağlantısı</span><h3>Firma Kontakları</h3></div><span class="cari-detail-count">{{ maildesk_contacts|length }} kanal</span></div>
         <div class="cari-detail-table-wrap">
             <table class="cari-detail-table">
@@ -145,7 +185,7 @@
         </div>
     </section>
 
-    <section class="cari-detail-panel cari-detail-panel--wide" id="degisiklik-gecmisi">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="degisiklik-gecmisi" role="tabpanel" aria-labelledby="detayTabGecmis" data-detail-panel="degisiklik-gecmisi">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Denetim izi</span><h3>Değişiklik Geçmişi</h3></div><span class="cari-detail-count">{{ history|length }} kayıt</span></div>
         <div class="cari-detail-table-wrap">
             <table class="cari-detail-table cari-history-detail-table">
@@ -163,7 +203,7 @@ Yeni:
         </div>
     </section>
 
-    <section class="cari-detail-panel cari-detail-panel--wide cari-quality-panel" id="kalite-onay">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-quality-panel cari-detail-tabpanel" id="kalite-onay" role="tabpanel" aria-labelledby="detayTabKalite" data-detail-panel="kalite-onay">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Ana veri kalitesi ve workflow</span><h3>Mükerrer Cari / Kredi Limiti</h3></div><i class="fas fa-shield-halved" aria-hidden="true"></i></div>
         <div class="cari-quality-grid">
             <div class="cari-quality-card">
@@ -207,10 +247,45 @@ Yeni:
         </div>
     </section>
 
-    <section class="cari-detail-panel cari-detail-panel--wide">
+    <section class="cari-detail-panel cari-detail-panel--wide cari-detail-tabpanel" id="aciklama" role="tabpanel" aria-labelledby="detayTabAciklama" data-detail-panel="aciklama">
         <div class="cari-detail-panel-header"><div><span class="cari-detail-panel-kicker">Notlar</span><h3>Açıklama</h3></div><i class="fas fa-note-sticky" aria-hidden="true"></i></div>
         <div class="cari-detail-description">{{ cari.aciklama or 'Açıklama girilmemiş.' }}</div>
     </section>
+        </div>
+    </div>
+
+    <script>
+    (() => {
+        // Soldaki bölüm başlıkları: üzerine gelince veya tıklayınca sağdaki içerik açılır.
+        const navItems = Array.from(document.querySelectorAll('[data-detail-tab]'));
+        const detailPanels = Array.from(document.querySelectorAll('[data-detail-panel]'));
+        if (!navItems.length || !detailPanels.length) return;
+        const tabKeys = navItems.map(item => item.dataset.detailTab);
+        const activateDetailTab = key => {
+            if (!tabKeys.includes(key)) return;
+            navItems.forEach(item => {
+                const active = item.dataset.detailTab === key;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+            detailPanels.forEach(panel => {
+                panel.classList.toggle('is-active', panel.dataset.detailPanel === key);
+            });
+        };
+        navItems.forEach(item => {
+            const key = item.dataset.detailTab;
+            item.addEventListener('mouseenter', () => activateDetailTab(key));
+            item.addEventListener('focus', () => activateDetailTab(key));
+            item.addEventListener('click', event => {
+                event.preventDefault();
+                activateDetailTab(key);
+            });
+        });
+        // #bakiye, #adresler, #kalite-onay gibi bağlantılar ilgili bölümü açar.
+        const initialHash = (window.location.hash || '').replace('#', '');
+        if (initialHash && tabKeys.includes(initialHash)) activateDetailTab(initialHash);
+    })();
+    </script>
 
     <script>
     (() => {

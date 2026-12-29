@@ -312,3 +312,33 @@
     .cari-statement-layout { display: block; }
     .cari-statement-tabpanel { display: block !important; margin-bottom: 14px; }
 }
+
+/* ---------- Cari detay: soldaki bolum basliklari + sagda icerik ---------- */
+.cari-detail-layout { display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 14px; align-items: start; margin-bottom: 14px; }
+.cari-detail-panels { min-width: 0; }
+.cari-detail-tabpanel { display: none; margin-bottom: 0; }
+.cari-detail-tabpanel.is-active { display: block; }
+.cari-detail-nav { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #e1e9ee; border-radius: 9px; background: #fff; box-shadow: 0 2px 8px rgba(32, 52, 75, .05); }
+.cari-detail-nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 11px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: #4a5b6d; font-family: inherit; text-align: left; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
+.cari-detail-nav-item i { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: #eef3f8; color: #526176; font-size: 12px; }
+.cari-detail-nav-item span { display: grid; gap: 2px; min-width: 0; }
+.cari-detail-nav-item strong { color: #22374c; font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+.cari-detail-nav-item small { color: #8494a4; font-size: 10.5px; line-height: 1.3; }
+.cari-detail-nav-item:hover, .cari-detail-nav-item:focus-visible { border-color: #cfe0ef; background: #f6faff; outline: 0; }
+.cari-detail-nav-item:hover i, .cari-detail-nav-item:focus-visible i { background: #e5f0ff; color: #1d4ed8; }
+.cari-detail-nav-item.is-active { border-color: #bfd7f5; background: #f2f8ff; }
+.cari-detail-nav-item.is-active i { background: #2563eb; color: #fff; }
+.cari-detail-nav-item.is-active strong { color: #17427a; }
+.cari-detail-nav-hint { margin-top: 2px; padding: 8px 10px; border-radius: 8px; background: #f7fafc; color: #7d8c9b; font-size: 10.5px; line-height: 1.45; }
+.cari-detail-nav-hint i { margin-right: 4px; color: #9fb0c1; }
+@media (max-width: 960px) {
+    .cari-detail-layout { grid-template-columns: 1fr; }
+    .cari-detail-nav { position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding: 10px; }
+    .cari-detail-nav-item { flex: 0 0 200px; }
+    .cari-detail-nav-hint { display: none; }
+}
+@media print {
+    .cari-detail-nav { display: none !important; }
+    .cari-detail-layout { display: block; }
+    .cari-detail-tabpanel { display: block !important; margin-bottom: 14px; }
+}
