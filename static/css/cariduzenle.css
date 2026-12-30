@@ -729,10 +729,12 @@ textarea.cari-address-input {
 .communication-card .communication-actions .lookup-icon-button + .lookup-icon-button { margin-left: 0; }
 .communication-card-list .lookup-empty { margin: 12px 0; }
 
-/* İletişim açıkken tanım modalı her zaman onun üzerinde görünür. */
-#communicationModal { z-index: 1040 !important; }
-#lookupModal { z-index: 1120 !important; }
-#lookupModal .lookup-modal-content { position: relative; z-index: 1121; }
+/* Katman sırası: temel .content .modal (2000) < iletişim (2300) < tanım (2400).
+   Cari kart ekle/düzenle modalı (2000) açıkken "..." ile açılan tanım
+   penceresi ve iletişim penceresi her zaman onun üzerinde görünür. */
+#communicationModal { z-index: 2300 !important; }
+#lookupModal { z-index: 2400 !important; }
+#lookupModal .lookup-modal-content { position: relative; z-index: 2401; }
 
 @media (max-width: 900px) {
     .communication-list-head,
